@@ -1318,6 +1318,12 @@
    "_placeholder": true
   },
   {
+   "id": "panel:penview",
+   "cat": "crew",
+   "title": "Your animals, at home",
+   "text": "The picture shows the animals you've picked, live, where they really live: the husbandry pens, the aquaculture tanks or the aviary. Pick another row and it changes. It's only a view: nothing you see there changes them. Reduced motion shows a still, and Settings can turn it off."
+  },
+  {
    "id": "panel:animals2",
    "cat": "crew",
    "title": "The Animals screen",

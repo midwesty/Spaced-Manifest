@@ -876,6 +876,13 @@ def seg_records_animals(pg, name):
     # v0.176: the wide-screen Animals screen: a list on the left, the chosen line on the right
     if pg.locator('.angrid [data-ansel]').count() < 2: errors.append(f'{name}: the animal list is missing')
     did = pg.evaluate("SIM.S.herds.find(h => h.sp === 'dog').id"); pg.click(f'[data-ansel="h:{did}"]'); pg.wait_for_timeout(150)
+    # v0.346: the animals you've picked, live, where they live; one view, kept from redraw to redraw
+    if pg.locator('#penbox canvas').count() != 1: errors.append(f'{name}: no live picture of the picked herd')
+    else:
+        pv = pg.evaluate("(() => { const d = UI_DEBUG.penV.debug(), h = SIM.S.herds.find(x => x.sp === 'dog'); return [d.kind, d.n, SIM.habitat.placeOf(h), h.count]; })()")
+        if pv[0] != pv[2] or pv[1] < 1 or pv[1] > max(1, pv[3]): errors.append(f'{name}: the live picture shows the wrong home or number: {pv}')
+        pg.evaluate("window.__pv = document.querySelector('#penbox canvas'); UI_DEBUG.renderAll()"); pg.wait_for_timeout(150)
+        if not pg.evaluate("document.querySelector('#penbox canvas') === window.__pv"): errors.append(f'{name}: the live picture is rebuilt on every redraw')
     if 'Family' not in pg.inner_text('.anright') or 'seed vault' not in pg.inner_text('.anright'): errors.append(f'{name}: the family card is missing')
     pg.click('[data-anf="pet"]'); pg.wait_for_timeout(100)
     if pg.locator('.anlist [data-ansel^="h:"]').count(): errors.append(f'{name}: the Pets filter still lists herds')
@@ -1767,7 +1774,7 @@ def seg_fleet(pg, name):
     pg.screenshot(path=f'{SHOTS}/{name}_15c_system_friend.png'); pg.evaluate("SIM.teleport('landfall')")
     # v0.69: the Lark parks at Landfall with us and its sensors see a flare; and a replay of its last event
     pg.evaluate("""() => { const h = FLEET._mock.hub, F = { id: 'mockLark01', name: 'Wandering Lark', captain: 'Captain Ines Ruiz' }, now = Date.now();
-      SIM.S.hazard = null; SIM.S.cfg.switches.events = true;
+      SIM.S.hazard = null; SIM.S.cfg.switches.events = true; SIM.S.hazNext = SIM.S.t + 9 * SIM.DAY;   // none of our own meanwhile
       h({ pass: 'test', ship: F, act: 'sync', info: { day: 41, awake: 18, asleep: 260, morale: 64, seed: 424242, loc: { s: 'landfall', p: null, to: null, k: 0, since: now - 9e6 },
         ev: [{ uid: 9001, kind: 'solar_flare', sys: 'landfall', lead: 3, rt: now }], hz: [{ uid: 55, kind: 'meteor_shower', fx: null, lines: ['Rocks rattle off the Lark.', 'Two rooms dented, nobody hurt.'] }] },
         posts: [{ kind: 'event:55', text: '☄️ Meteor shower: rocks rattle off the Lark.' }] }); }""")

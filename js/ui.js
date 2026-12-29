@@ -4452,6 +4452,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="sminion"${!st.miniOff ? ' checked' : ''} style="width:22px;height:22px"> Live view in the corner (${esc(keyName(keyOf('liveView')))} opens and closes it; ${esc(keyName(keyOf('deckPrev')))} and ${esc(keyName(keyOf('deckNext')))} change deck)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="smincut"${st.miniCuts !== false ? ' checked' : ''} style="width:22px;height:22px"> Live view: cut to launches, returns and docking</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sminiev"${st.miniEvents !== false ? ' checked' : ''} style="width:22px;height:22px"> Live view: cut to raids, meteors and other events outside (a video waits)</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="spenview"${st.penView !== false ? ' checked' : ''} style="width:22px;height:22px"> Animals tab: show the animals you pick, live, where they live</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="smincall"${st.miniCalls !== false ? ' checked' : ''} style="width:22px;height:22px"> Live view: show incoming calls (fleet messages, hails)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sminictrl"${st.miniCtrlZoom ? ' checked' : ''} style="width:22px;height:22px"> Live view: zoom only with Ctrl + scroll (so scrolling the page doesn't zoom it)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sroomfx"${st.roomFx !== false ? ' checked' : ''} style="width:22px;height:22px"> Room effects on the deck (steam, bubbles, sparks, and the trouble look for damaged rooms)</label>
@@ -4481,7 +4482,7 @@ function viewMenu(m) {
   $('#mnew').onclick = newGameConfirm;
   $('#space').onchange = e => { S.cfg.pace = +e.target.value; toast('A game day now takes ' + S.cfg.pace + ' real minutes at 1×.'); };
   $('#sbig').onchange = e => { st.big = e.target.checked; applySettings(); };
-  { const a = $('#smincut'); if (a) a.onchange = e => { st.miniCuts = e.target.checked; applySettings(); }; const ev = $('#sminiev'); if (ev) ev.onchange = e => { st.miniEvents = e.target.checked; applySettings(); }; const b = $('#smincall'); if (b) b.onchange = e => { st.miniCalls = e.target.checked; applySettings(); }; }
+  { const a = $('#smincut'); if (a) a.onchange = e => { st.miniCuts = e.target.checked; applySettings(); }; const pv = $('#spenview'); if (pv) pv.onchange = e => { st.penView = e.target.checked; applySettings(); }; const ev = $('#sminiev'); if (ev) ev.onchange = e => { st.miniEvents = e.target.checked; applySettings(); }; const b = $('#smincall'); if (b) b.onchange = e => { st.miniCalls = e.target.checked; applySettings(); }; }
   { const x = $('#sstany'); if (x) x.onchange = e => { S.cfg.takeAnyone = e.target.checked; toast(e.target.checked ? 'The station takes anyone in.' : 'New residents wait for a yes from the helm.'); }; }
   { const r = $('#suis'); if (r) { r.oninput = e => { st.uiScale = +e.target.value; $('#suisv').textContent = Math.round(st.uiScale * 100) + '%'; applySettings(); }; } }
   { const c = $('#scb'); if (c) c.onchange = e => { st.cb = e.target.value; applySettings(); toast(st.cb ? 'Colours changed.' : 'Standard colours.'); }; }

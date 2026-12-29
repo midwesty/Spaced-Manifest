@@ -823,3 +823,6 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **Icons are a font.** `assets/fonts/manifest-icons.woff2` draws the emoji characters already in the text as line icons, in the text's own colour, so no label, button or drop-down changed. The source is Tabler Icons (MIT). To add one: put the emoji and a Tabler name in `tools/dev/icon_font/map.txt` and run `tools/dev/icon_font/build.py`. Coloured dots stay as they are, because their colour is the message. New drawings for buttons made in code go in `js/icons.js`.
 - Left alone on purpose: the jukebox (`css/jukebox.css`), the Daily Gale's print, Poojectile, and the flat 2D ship.
 - The "nothing gets lost" check: `python3 tests/controls.py check tests/controls_base.json.gz` walks every tab and pop-up and lists any control missing or in another column.
+
+## Animals in their homes (v0.346)
+- `js/penview.js` (`PENVIEW.view`) is the live picture at the top of the Animals tab. One view is kept and handed from redraw to redraw (`penShow` in `js/ui/animals.js`); it sleeps off screen and lets go of the graphics card a few seconds after the tab closes. Homes: `land`, `water`, `air`, matching `SIM.habitat`. It shows up to 8 animals (5 on small screens), never more than there are. Setting `penView`. It never touches the ship.

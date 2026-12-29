@@ -112,6 +112,11 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 28, 2026, evening (Claude's calls during the run; Mat can change any)
+- **Icons are a font** that draws the emoji already in the text, instead of editing about 2,000 labels. *Why:* nothing can go missing, and drop-downs get them too. Coloured dots stay coloured.
+- **On a phone, the live view waits behind a pop-up.** *Why:* it covered buttons. On computers it still floats on top.
+- **The main menu keeps Fleet for new players, greyed out,** though the mockup left it off. *Why:* nothing is to be removed.
+
 ### Dec 28, 2026, 17:38 (GO)
 - **GO for the run:** Hot Dose; battles, ship events and the live view fix; main menu and logos; every panel, tab, pop-up and icon; each pushed live as it passes the full test; then stop for Mat to test. "Be careful with the menu pass and that everything we currently have gets carried over." Restore point: tag `restore-v0.340`.
 

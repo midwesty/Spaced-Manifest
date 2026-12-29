@@ -1,5 +1,11 @@
 # Build log
 
+## v0.346.0 — animals in their homes (Dec 28, 2026)
+- **Your animals, live, where they live.** Pick a herd, a breeding pair or a stabled pet on the Animals tab and you see them moving in their real home: the husbandry pens with hay and a trough, the aquaculture tank with weed and bubbles, or the aviary with trees and perches.
+- They walk, graze, swim, fly and perch. Youngsters are smaller, and a mutated or spliced herd looks the way it really looks.
+- It's only a picture: nothing there changes your animals. Reduced motion shows a still, and there's a switch in Settings.
+- The main menu keeps your whole ship in view on narrower windows.
+
 ## v0.345.0 — every panel, tab, pop-up and icon (Dec 28, 2026)
 - **Every panel, tab and pop-up has the new look.** Darker panels, clearer type, and cream for whatever you've picked and for the main button.
 - **Each section has its own color:** Ship blue, Crew pink, Manifest teal, Space violet, Log white, Menu grey. The top bar, the tabs and the bottom bar all wear it, so you always know where you are.

@@ -76,11 +76,11 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.340, Dec 28, 2026: the animals run (v0.329 to v0.340: phone taps, young animals, herd cards, upgrade queue, tanks, crossbreeds, aviary, resources, work animals, pets, parts, crystal and cyborg animals). Restore branch from before it: `restore-v0.328`; each version is its own commit.
-- **Mat is testing:** v0.329–v0.340, phone first. Before that and still open: the new look (v0.317–v0.328), v0.315–v0.316 with his partner, v0.296–v0.314.
-- **Next:** a mockup of the game-wide colors (v0.341) for Mat to approve; then selling live animals and balance, scoped together.
+- **Version:** v0.346, Dec 28, 2026: the new look (v0.341 Hot Dose, v0.342 ship events and the live view, v0.343 ship battles, v0.344 main menu and logos, v0.345 every panel and icon, v0.346 live animal pens). Restore point from before it: commit `1161817` (v0.340).
+- **Mat is testing:** v0.341–v0.346. Before that and still open: v0.329–v0.340 on the phone, v0.317–v0.328, v0.315–v0.316 with his partner, v0.296–v0.314.
+- **Next:** fixes from his notes, then alien-shaped bodies, then the overnight run. Selling live animals and balance is still to scope.
 - **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes.
-- **Next look work, not greenlit:** battles with an action pass, settlements, menus and logos, small icons, Hot Dose, a phone speed pass (`docs/roadmap.md`).
+- **Look files:** `css/style.css` (layout, palette), `css/look.css` (what everything's made of, section colours, icon font), `css/battle.css`, `css/menu.css`; `js/battlescene.js`, `js/logos.js`, `js/menuscene.js`, `js/penview.js`, `js/icons.js`.
 - **Held:** see `docs/decisions.md` → On hold.
 
 ## Starting a new chat

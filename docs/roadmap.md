@@ -5,7 +5,7 @@ Older scope notes for many of these items are in `archive/roadmap_to_v0.290.md`;
 
 How to keep it short: when something is built, **delete it here** (the build log has it). When something is scoped or held, add one line.
 
-Updated: Dec 28, 2026 (v0.340).
+Updated: Dec 28, 2026 (v0.346).
 
 ## Next
 0. Mat tests v0.300 to v0.305 (herds, splicing, who lives aboard, homes, children), then a tuning pass on his notes: rent and fees, how fast guardians step up, splice odds.
@@ -30,9 +30,8 @@ Updated: Dec 28, 2026 (v0.340).
 ### Proposed pushes for the above (GO, Dec 27 15:33)
 - **STOP after v0.316: Mat and his partner test** (match timing, undo, the garage).
 
-## The new look, what's left (agreed order, Dec 28 17:20; waiting for Mat's go)
-4. **Every panel, tab, pop-up and icon**, including the 3D room menus and the panels around the Pit, racing, locker room and garage (their 3D stays as it is). Keep an automatic list of every control per screen; anything missing or moved stops the push.
-5. **STOP: Mat tests.** Then fixes, alien bodies, and the overnight run (CAM answers, film library, new films, trailer last).
+## The new look, what's left (GO Dec 28 17:38; built as v0.341 to v0.346)
+1. **STOP: Mat tests v0.341 to v0.346.** Then fixes, alien bodies, and the overnight run (CAM answers, film library, new films, trailer last).
 
 Later, not in this run:
 - **Pool, a second visual pass:** already 3D, but made before the current standard. Rules and feel stay the same.
@@ -51,7 +50,6 @@ For a night when Mat can't test or scope: many small versions in a row, each tes
 
 ## Animals: what's left after v0.329 to v0.340 (built Dec 28)
 1. **Mat tests the batch**, phone first, then a fix pass on his notes.
-2. **Colors that mean the same everywhere, v0.341 (needs Mat's yes on a mockup first).** Red stopped, amber needs attention, and so on; subtabs colored by section; always a shape or icon and a word too. The herd list already works this way.
 3. **Selling live animals, and balance, scoped together.** Young from a pen sell anywhere for base 20 x size x levels; registered breeds through our company for base 300 x size; ordinary herds can't be sold; neither uses the market. Idea: live animals as goods with prices by place, registered breeds as the premium. Balance: one good breeding pair may make far more meat than a full herd; bay space (12 for a 6-square Mk I) may be tight; a crewed husbandry bay makes about 1 unit a day for the market whatever is in it, which should follow the real herds. Tune the part and product numbers here (`husbandry.json` → parts, bodies).
 4. **Living worlds, then terraforming, then whole worlds** (each scoped on its own). Released animals get a one-time result and then never grow, spread or change.
 5. **Progression pass:** reasons to go back to worlds, like New life signs, that also give relays a point.
