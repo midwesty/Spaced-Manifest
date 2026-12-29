@@ -112,6 +112,12 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 10:29 (GO: endgame stage A, nine steps, no stop until boarding)
+- **Order:** 1 intel with the Landfall wormhole and faint barrier; 2 Take Command for fights the Gale is in; 3 captures; 4 saved teams, On call, Temp crew; 5 away-team prototype (tell Mat, keep going); 6 ship models; 7 refit screen; 8 parts in use, and Take Command for fights with only fleet ships; 9 the Elsewhere. Then CAM's answers if there's time overnight.
+- **Each version goes live once it passes the full test, with a message to Mat;** he is testing meanwhile, saves, and refreshes when ready. *Replaces* holding versions until he's offline. His bugs are fixed between versions; anything that risks a save first.
+- **Stop before boarding (stage B),** which waits for his verdict on the prototype. New test stop after boarding too. Stop sooner for anything consequential.
+- **The trailer is made last, after the Eye,** so it can show the Rift, the station and time travel.
+
 ### Dec 29, 2026, 10:19 (order questions; still HOLDING)
 - **The Elsewhere must not hold up gameplay;** Mat asked to split it from saved teams, On call and Temp crew, and to test one thing while the next is built. He leaves the order to Claude unless he insists.
 - He hopes to reach the away-team prototype before tonight, so the overnight pass can be scoped and run too.
