@@ -112,6 +112,10 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 10:19 (order questions; still HOLDING)
+- **The Elsewhere must not hold up gameplay;** Mat asked to split it from saved teams, On call and Temp crew, and to test one thing while the next is built. He leaves the order to Claude unless he insists.
+- He hopes to reach the away-team prototype before tonight, so the overnight pass can be scoped and run too.
+
 ### Dec 29, 2026, 10:10 (endgame scoping, round eleven; still HOLDING)
 - **No new menus where we already have one.** At the station's helm the screen is the same as on any ship (top bar, tabs, deck row, Look/Build row, Vessels button), with its own rooms and numbers. The station and the First Ark are one vessel. Only things where time stops (fights, Rift missions, Echoes) have their own screen, built on the battle and Pit layouts. Mockup menus were stand-ins.
 - **The Elsewhere is a walk-in 3D room** like the Game Room, with things to do and the same controls. First scenes: an American street on a summer night, the beach, the training deck, the jungle. Rome later.
