@@ -112,6 +112,12 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 14:08 (alien bodies and the Ark; HOLDING while Mat tests v0.347 to v0.356)
+- **Alien crew are never made to wear clothes.** They can go without, wear something of their own people's, or be dressed by the player for fun (a lab coat, glasses). *Why:* they aren't humanoid and may not want or need them, but dressing them up is fun. *Replaces:* "wear fitted clothes" for every alien (Dec 28).
+- He suggested a few colors or designs of armor per people, shaped to their body. Details still being scoped.
+- **Liked:** the station is found, never moves; its six sections are a mix (about three away-team fights, two without fighting, one mostly an Echo, one ship battle to get in), not six fights.
+- **Alien bodies can be built while he tests,** once scoped and he says go; not put live until he says so.
+
 ### Dec 29, 2026, 10:29 (GO: endgame stage A, nine steps, no stop until boarding)
 - **Order:** 1 intel with the Landfall wormhole and faint barrier; 2 Take Command for fights the Gale is in; 3 captures; 4 saved teams, On call, Temp crew; 5 away-team prototype (tell Mat, keep going); 6 ship models; 7 refit screen; 8 parts in use, and Take Command for fights with only fleet ships; 9 the Elsewhere. Then CAM's answers if there's time overnight.
 - **Each version goes live once it passes the full test, with a message to Mat;** he is testing meanwhile, saves, and refreshes when ready. *Replaces* holding versions until he's offline. His bugs are fixed between versions; anything that risks a save first.
