@@ -76,9 +76,9 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.346, Dec 28, 2026: the new look (v0.341 Hot Dose, v0.342 ship events and the live view, v0.343 ship battles, v0.344 main menu and logos, v0.345 every panel and icon, v0.346 live animal pens). Restore point from before it: commit `1161817` (v0.340).
-- **Mat is testing:** v0.341–v0.346. Before that and still open: v0.329–v0.340 on the phone, v0.317–v0.328, v0.315–v0.316 with his partner, v0.296–v0.314.
-- **Next:** fixes from his notes, then alien-shaped bodies, then the overnight run. Selling live animals and balance is still to scope.
+- **Version:** v0.355, Dec 29, 2026: endgame stage A. v0.347 mission intel and the sleeping wormhole, v0.348 Take Command, v0.349 captures, v0.350 saved teams, On call, Temp crew, v0.351 away-team prototype (Menu, Prototypes), v0.352 ship models and real pictures, v0.353 refit screen, v0.354 craft in battles and parts in use, v0.355 the Elsewhere. Restore point from before it: branch `restore-v0.346`.
+- **Mat is testing:** v0.347 to v0.355, above all the away-team prototype. Before that and still open: v0.341 to v0.346, v0.329 to v0.340 on the phone, v0.317 to v0.328, v0.315 to v0.316 with his partner, v0.296 to v0.314.
+- **Next:** STOP before boarding (stage B) until he's played the prototype. Then stages B to E in `docs/roadmap.md`. The trailer is made last; films need his topic list and one approved sample.
 - **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes.
 - **Look files:** `css/style.css` (layout, palette), `css/look.css` (what everything's made of, section colours, icon font), `css/battle.css`, `css/menu.css`; `js/battlescene.js`, `js/logos.js`, `js/menuscene.js`, `js/penview.js`, `js/icons.js`.
 - **Held:** see `docs/decisions.md` → On hold.

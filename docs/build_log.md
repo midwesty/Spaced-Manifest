@@ -1,5 +1,14 @@
 # Build log
 
+## v0.355.0 — The Elsewhere (Dec 29, 2026)
+- **The Elsewhere.** The training sim is now a door to other places. Step inside from its card on the deck, or with Go to from any walk-in room.
+- **Maple Street, July:** a small town on a warm night. Shoot hoops, open the hydrant, catch fireflies, ice cream, movie night on a sheet, a car radio.
+- **The Low Tide:** the last hour of sun. Build a sandcastle, rally over the net, hunt for shells, toast marshmallows, order at the bar.
+- **The green place:** jungle, a waterfall, a ruin. Swing on a vine, play a hollow log, feed the animals.
+- **The training deck:** the firing range, a sparring dummy, a climbing wall, and simulators for away teams and small craft.
+- People on call train and rest here, and a few others come by on their time off. Fleet mates can walk in.
+- Walk-in rooms: picking something from the list now walks you round the furniture instead of into it.
+
 ## v0.354.0 — Small craft with a captain (Dec 29, 2026)
 - **Command your small craft.** Answer a call for help with only our craft and choose "I'll command". You give the orders for all of them, one after another.
 - When raiders jump a **supply or freight run**, the clock can wait and you fight for the load yourself. Win and nothing is lost.

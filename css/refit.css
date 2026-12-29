@@ -24,3 +24,5 @@ body.wide .rfview { height: calc(100vh - var(--toph, 90px) - 330px); min-height:
 @media (max-width: 700px) and (min-height: 700px) { .rfview { position: sticky; top: var(--toph, 92px); z-index: 3; } }
 @media (prefers-contrast: more) { .rfpart, .rfslot { border-color: #fff; } }
 .sqrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .sqone { display: flex; gap: 8px; align-items: center; background: var(--panel2); border-radius: 6px; padding: 6px 10px 6px 6px; } .sqpick { width: 100%; } div.sqpick { cursor: default; }
+/* the Elsewhere (v0.355) */
+.ewlist { display: grid; gap: 8px; margin-top: 8px; } .ewcard { display: block; width: 100%; text-align: left; padding: 0; border: 1px solid #ffffff2e; border-radius: 7px; overflow: hidden; background: #171b22; color: inherit; font: inherit; cursor: pointer; } .ewcard img { display: block; width: 100%; height: 118px; object-fit: cover; } .ewcard span { display: block; padding: 8px 11px 10px; } .ewcard small { display: block; color: #cfc8ba; line-height: 1.35; margin-top: 2px; } .ewcard.on { border: 2px solid var(--sel); }

@@ -2263,6 +2263,15 @@
     "tab": "ship",
     "view": "fleet"
    }
+  },
+  {
+   "id": "panel:elsewhere",
+   "cat": "crew",
+   "title": "The Elsewhere",
+   "text": "The training sim opens onto other places: a street on a summer night, a beach at sundown, a jungle, and the plain training deck underneath. Walk and use things the same way as in the Game Room (every thing is also in the In the room list). The glowing archway changes the scene or takes you home. People on call train and rest here, and a few others come by on their time off.",
+   "go": {
+    "tab": "ship"
+   }
   }
  ],
  "fixes": {

@@ -387,6 +387,22 @@ def craft_check(pg, name):   # v0.354: a fight with only our craft: one captain,
         pg.screenshot(path=f'{SHOTS}/{name}_60_craftfight.png'); pg.evaluate("() => BVIEW.now.view.close()"); pg.evaluate("() => { document.querySelectorAll('#battle').forEach(e => e.remove()); UI_DEBUG.inBattle = false; delete SIM.S.battleNow; SIM.S.fleet = SIM.S.fleet.filter(c => c.id < 7001 || c.id > 7002); UI_DEBUG.renderAll(); }")
     except Exception as e: errors.append(f'{name}: craft fight broke: {str(e)[:300]}')
 
+def elsewhere_check(pg, name):   # v0.355: every place opens, everything in it does something, and you can change places and come home
+    try:
+        pg.evaluate("() => { const S = SIM.S; if (!S.rooms.some(r => r.type === 'training_sim')) S.rooms.push({ uid: 'tsx', type: 'training_sim', built: true, size: 1, cells: [[1, 1]], x: 1, y: 1, w: 1, h: 1, deck: 0, fixtures: [], cond: 100 }); }")
+        if not pg.evaluate("!!(window.ELSEWHERE && V3D.ok)"): return
+        for sc in ['street', 'beach', 'training', 'jungle']:
+            pg.evaluate("s => { const b = document.createElement('button'); b.dataset.ewin = s; document.body.appendChild(b); b.click(); b.remove(); }", sc); pg.wait_for_selector('.groom', timeout=15000); pg.wait_for_timeout(700)
+            mute = pg.evaluate("""async () => { const w = ms => new Promise(r => setTimeout(r, ms)), R = UI_DEBUG.room, bad = [], skip = ['arch', 'team', 'craft', 'radio', 'dj', 'tunes', 'birds', 'tv', 'pit', 'scr', 'lock']; for (const id of R.things()) { if (skip.includes(id)) continue; const cap = document.querySelector('#grcap'); cap.textContent = ''; document.querySelector('#grside').hidden = true; R.thing(id); for (let i = 0; i < 60 && !cap.textContent && document.querySelector('#grside').hidden; i++) await w(100); if (!cap.textContent && document.querySelector('#grside').hidden) bad.push(id); } return bad; }""")
+            if mute: errors.append(f'{name}: {sc}: these do nothing: {mute}')
+            pg.screenshot(path=f'{SHOTS}/{name}_61_{sc}.png')
+            if sc == 'jungle':
+                pg.evaluate("UI_DEBUG.room.thing('arch')"); pg.wait_for_selector('.ewcard', timeout=5000); pg.click('[data-ewgo="beach"]'); pg.wait_for_timeout(900)
+                if pg.evaluate("SIM.S.elsewhere.scene") != 'beach': errors.append(f'{name}: the archway did not change places')
+            pg.click('#grleave'); pg.wait_for_timeout(500)
+            if pg.locator('.groom').count(): errors.append(f'{name}: {sc} did not close')
+    except Exception as e: errors.append(f'{name}: the Elsewhere broke: {str(e)[:300]}')
+
 def away_check(pg, name):   # v0.351: the away team prototype, start to finish at skip speed; the save must not change
     try:
         pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#praw', timeout=8000); before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res, SIM.S.order.map(i => SIM.S.people[i].health)])"); pg.click('#praw'); pg.wait_for_selector('#awstart', timeout=8000)
@@ -2547,7 +2563,7 @@ def border(pg, mid):   # v0.343: find an order in whichever group holds it (Atta
     return False
 
 def seg_battles(pg, name):
-    pg.evaluate('UI_DEBUG.paused = true'); ships_check(pg, name); craft_check(pg, name); away_check(pg, name)
+    pg.evaluate('UI_DEBUG.paused = true'); ships_check(pg, name); craft_check(pg, name); elsewhere_check(pg, name); away_check(pg, name)
     # v0.347 and v0.348: raiders reach us; intel on the card; the clock waits; take command, back out of the prep, then let the crew handle it
     try:
         pg.evaluate("() => { window.NO_COMMAND = false; const S = SIM.S; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; S.cfg.switches.events = true; S.hazard = null; SIM.spawnHazard('raiders', 1); UI_DEBUG.hazSeen = S.hazard.uid; S.hazard.picks = { posture: 'fight' }; SIM.advance(120); }")

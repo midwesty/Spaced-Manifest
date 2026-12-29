@@ -1,0 +1,1347 @@
+{
+ "_about": "v0.355: the Elsewhere: scenes you walk into from the training sim. Everything here is yours to change: names, about, what things say (lines), menus, where things stand (x, z, rot in the room's metres), seats, and music (a file such as music/beach.mp3, or empty for the ship's own music). The scenery itself is drawn in js/elsewhere.js. use: what a thing does. Lines are picked at random.",
+ "_placeholder": true,
+ "room": {
+  "label": "The Elsewhere",
+  "about": "A door that opens somewhere else. Your crew train here when they're on call, and you can walk in."
+ },
+ "start": "street",
+ "doing": {
+  "train": "training",
+  "view": "taking it in",
+  "watch": "sitting a while",
+  "dance": "having a go",
+  "drink": "having something nice",
+  "chat": "wandering about"
+ },
+ "scenes": [
+  {
+   "id": "street",
+   "name": "Maple Street, July",
+   "icon": "🌙",
+   "about": "A small-town street on a warm night. Fireflies, a radio, somebody's movie on a sheet.",
+   "music": "",
+   "_placeholder": true,
+   "kind": {
+    "label": "The Elsewhere",
+    "neon": "#ffcf7a",
+    "floor": "#33353c",
+    "wall": "#2a2430",
+    "light": "#ffcf7a"
+   },
+   "room": {
+    "w": 46,
+    "d": 27,
+    "h": 13
+   },
+   "start": [
+    0,
+    -0.6,
+    -0.4
+   ],
+   "layout": [
+    {
+     "id": "arch",
+     "type": "arch",
+     "x": -20.6,
+     "z": 0.2,
+     "rot": -1.5708,
+     "label": "The way out, and other places",
+     "use": "scenes",
+     "prompt": "Change the scene, or leave",
+     "stand": 1.2
+    },
+    {
+     "id": "radio",
+     "type": "car",
+     "x": -1.6,
+     "z": 2.4,
+     "rot": 0,
+     "label": "A parked car with its radio on",
+     "use": "jukebox",
+     "prompt": "Turn up the car radio",
+     "stand": 1.7,
+     "color": "#5f8f98"
+    },
+    {
+     "id": "truck",
+     "type": "icecream",
+     "x": 8.2,
+     "z": -2.2,
+     "rot": 3.1416,
+     "label": "The ice cream truck",
+     "use": "snacks",
+     "prompt": "Order something",
+     "stand": 1.9,
+     "menu": [
+      {
+       "id": "cone",
+       "label": "Vanilla cone",
+       "icon": "🍦",
+       "prop": "snack"
+      },
+      {
+       "id": "bar",
+       "label": "Orange cream bar",
+       "icon": "🍡",
+       "prop": "snack"
+      },
+      {
+       "id": "sundae",
+       "label": "Hot fudge sundae",
+       "icon": "🍨",
+       "prop": "snack"
+      },
+      {
+       "id": "pop",
+       "label": "Cherry soda",
+       "icon": "🥤",
+       "prop": "mug"
+      }
+     ]
+    },
+    {
+     "id": "hoop",
+     "type": "hoop",
+     "x": 14.5,
+     "z": -11.6,
+     "rot": 3.1416,
+     "label": "The basketball hoop",
+     "use": "hoop",
+     "prompt": "Take a shot",
+     "stand": 3.2,
+     "lines": {
+      "hit": [
+       "Swish.",
+       "Off the board and in.",
+       "It rolls round the rim and drops."
+      ],
+      "miss": [
+       "Off the rim.",
+       "Short.",
+       "It bounces off the garage door."
+      ]
+     }
+    },
+    {
+     "id": "hydrant",
+     "type": "hydrant",
+     "x": 9.9,
+     "z": 4.1,
+     "rot": 0,
+     "label": "A fire hydrant",
+     "use": "hydrant",
+     "prompt": "Open the hydrant",
+     "stand": 1.0,
+     "lines": {
+      "on": [
+       "Water everywhere. Somebody shrieks. It's wonderful."
+      ],
+      "off": [
+       "You turn it off. The street drips."
+      ]
+     }
+    },
+    {
+     "id": "jar",
+     "type": "jar",
+     "x": -11.2,
+     "z": -7.2,
+     "rot": 3.1416,
+     "label": "A jar for fireflies",
+     "use": "fireflies",
+     "prompt": "Catch fireflies",
+     "stand": 0.9,
+     "lines": {
+      "say": [
+       "You cup your hands around a small green light.",
+       "One lands on your sleeve by itself.",
+       "The jar glows, then you open the lid."
+      ]
+     }
+    },
+    {
+     "id": "swing",
+     "type": "swing",
+     "x": -15.4,
+     "z": -9.8,
+     "rot": 3.1416,
+     "label": "The porch swing"
+    },
+    {
+     "id": "movie",
+     "type": "screenwall",
+     "x": -6,
+     "z": -10.7,
+     "rot": 0.0,
+     "label": "A bedsheet screen"
+    },
+    {
+     "id": "tv",
+     "type": "tv",
+     "x": -6,
+     "z": -10.62,
+     "rot": 0,
+     "label": "Movie night on the lawn",
+     "use": "tv",
+     "prompt": "Watch the movie",
+     "y": 2.75
+    },
+    {
+     "id": "mail",
+     "type": "mailbox",
+     "x": 0.95,
+     "z": -6.2,
+     "rot": 3.1416,
+     "label": "A mailbox",
+     "use": "say",
+     "prompt": "Look in the mailbox",
+     "stand": 0.9,
+     "lines": {
+      "say": [
+       "A postcard: \"Wish you were here. Wherever here is.\"",
+       "A seed catalogue. Spring, any day now.",
+       "Nothing today. The flag squeaks.",
+       "A letter for the people who used to live here."
+      ]
+     }
+    },
+    {
+     "id": "diner",
+     "type": "spot",
+     "x": -5.2,
+     "z": 8.0,
+     "rot": 0,
+     "label": "The Moonlight Diner",
+     "use": "say",
+     "prompt": "Look through the window",
+     "stand": 1.0,
+     "lines": {
+      "say": [
+       "Pie under glass. A waitress laughs at something you can't hear.",
+       "Every stool is red. One has your jacket on it, you'd swear.",
+       "The coffee's on. It's always on."
+      ]
+     }
+    },
+    {
+     "id": "booth",
+     "type": "spot",
+     "x": 14.4,
+     "z": 7.6,
+     "rot": 0,
+     "label": "The Orpheum ticket booth",
+     "use": "say",
+     "prompt": "Read the posters",
+     "stand": 1.2,
+     "lines": {
+      "say": [
+       "LAST TRAIN HOME. Two hours of longing and one good hat.",
+       "Coming soon: THE THING IN THE ORCHARD.",
+       "A kid has drawn a moustache on the leading lady."
+      ]
+     }
+    },
+    {
+     "id": "lc1",
+     "type": "lawnchair",
+     "x": -7.6,
+     "z": -7.4,
+     "rot": 0.0,
+     "color": "#4aa0a8"
+    },
+    {
+     "id": "lc2",
+     "type": "lawnchair",
+     "x": -6.2,
+     "z": -7.2,
+     "rot": 0,
+     "color": "#e0803a"
+    },
+    {
+     "id": "lc3",
+     "type": "lawnchair",
+     "x": -4.7,
+     "z": -7.5,
+     "rot": 0,
+     "color": "#d8c04a"
+    }
+   ],
+   "seats": [
+    {
+     "id": "sw1",
+     "x": -15.8,
+     "z": -9.9,
+     "at": "swing",
+     "kind": "sofa",
+     "face": 0
+    },
+    {
+     "id": "sw2",
+     "x": -15.0,
+     "z": -9.9,
+     "at": "swing",
+     "kind": "sofa",
+     "face": 0
+    },
+    {
+     "id": "l1",
+     "x": -7.6,
+     "z": -7.4,
+     "at": "tv",
+     "kind": "chair3",
+     "face": 3.1416
+    },
+    {
+     "id": "l2",
+     "x": -6.2,
+     "z": -7.2,
+     "at": "tv",
+     "kind": "chair3",
+     "face": 3.1416
+    },
+    {
+     "id": "l3",
+     "x": -4.7,
+     "z": -7.5,
+     "at": "tv",
+     "kind": "chair3",
+     "face": 3.1416
+    }
+   ],
+   "spots": {
+    "chat": {
+     "area": [
+      1.5,
+      0,
+      3.2
+     ],
+     "anim": ""
+    },
+    "watch": {
+     "seat": "tv",
+     "area": [
+      -6,
+      -6.6,
+      1.6
+     ],
+     "anim": "",
+     "face": 3.1416
+    },
+    "drink": {
+     "area": [
+      7.2,
+      0.2,
+      1.4
+     ],
+     "anim": "drink",
+     "prop": "snack"
+    },
+    "dance": {
+     "area": [
+      -2,
+      -1.2,
+      1.6
+     ],
+     "anim": "dance"
+    },
+    "view": {
+     "seat": "swing",
+     "area": [
+      -15,
+      -7,
+      1.4
+     ],
+     "anim": ""
+    }
+   },
+   "actSpots": {
+    "drink_bar": "drink",
+    "drink_home": "drink",
+    "cards": "chat",
+    "gamble": "chat",
+    "dance": "dance",
+    "karaoke": "dance",
+    "smoke": "view",
+    "people_watch": "view",
+    "hang_park": "chat",
+    "tv": "watch",
+    "movie": "watch",
+    "gaming": "chat",
+    "bowl": "dance",
+    "train": "dance"
+   }
+  },
+  {
+   "id": "beach",
+   "name": "The Low Tide",
+   "icon": "🌅",
+   "about": "The last hour of sun. Warm sand, a fire already going, nobody in a hurry.",
+   "music": "",
+   "_placeholder": true,
+   "kind": {
+    "label": "The Elsewhere",
+    "neon": "#ff9a5c",
+    "floor": "#e6cc9e",
+    "wall": "#c8a884",
+    "light": "#ffb070"
+   },
+   "room": {
+    "w": 46,
+    "d": 27,
+    "h": 14
+   },
+   "start": [
+    2,
+    4,
+    2.7916
+   ],
+   "layout": [
+    {
+     "id": "arch",
+     "type": "arch",
+     "x": -20.4,
+     "z": 10.2,
+     "rot": -1.5708,
+     "label": "The way out, and other places",
+     "use": "scenes",
+     "prompt": "Change the scene, or leave",
+     "stand": 1.2
+    },
+    {
+     "id": "shack",
+     "type": "spot",
+     "x": 0.4,
+     "z": 11.6,
+     "rot": 0,
+     "label": "The Low Tide beach bar",
+     "use": "snacks",
+     "prompt": "Order at the bar",
+     "stand": 1.0,
+     "menu": [
+      {
+       "id": "coco",
+       "label": "Coconut water",
+       "icon": "🥥",
+       "prop": "mug"
+      },
+      {
+       "id": "punch",
+       "label": "Sunset punch",
+       "icon": "🍹",
+       "prop": "mug"
+      },
+      {
+       "id": "fish",
+       "label": "Fish taco",
+       "icon": "🌮",
+       "prop": "snack"
+      },
+      {
+       "id": "melon",
+       "label": "Cold watermelon",
+       "icon": "🍉",
+       "prop": "snack"
+      }
+     ]
+    },
+    {
+     "id": "fire",
+     "type": "spot",
+     "x": -7.4,
+     "z": 1.9,
+     "rot": 0,
+     "label": "The bonfire",
+     "use": "snacks",
+     "prompt": "Toast a marshmallow",
+     "stand": 1.4,
+     "menu": [
+      {
+       "id": "gold",
+       "label": "A golden marshmallow",
+       "icon": "🍡",
+       "prop": "snack"
+      },
+      {
+       "id": "burnt",
+       "label": "A burnt one, on purpose",
+       "icon": "🔥",
+       "prop": "snack"
+      }
+     ]
+    },
+    {
+     "id": "log1",
+     "type": "log",
+     "x": -7.4,
+     "z": 4.0,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": -9.6,
+     "z": 1.4,
+     "rot": 1.5708
+    },
+    {
+     "id": "log3",
+     "type": "log",
+     "x": -5.3,
+     "z": 1.2,
+     "rot": -1.5708
+    },
+    {
+     "id": "castle",
+     "type": "castle",
+     "x": 4.6,
+     "z": -4.6,
+     "rot": 0,
+     "label": "A sandcastle",
+     "use": "castle",
+     "prompt": "Build the sandcastle",
+     "stand": 1.5,
+     "lines": {
+      "steps": [
+       "You kick it flat and start over. The tide would have.",
+       "A tower. A little lopsided.",
+       "Four more towers.",
+       "Walls. Now it means business.",
+       "A keep, with a pointed hat.",
+       "A flag and a ring of shells. It's finished, and it's perfect."
+      ]
+     }
+    },
+    {
+     "id": "net",
+     "type": "net",
+     "x": 9.6,
+     "z": 3.2,
+     "rot": 1.5708,
+     "label": "The volleyball net",
+     "use": "volley",
+     "prompt": "Start a rally",
+     "stand": 2.0
+    },
+    {
+     "id": "shells",
+     "type": "shells",
+     "x": -2.4,
+     "z": -7.0,
+     "rot": 0,
+     "label": "Shells along the waterline",
+     "use": "shells",
+     "prompt": "Look for shells",
+     "stand": 0.7,
+     "finds": [
+      "a spiral shell the color of tea",
+      "a scallop with one perfect hole",
+      "a cat's-eye",
+      "a sand dollar, whole",
+      "sea glass, green",
+      "sea glass, blue",
+      "a tiny crab, who is busy",
+      "a shark's tooth",
+      "a pearl button"
+     ]
+    },
+    {
+     "id": "boards",
+     "type": "surfboards",
+     "x": 14.6,
+     "z": 8.4,
+     "rot": 0.0,
+     "label": "Surfboards",
+     "use": "say",
+     "prompt": "Pick up a board",
+     "stand": 1.2,
+     "lines": {
+      "say": [
+       "You carry one down to the water and back. That counts.",
+       "The red one's yours. It has always been yours.",
+       "Waxed and ready. The waves are about knee high."
+      ]
+     }
+    },
+    {
+     "id": "lo1",
+     "type": "lounger",
+     "x": 2.6,
+     "z": 1.0,
+     "rot": 0,
+     "color": "#e8d8b8"
+    },
+    {
+     "id": "lo2",
+     "type": "lounger",
+     "x": 4.4,
+     "z": 1.0,
+     "rot": 0,
+     "color": "#e0a07a"
+    },
+    {
+     "id": "um",
+     "type": "umbrella",
+     "x": 3.5,
+     "z": 1.9,
+     "rot": 0,
+     "color": "#e0603a"
+    },
+    {
+     "id": "pier",
+     "type": "spot",
+     "x": 15.6,
+     "z": -7.2,
+     "rot": 0,
+     "label": "The pier",
+     "use": "say",
+     "prompt": "Look out to sea",
+     "stand": 1.0,
+     "lines": {
+      "say": [
+       "A long way out, a sail.",
+       "The sun has been about to set for as long as you've been here.",
+       "Lanterns, and the sound of water under boards."
+      ]
+     }
+    },
+    {
+     "id": "dj",
+     "type": "spot",
+     "x": -1.9,
+     "z": 11.6,
+     "rot": 0,
+     "label": "A record player on the bar",
+     "use": "jukebox",
+     "prompt": "Put some music on",
+     "stand": 1.0
+    }
+   ],
+   "seats": [
+    {
+     "id": "f1",
+     "x": -7.8,
+     "z": 4.0,
+     "at": "fire",
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "f2",
+     "x": -6.9,
+     "z": 4.0,
+     "at": "fire",
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "f3",
+     "x": -9.6,
+     "z": 1.4,
+     "at": "fire",
+     "kind": "sofa",
+     "face": 1.5708
+    },
+    {
+     "id": "f4",
+     "x": -5.3,
+     "z": 1.2,
+     "at": "fire",
+     "kind": "sofa",
+     "face": -1.5708
+    },
+    {
+     "id": "b1",
+     "x": 2.6,
+     "z": 0.9,
+     "at": "sun",
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "b2",
+     "x": 4.4,
+     "z": 0.9,
+     "at": "sun",
+     "kind": "sofa",
+     "face": 3.1416
+    }
+   ],
+   "spots": {
+    "chat": {
+     "area": [
+      -10.8,
+      6.4,
+      2
+     ],
+     "anim": ""
+    },
+    "watch": {
+     "seat": "fire",
+     "area": [
+      -7.4,
+      5.4,
+      1.2
+     ],
+     "anim": ""
+    },
+    "drink": {
+     "area": [
+      0.4,
+      10.2,
+      1.6
+     ],
+     "anim": "drink",
+     "prop": "mug"
+    },
+    "dance": {
+     "area": [
+      -3.4,
+      8,
+      1.8
+     ],
+     "anim": "dance"
+    },
+    "view": {
+     "seat": "sun",
+     "area": [
+      0,
+      -6.4,
+      3
+     ],
+     "anim": "",
+     "face": 3.1416
+    }
+   },
+   "actSpots": {
+    "drink_bar": "drink",
+    "drink_home": "drink",
+    "cards": "chat",
+    "gamble": "chat",
+    "dance": "dance",
+    "karaoke": "dance",
+    "smoke": "view",
+    "people_watch": "view",
+    "hang_park": "chat",
+    "tv": "watch",
+    "movie": "watch",
+    "gaming": "chat",
+    "bowl": "dance",
+    "train": "dance"
+   }
+  },
+  {
+   "id": "training",
+   "name": "The training deck",
+   "icon": "🎯",
+   "about": "The room as it really is: bright, plain and hard. Where on-call people keep sharp.",
+   "music": "",
+   "_placeholder": true,
+   "kind": {
+    "label": "The Elsewhere",
+    "neon": "#4fd0c0",
+    "floor": "#3a434c",
+    "wall": "#1a232d",
+    "light": "#cfe8ff"
+   },
+   "room": {
+    "w": 32,
+    "d": 22,
+    "h": 9
+   },
+   "start": [
+    2.4,
+    4.6,
+    3.1416
+   ],
+   "layout": [
+    {
+     "id": "arch",
+     "type": "arch",
+     "x": -15.4,
+     "z": 8.6,
+     "rot": -1.5708,
+     "label": "The way out, and other places",
+     "use": "scenes",
+     "prompt": "Change the scene, or leave",
+     "stand": 1.2
+    },
+    {
+     "id": "team",
+     "type": "terminal",
+     "x": -3.6,
+     "z": -9.6,
+     "rot": 3.1416,
+     "label": "The away-team simulator",
+     "use": "away",
+     "prompt": "Run an away-team fight",
+     "stand": 1.1,
+     "color": "#4fd0c0"
+    },
+    {
+     "id": "craft",
+     "type": "terminal",
+     "x": 0,
+     "z": -9.6,
+     "rot": 3.1416,
+     "label": "The craft simulator",
+     "use": "craft",
+     "prompt": "Fly a practice fight",
+     "stand": 1.1,
+     "color": "#f0a63a"
+    },
+    {
+     "id": "pit",
+     "type": "terminal",
+     "x": 3.6,
+     "z": -9.6,
+     "rot": 3.1416,
+     "label": "The saved teams board",
+     "use": "console",
+     "prompt": "See teams and who is on call",
+     "stand": 1.1,
+     "color": "#c87af0",
+     "go": "missions:missions"
+    },
+    {
+     "id": "range",
+     "type": "spot",
+     "x": -5.0,
+     "z": -5.0,
+     "rot": 0,
+     "label": "The firing range",
+     "use": "range",
+     "prompt": "Take five shots",
+     "stand": 0.3,
+     "lines": {
+      "good": [
+       "The range officer raises an eyebrow. That's applause."
+      ],
+      "fair": [
+       "Not bad. Breathe out before you fire."
+      ],
+      "poor": [
+       "The wall behind them will remember you."
+      ]
+     }
+    },
+    {
+     "id": "dummy",
+     "type": "dummy",
+     "x": 0,
+     "z": 3.4,
+     "rot": 0,
+     "label": "A sparring dummy",
+     "use": "spar",
+     "prompt": "Go a round with the dummy",
+     "stand": 1.0,
+     "lines": {
+      "say": [
+       "Left, right, duck. It didn't swing. Good habit, though.",
+       "The dummy takes it well.",
+       "It rocks back, and comes right up again. Rude.",
+       "You bow. It doesn't."
+      ]
+     }
+    },
+    {
+     "id": "climb",
+     "type": "climb",
+     "x": 13.0,
+     "z": -7.6,
+     "rot": 1.5708,
+     "label": "The climbing wall",
+     "use": "climb",
+     "prompt": "Climb to the bell",
+     "stand": 1.5
+    },
+    {
+     "id": "rack",
+     "type": "rack",
+     "x": -9.6,
+     "z": 10.4,
+     "rot": 0,
+     "label": "The practice rack",
+     "use": "say",
+     "prompt": "Look over the gear",
+     "stand": 0.9,
+     "lines": {
+      "say": [
+       "Training rounds only. They tingle.",
+       "Checked, cleaned and counted. Twice.",
+       "One of these is a mop."
+      ]
+     }
+    },
+    {
+     "id": "lock",
+     "type": "lockers",
+     "x": -4.8,
+     "z": 10.5,
+     "rot": 0,
+     "label": "Lockers",
+     "use": "wardrobe",
+     "prompt": "Change clothes",
+     "stand": 0.9
+    },
+    {
+     "id": "bench1",
+     "type": "bench",
+     "x": 0.6,
+     "z": 10.3,
+     "rot": 0
+    },
+    {
+     "id": "bench2",
+     "type": "bench",
+     "x": 3.0,
+     "z": 10.3,
+     "rot": 0
+    },
+    {
+     "id": "scr",
+     "type": "screen",
+     "x": 8.6,
+     "z": -10.9,
+     "rot": 3.1416,
+     "label": "The on-call board",
+     "use": "screen",
+     "prompt": "See who is on call",
+     "y": 3.0,
+     "show": "oncall",
+     "go": "missions:missions"
+    },
+    {
+     "id": "tunes",
+     "type": "spot",
+     "x": -14.9,
+     "z": 3.6,
+     "rot": -1.5708,
+     "label": "The deck speaker",
+     "use": "jukebox",
+     "prompt": "Put some music on",
+     "stand": 0.9
+    }
+   ],
+   "seats": [
+    {
+     "id": "t1",
+     "x": 0.2,
+     "z": 10.25,
+     "at": "bench",
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "t2",
+     "x": 1.0,
+     "z": 10.25,
+     "at": "bench",
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "t3",
+     "x": 3.0,
+     "z": 10.25,
+     "at": "bench",
+     "kind": "sofa",
+     "face": 3.1416
+    }
+   ],
+   "spots": {
+    "chat": {
+     "area": [
+      2.5,
+      1,
+      2.4
+     ],
+     "anim": ""
+    },
+    "watch": {
+     "seat": "bench",
+     "area": [
+      0,
+      7,
+      1.4
+     ],
+     "anim": "",
+     "face": 3.1416
+    },
+    "drink": {
+     "area": [
+      -9.4,
+      9,
+      1.2
+     ],
+     "anim": "drink",
+     "prop": "mug"
+    },
+    "dance": {
+     "area": [
+      1,
+      3.6,
+      2.6
+     ],
+     "anim": "cheer"
+    },
+    "view": {
+     "area": [
+      -4.6,
+      -5.6,
+      1.4
+     ],
+     "anim": "",
+     "face": -1.5708
+    }
+   },
+   "actSpots": {
+    "drink_bar": "drink",
+    "drink_home": "drink",
+    "cards": "chat",
+    "gamble": "chat",
+    "dance": "dance",
+    "karaoke": "dance",
+    "smoke": "view",
+    "people_watch": "view",
+    "hang_park": "chat",
+    "tv": "watch",
+    "movie": "watch",
+    "gaming": "chat",
+    "bowl": "dance",
+    "train": "dance"
+   }
+  },
+  {
+   "id": "jungle",
+   "name": "The green place",
+   "icon": "🌿",
+   "about": "Deep jungle, a waterfall, a ruin nobody has claimed. Something is always moving in the leaves.",
+   "music": "",
+   "_placeholder": true,
+   "kind": {
+    "label": "The Elsewhere",
+    "neon": "#8af0b0",
+    "floor": "#3a4a2a",
+    "wall": "#2a4030",
+    "light": "#d8f0a8"
+   },
+   "room": {
+    "w": 42,
+    "d": 27,
+    "h": 12
+   },
+   "start": [
+    10,
+    0.4,
+    -1.5708
+   ],
+   "animals": [
+    {
+     "kind": "donkey",
+     "x": 3,
+     "z": 1.6,
+     "r": 3
+    },
+    {
+     "kind": "duck",
+     "x": -3.4,
+     "z": -4.6,
+     "r": 1.6
+    },
+    {
+     "kind": "known",
+     "x": -6,
+     "z": 5.6,
+     "r": 3
+    },
+    {
+     "kind": "known",
+     "x": 11,
+     "z": 9.2,
+     "r": 2
+    }
+   ],
+   "layout": [
+    {
+     "id": "arch",
+     "type": "arch",
+     "x": 19.6,
+     "z": 1.2,
+     "rot": 1.5708,
+     "label": "The way out, and other places",
+     "use": "scenes",
+     "prompt": "Change the scene, or leave",
+     "stand": 1.2
+    },
+    {
+     "id": "falls",
+     "type": "spot",
+     "x": -1.0,
+     "z": -6.0,
+     "rot": 0,
+     "label": "The waterfall",
+     "use": "say",
+     "prompt": "Cup your hands in the pool",
+     "stand": 0.6,
+     "lines": {
+      "say": [
+       "Cold enough to make you laugh.",
+       "Something silver turns over, deep down, and is gone.",
+       "The spray smells of stone and mint."
+      ]
+     }
+    },
+    {
+     "id": "vine",
+     "type": "vine",
+     "x": -6.4,
+     "z": -0.6,
+     "rot": 0,
+     "label": "A very long vine",
+     "use": "vine",
+     "prompt": "Swing on the vine",
+     "stand": 0.8,
+     "lines": {
+      "say": [
+       "You swing right out over the path and back. Nobody saw. Everybody saw.",
+       "It holds. It creaks, but it holds.",
+       "Do the yell. You did the yell."
+      ]
+     }
+    },
+    {
+     "id": "bloom",
+     "type": "bloom",
+     "x": 6.4,
+     "z": -4.4,
+     "rot": 0,
+     "label": "A flower as big as a chair",
+     "use": "say",
+     "prompt": "Lean in and smell it",
+     "stand": 1.1,
+     "lines": {
+      "say": [
+       "Pepper, honey, and a little like rain.",
+       "It turns to follow you. Slowly.",
+       "It closes, thinks about it, and opens again."
+      ]
+     }
+    },
+    {
+     "id": "drum",
+     "type": "drum",
+     "x": 11.6,
+     "z": 2.4,
+     "rot": 1.5708,
+     "label": "A hollow log",
+     "use": "drum",
+     "prompt": "Play the log",
+     "stand": 1.0,
+     "lines": {
+      "say": [
+       "Something in the canopy answers, almost in time.",
+       "Low, high, low. Your hands remember a song.",
+       "The frogs stop, listen, and join in."
+      ]
+     }
+    },
+    {
+     "id": "ham",
+     "type": "hammock",
+     "x": 14.6,
+     "z": 7.6,
+     "rot": 0,
+     "label": "The hammock"
+    },
+    {
+     "id": "glyph",
+     "type": "glyph",
+     "x": -13,
+     "z": 1.0,
+     "rot": 0.0,
+     "label": "A carved stone",
+     "use": "say",
+     "prompt": "Trace the carving",
+     "stand": 1.0,
+     "lines": {
+      "say": [
+       "Rings inside rings. It's warm, on the shady side.",
+       "For a second the green dot in the middle looks back.",
+       "No tool marks. As if it grew this way."
+      ]
+     }
+    },
+    {
+     "id": "fire",
+     "type": "spot",
+     "x": 8.6,
+     "z": 4.6,
+     "rot": 0,
+     "label": "A small fire",
+     "use": "snacks",
+     "prompt": "Something to eat",
+     "stand": 1.3,
+     "menu": [
+      {
+       "id": "mango",
+       "label": "Half a mango",
+       "icon": "🥭",
+       "prop": "snack"
+      },
+      {
+       "id": "tea",
+       "label": "Leaf tea",
+       "icon": "🍵",
+       "prop": "mug"
+      },
+      {
+       "id": "nuts",
+       "label": "Roasted nuts",
+       "icon": "🥜",
+       "prop": "snack"
+      }
+     ]
+    },
+    {
+     "id": "log1",
+     "type": "log",
+     "x": 8.6,
+     "z": 6.6,
+     "rot": 0
+    },
+    {
+     "id": "log2",
+     "type": "log",
+     "x": 6.6,
+     "z": 4.4,
+     "rot": 1.5708
+    },
+    {
+     "id": "feed",
+     "type": "feed",
+     "x": 0.8,
+     "z": 4.2,
+     "rot": 0,
+     "label": "A basket of fruit",
+     "use": "feed",
+     "prompt": "Share it with the animals",
+     "stand": 0.9,
+     "lines": {
+      "say": [
+       "Word travels fast.",
+       "Soft noses, no manners.",
+       "You keep one piece back for yourself."
+      ]
+     }
+    },
+    {
+     "id": "birds",
+     "type": "spot",
+     "x": 11.6,
+     "z": 5.9,
+     "rot": 0,
+     "label": "A radio hung on a branch",
+     "use": "jukebox",
+     "prompt": "Put some music on",
+     "stand": 0.9
+    }
+   ],
+   "seats": [
+    {
+     "id": "j1",
+     "x": 8.2,
+     "z": 6.6,
+     "at": "fire",
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "j2",
+     "x": 9.0,
+     "z": 6.6,
+     "at": "fire",
+     "kind": "sofa",
+     "face": 3.1416
+    },
+    {
+     "id": "j3",
+     "x": 6.6,
+     "z": 4.4,
+     "at": "fire",
+     "kind": "sofa",
+     "face": 1.5708
+    },
+    {
+     "id": "j4",
+     "x": 14.6,
+     "z": 7.6,
+     "at": "ham",
+     "kind": "sofa",
+     "face": 3.1416
+    }
+   ],
+   "spots": {
+    "chat": {
+     "area": [
+      1.6,
+      1.2,
+      3
+     ],
+     "anim": ""
+    },
+    "watch": {
+     "seat": "fire",
+     "area": [
+      8.6,
+      7.4,
+      1
+     ],
+     "anim": ""
+    },
+    "drink": {
+     "area": [
+      7,
+      3,
+      1.2
+     ],
+     "anim": "drink",
+     "prop": "mug"
+    },
+    "dance": {
+     "area": [
+      -3.6,
+      3,
+      2
+     ],
+     "anim": "cheer"
+    },
+    "view": {
+     "area": [
+      -1,
+      -4.4,
+      2.4
+     ],
+     "anim": "",
+     "face": 3.1416
+    }
+   },
+   "actSpots": {
+    "drink_bar": "drink",
+    "drink_home": "drink",
+    "cards": "chat",
+    "gamble": "chat",
+    "dance": "dance",
+    "karaoke": "dance",
+    "smoke": "view",
+    "people_watch": "view",
+    "hang_park": "chat",
+    "tv": "watch",
+    "movie": "watch",
+    "gaming": "chat",
+    "bowl": "dance",
+    "train": "dance"
+   }
+  }
+ ]
+}

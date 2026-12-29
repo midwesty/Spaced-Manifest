@@ -880,3 +880,12 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **Where it's used:** answering a call with craft only ("I'll command"), raiders jumping a supply or freight run (`flightHold` rolls first, the clock waits, `flightFought` settles), and "Just our craft" on the prep screen for bounties, raiders and other fights we start. Practice from the refit screen (`trySetup`) keeps nothing.
 - **Lock On:** a ship beaten while clamped is the prize offered first, and the only one that can be towed home from a fight away from the ship (`sortie.tow`).
 - Switch `craftFights`.
+
+## The Elsewhere (v0.355)
+- **Files:** scenery and small happenings `js/elsewhere.js` (one function per place: `street`, `beach`, `training`, `jungle`), the walk-in room is still `js/gameroom.js` (`o.scene`), opening and changing places `js/ui/elsewhere.js`, every word, menu, position, seat and music file `data/elsewhere.json`, card pictures `images/elsewhere/`.
+- **Yours to edit:** names, about, `lines` (picked at random), menus, where things stand (`x`, `z`, `rot`), seats, `music` (a file; empty = the ship's own music). `use` says what a thing does; `say` just speaks a line.
+- **Adding a place:** a function in `SCENES`, a `beds` entry (room sounds from `data/audio.json`), a scene in the data, a 640 by 256 picture.
+- **Kept in the save:** `S.elsewhere` (last place, best scores, shells found, the sandcastle).
+- **Who's there:** `SIM.elsewhereCrowd`: people on call first, then a few with time off. Fleet mates can walk in and see the place the host picked.
+- The room is the old training sim; its id is still `training_sim`. Switch `elsewhere`.
+- Things you walk to from the list now find a way round furniture, in every walk-in room.

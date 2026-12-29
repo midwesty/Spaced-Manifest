@@ -174,6 +174,13 @@ const AMBSYN = {   // built-in room sounds (the "about" words in data/audio.json
   birds: o => ({ every: 0.9, tick: () => { if (Math.random() < 0.35) { blip(o, 2400, 3200, 0.12, 0.07); blip(o, 3000, 2200, 0.1, 0.06); } }, nodes: [loopNoise(o, 'bandpass', 1200, 0.4)] }),
   machine: o => ({ every: 0.8, tick: () => { burst(o, 0.08, 0.3, 800, 'lowpass'); if (Math.random() < 0.3) burst(o, 0.4, 0.08, 5000); }, nodes: [osc(o, 'sawtooth', 70, 0.02)] }),
   steam: o => ({ nodes: [loopNoise(o, 'highpass', 2500, 0.5)] }),
+  // v0.355: the Elsewhere
+  crickets: o => ({ every: 0.36, tick: () => { if (Math.random() < 0.8) for (let i = 0; i < 3; i++) setTimeout(() => { try { blip(o, 4300 + Math.random() * 180, 4250, 0.035, 0.05); } catch (e) {} }, i * 48); }, nodes: [loopNoise(o, 'bandpass', 5200, 9)] }),
+  nightair: o => ({ nodes: [loopNoise(o, 'lowpass', 260, 0.6)] }),
+  waves: o => { const g = ctx.createGain(), l = ctx.createOscillator(), a = ctx.createGain(); g.gain.value = 0.5; l.frequency.value = 0.0875; a.gain.value = 0.42; l.connect(a); a.connect(g.gain); l.start(); g.connect(o); return { nodes: [loopNoise(g, 'lowpass', 900, 0.4), loopNoise(o, 'lowpass', 240, 0.5), l] }; },
+  gulls: o => ({ every: 1.6, tick: () => { if (Math.random() < 0.28) for (let i = 0; i < 2 + Math.random() * 3; i++) setTimeout(() => { try { blip(o, 1500 + Math.random() * 200, 880, 0.24, 0.05, 'triangle'); } catch (e) {} }, i * 290); }, nodes: [] }),
+  junglelife: o => ({ every: 0.55, tick: () => { const q = Math.random(); if (q < 0.25) { blip(o, 2100, 3100, 0.1, 0.05); setTimeout(() => { try { blip(o, 3100, 1900, 0.16, 0.05); } catch (e) {} }, 130); } else if (q < 0.45) blip(o, 190, 150, 0.12, 0.13, 'square'); else if (q < 0.52) for (let i = 0; i < 4; i++) setTimeout(() => { try { blip(o, 700 + i * 90, 1000 + i * 90, 0.09, 0.05); } catch (e) {} }, i * 130); }, nodes: [loopNoise(o, 'bandpass', 4400, 6)] }),
+  falls: o => ({ nodes: [loopNoise(o, 'lowpass', 1300, 0.3), loopNoise(o, 'highpass', 2600, 0.3)] }),
   trouble: o => ({ every: 0.2, tick: () => { if (Math.random() < 0.35) burst(o, 0.06 + Math.random() * 0.1, 0.3, 3000); }, nodes: [] }),
 };
 function ambStart(key, spec) {
@@ -194,5 +201,6 @@ function ambientOff() { for (const k of Object.keys(AMB)) ambStop(k); duck = 1; 
 /* rduck declared at the top */ // v0.235: the soundtrack steps aside while a jukebox song or the Game Room TV is playing, and comes back a few seconds after
 function roomDuck(on) { clearTimeout(rdT); const apply = v => { rduck = v; if (musicGain && ctx) musicGain.gain.setTargetAtTime(vol.music * duck * rduck, ctx.currentTime, 0.8); };
   if (on) { if (rduck !== 0) apply(0); } else if (rduck !== 1) rdT = setTimeout(() => apply(1), 3000); }
-root.AUDIO = { init, unlock, play, music, stopMusic, roomDuck, setVolume, setMuted, settings, ambient, ambientOff, ambientInfo: () => Object.keys(AMB) };
+function pluck(f) { if (!ctx || vol.muted) return; blip(ambBus(), f, f * 0.985, 0.5, 0.35, 'triangle'); burst(ambBus(), 0.03, 0.12, 900, 'lowpass'); }   // v0.355: the hollow log
+root.AUDIO = { pluck, init, unlock, play, music, stopMusic, roomDuck, setVolume, setMuted, settings, ambient, ambientOff, ambientInfo: () => Object.keys(AMB) };
 })(window);
