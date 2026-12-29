@@ -112,6 +112,16 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 09:20 (endgame scoping, round eight; first mockups seen; still HOLDING)
+- **Approved looks:** the ancient station outside and inside (walking on walls and ceilings), the away-team board, the refit screen. Refit opens from Ship → Fleet → Refit; a fold shows the installed parts as a list.
+- **Every other ship in space gets proper models too** (traders, Poignant, shuttles, raiders, tenants), in the same style as the Gale and stations.
+- **Fights you play yourself don't pull people from their jobs** (time stops, or an hour or less passes). **Missions you send people on do.** Wanted: a temp crew job the personnel officer uses to cover posts while people are away.
+- **The map:** an irregular glowing barrier round the cluster, drawn in as sensors reach it, with a different color for each region; the Shallows round it and the Deep Reach as a bulge to one side. Nothing already found moves.
+- **One station per fleet; the captain may join away teams.** Mat composes the station's music (leave a place for his file).
+- **Raiders who board have a visible goal** (steal, take people) and play it out on the board; some run with it, some fight to the end, and they can be chased.
+- *Open:* how stunning and killing work; what living on the station means; the station's own system.
+- *New mockups to approve:* the station's deck view, the star map, planning a mission with intel.
+
 ### Dec 29, 2026, 08:42 (endgame scoping, round seven; mockups now, no code changes)
 - **In the past you can also leave an AutoMach** (found ancient and fully aware in the present) **and teach a people one thing** (medicine, flight, music, war or peace).
 - **New materials:** Shearglass, Quickbone, Deepseed.
