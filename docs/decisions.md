@@ -112,6 +112,12 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 10:10 (endgame scoping, round eleven; still HOLDING)
+- **No new menus where we already have one.** At the station's helm the screen is the same as on any ship (top bar, tabs, deck row, Look/Build row, Vessels button), with its own rooms and numbers. The station and the First Ark are one vessel. Only things where time stops (fights, Rift missions, Echoes) have their own screen, built on the battle and Pit layouts. Mockup menus were stand-ins.
+- **The Elsewhere is a walk-in 3D room** like the Game Room, with things to do and the same controls. First scenes: an American street on a summer night, the beach, the training deck, the jungle. Rome later.
+- **Ship designs liked. The cold trail, one shared Hollow, the order, the tease at Landfall and the admin test buttons are agreed** ("anything I didn't mention is because I agree").
+- *Open:* pushing live as it's built, or holding versions in `next`; he's willing to test carefully and save often.
+
 ### Dec 29, 2026, 09:56 (endgame scoping, round ten; still HOLDING)
 - **Scale:** the spiral is the giant, the First Ark is the smaller ship stuck in it, in every view. The spiral doesn't need more decks; the Ark has several and can also grow outward. Deck view redrawn with dozens of chambers.
 - **Story text goes in as flagged placeholders Mat rewrites in his Builder,** even if art has to follow later. The Elsewhere's scenes should be editable by him too.
