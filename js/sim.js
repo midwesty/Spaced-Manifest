@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.351.0';
+const VERSION = '0.352.0';
 const KIT = (n, f) => root[n] || (typeof require !== 'undefined' ? require(f) : null);   // engine parts kept in their own files; a station's or seed ship's copy of this file uses the page's
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
@@ -15,7 +15,7 @@ const listeners = [];
 /* ---------- helpers ---------- */
 const idx = a => { const o = {}; for (const x of a) o[x.id] = x; return o; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const SWITCH_DEFAULTS = { savedTeams: true, command: true, intel: true, riftSigns: true, monsters: true, trials: true, pens: true, wards: true, homes: true, craftDefend: true, ledger: true, automachs: true, lifeEvents: true, petLife: true, crewAsks: true, service: true, gameRoom: true, dependence: true, revenge: true, moreInteractions: true, moreTraits: true, storylines: true, sickness: true, memory: true, records: true, breakouts: true, labStages: true, fronts: true, politics: true, battles: true, battleLimits: true, crewLeave: true, retireesGo: false, deepFinds: true, stationWatch: true, traffic: true, villages: true, factions: true, trade: true, npcCrews: true, pull: true, incidents: true, mingle2: true, hours: true, leases: true, intermingle: true, flightRaids: true, newsMood: true, podDecay: true, breakdowns: true, needs: true, heat: true, investigators: true, interdiction: true, life: true, volunteer: true, crime: true, events: true, council: true, colonies: true, economy: true, challenges: true, fleet: false, sandbox: false };   // v0.107: every switch and its default; older saves get any they're missing
+const SWITCH_DEFAULTS = { shipModels: true, savedTeams: true, command: true, intel: true, riftSigns: true, monsters: true, trials: true, pens: true, wards: true, homes: true, craftDefend: true, ledger: true, automachs: true, lifeEvents: true, petLife: true, crewAsks: true, service: true, gameRoom: true, dependence: true, revenge: true, moreInteractions: true, moreTraits: true, storylines: true, sickness: true, memory: true, records: true, breakouts: true, labStages: true, fronts: true, politics: true, battles: true, battleLimits: true, crewLeave: true, retireesGo: false, deepFinds: true, stationWatch: true, traffic: true, villages: true, factions: true, trade: true, npcCrews: true, pull: true, incidents: true, mingle2: true, hours: true, leases: true, intermingle: true, flightRaids: true, newsMood: true, podDecay: true, breakdowns: true, needs: true, heat: true, investigators: true, interdiction: true, life: true, volunteer: true, crime: true, events: true, council: true, colonies: true, economy: true, challenges: true, fleet: false, sandbox: false };   // v0.107: every switch and its default; older saves get any they're missing
 function rand() { let a = S.rng = (S.rng + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 const ri = (a, b) => a + Math.floor(rand() * (b - a + 1));
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] != null ? o[k] : '');

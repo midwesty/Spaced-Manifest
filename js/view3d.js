@@ -379,7 +379,7 @@ function hullView(container, SIM, opts) {
       const k = perBerth[c.berth] = (perBerth[c.berth] || 0) + 1, cl = D.craft.classes.find(q => q.id === c.cls), n = new T.Vector3(...NRM[bp.face]);
       const g3 = new T.Group(), L = cl.w * 0.45, Wd = cl.h * 0.32;
       if (c.built) {
-        g3.add(SL.craft(cl, MAIN.clone().multiplyScalar(1.1).getHex(), TRIM.getHex()));
+        g3.add(SL.craft(cl, c.paint && c.paint.c0 || MAIN.clone().multiplyScalar(1.1).getHex(), c.paint && c.paint.c1 || TRIM.getHex(), { mods: c.cells }));
       } else g3.add(new T.LineSegments(new T.EdgesGeometry(box(L, 0.32, Wd)), new T.LineBasicMaterial({ color: 0xf0a63a })));
       g3.traverse(o => { o.userData.vessel = { kind: 'craft', id: c.id }; });   // v0.159: tap for its card
       g3.position.copy(anchor(S, bp.deck, bp.x, bp.y, bp.face)).add(n.clone().multiplyScalar(0.9 + k * 0.9));
@@ -402,7 +402,7 @@ function hullView(container, SIM, opts) {
       const bp = (S.parts || []).find(p => p.room === ls.at); if (!bp) continue;
       const k = perBerth[ls.at] = (perBerth[ls.at] || 0) + 1, cl = D.craft.classes.find(q => q.id === ls.cls) || D.craft.classes[0], n = new T.Vector3(...NRM[bp.face]);
       const g3 = new T.Group(), L = cl.w * 0.45, Wd = cl.h * 0.32, c0 = new T.Color(ls.colors[0]), c1 = new T.Color(ls.colors[1]);
-      g3.add(SL.craft(cl, c1.getHex(), c0.getHex()));
+      g3.add(root.SHIPS && !root.SHIPS.off ? npcShipModel({ kind: 'tenant', colors: ls.colors }, D) : SL.craft(cl, c1.getHex(), c0.getHex()));
       const to = anchor(S, bp.deck, bp.x, bp.y, bp.face).add(n.clone().multiplyScalar(0.9 + k * 0.9)); if (bp.face === 'top' || bp.face === 'bottom') to.x += (k - 1) * 0.4;
       g3.traverse(o => { o.userData.vessel = { kind: 'lease', id: ls.id }; }); g3.position.copy(to); ship.add(g3);
       if (ls.arrive && !calm()) anims.push({ kind: 'arrive', obj: g3, from: to.clone().add(n.clone().multiplyScalar(8)), to: to.clone(), t0: performance.now() / 1000 });
@@ -805,7 +805,8 @@ function townView(container, SIM, opts) {
   frame();
   return { update(c, D, g) { N0 = c.size; build(c, D); drawGhost(g, c.size); size(); }, attach(el) { el.insertBefore(cv, el.firstChild); size(); }, zoom(f) { C.dist = Math.max(8, Math.min(60, C.dist * f)); }, turn(d) { C.yawGoal += d * Math.PI / 2; }, home() { C.tx = 0; C.tz = 0; C.dist = 22; C.yawGoal = 0.8; }, get lost() { return cv.dataset.lost === '1'; }, get canvas() { return cv; }, dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); } };
 }
-function npcShipModel(n, D) {   // v0.109: an NPC ship, built from the small-craft shapes, in its people's colours (1 unit = one of our squares)
+function npcShipModel(n, D) { if (root.SHIPS && !root.SHIPS.off) return root.SHIPS.make(root.SHIPS.specOf(n));   // v0.352: everyone flies their own kind of ship
+    // v0.109: an NPC ship, built from the small-craft shapes, in its people's colours (1 unit = one of our squares)
   const cl = D.craft.classes.find(q => q.id === n.cls) || D.craft.classes[0]; return root.SHIPLOOK.craft(cl, (n.colors || [])[0] || '#6a6e6a', (n.colors || [])[1] || '#c8402a');
 }
 let MB = null;

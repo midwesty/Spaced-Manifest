@@ -29,9 +29,9 @@ function systemView(container, SIM, opts) {
   /* v0.110: the galaxy alive in 3D: ships on their routes (shape and colour by kind), places we've found, relays, our craft in flight */
   const KSHAPE = { trader: () => new T.OctahedronGeometry(0.9), poignant: () => new T.SphereGeometry(0.75, 10, 8), shuttle: () => new T.BoxGeometry(1.2, 1.2, 1.2), raider: () => new T.TetrahedronGeometry(1.0), tenant: () => new T.ConeGeometry(0.8, 1.4, 4), craft: () => new T.ConeGeometry(0.6, 1.6, 6) };
   const KCLS = { trader: 'freighter', poignant: 'shuttle', shuttle: 'shuttle', raider: 'gunship', tenant: 'shuttle', craft: 'shuttle' }; let models = 0;
-  function tMarker(kind, color, sc) {   // a small ship in its kind's colour, with its kind's shape floating over it (shape and colour both say what it is)
+  function tMarker(kind, color, sc, f) {   // a small ship in its kind's colour, with its kind's shape floating over it (shape and colour both say what it is)
     const g = new T.Group(), c = new T.Color(color || '#e0b04a'), D = opts.data ? opts.data() : null, cl = D && D.craft && D.craft.classes.find(q => q.id === (KCLS[kind] || 'freighter')), m = new T.Mesh((KSHAPE[kind] || KSHAPE.trader)(), LK.std(c.clone(), 0.4, 0.2, { emissive: c.clone().multiplyScalar(0.35) })); g.add(m);
-    if (cl && LK.full() && models < 26) { models++; const s = SL.craft(cl, c.clone().lerp(new T.Color(0xc8ccc4), 0.55).getHex(), c.getHex()); s.scale.setScalar(sc || 1.5); g.add(s); m.scale.setScalar(0.34); m.position.y = 1.15; g.userData.model = s; }
+    if (cl && LK.full() && models < 26) { models++; const s = kind !== 'craft' && root.SHIPS && !root.SHIPS.off ? root.V3D.npcShipModel(Object.assign({}, f, { kind, colors: [color] }), D) : SL.craft(cl, c.clone().lerp(new T.Color(0xc8ccc4), 0.55).getHex(), c.getHex()); s.scale.setScalar(sc || 1.5); g.add(s); m.scale.setScalar(0.34); m.position.y = 1.15; g.userData.model = s; }
     g.userData.mark = m; const hit = new T.Mesh(new T.SphereGeometry(1.5, 8, 6), new T.MeshBasicMaterial({ visible: false })); g.add(hit); return g; }
   function vMarker(kind, color) { const g = new T.Group(), k = new T.Color(color || '#9fd36a'), c = LK.std(k, 0.5, 0.2, { emissive: k.clone().multiplyScalar(0.4) });
     if (kind === 'village') { add(g, box(0.9, 0.7, 0.9), c, [0, 0.35, 0]); add(g, new T.ConeGeometry(0.8, 0.7, 4), c, [0, 1.05, 0], [0, Math.PI / 4, 0]); }
@@ -134,7 +134,7 @@ function systemView(container, SIM, opts) {
   function clusterTraffic(S, at, t) {   // ships between the stars (docked ones wait by their star), and our craft in flight
     refreshTraffic(); const D = opts.data ? opts.data() : null, KC = (D && D.traffic && D.traffic.kinds) || {}, seen = new Set(), M = S.map;
     tList.forEach((f, i) => { const a = M.systems.find(x => x.id === f.from), b = M.systems.find(x => x.id === f.to); if (!a || !b) return; if (opts.branch && SIM.inBranch && (!SIM.inBranch(a, opts.branch()) || !SIM.inBranch(b, opts.branch()))) return;
-      seen.add(f.id); let o = tObjs.get(f.id); if (!o) { o = tMarker(f.craft ? 'craft' : f.kind, f.craft ? '#7fd3ff' : (KC[f.kind] || {}).color, 0.9); o.userData.cl = true; o.traverse(q => { q.userData.ship = f.id; }); clGroup.add(o); tObjs.set(f.id, o); }
+      seen.add(f.id); let o = tObjs.get(f.id); if (!o) { o = tMarker(f.craft ? 'craft' : f.kind, f.craft ? '#7fd3ff' : (KC[f.kind] || {}).color, 0.9, f); o.userData.cl = true; o.traverse(q => { q.userData.ship = f.id; }); clGroup.add(o); tObjs.set(f.id, o); }
       const k = f.docked ? 1 : Math.max(0, Math.min(1, f.k)), p = at(a.x, a.y).lerp(at(b.x, b.y), k); let h = 0; for (const c of String(f.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
       if (f.docked) { const ang = (h % 628) / 100; p.add(new T.Vector3(Math.cos(ang) * 4.6, 0.6, Math.sin(ang) * 4.6)); } else p.y = 1.5;
       o.position.copy(p); o.visible = true; if (o.userData.model && !f.docked) { o.lookAt(at(b.x, b.y)); o.rotateY(-Math.PI / 2); } else if (!calm()) o.rotation.y = t * 0.15 + i; if (!calm()) o.userData.mark.rotation.y = t * 0.8 + i; o.scale.setScalar(f.docked ? 1.3 : 1.7); });
@@ -144,7 +144,7 @@ function systemView(container, SIM, opts) {
     refreshTraffic(); const D = opts.data ? opts.data() : null, KC = (D && D.traffic && D.traffic.kinds) || {}, here = S.map.here, inS = (D && D.traffic && D.traffic.rules.inSystem) || 0.25, seen = new Set(), n = sys.planets.length;
     const vil = SIM.knownVillages ? SIM.knownVillages(here) : [], dockedUs = new Set((S.npcDock || []).map(x => x.id));
     tList.forEach((f, i) => { if (f.craft || (f.kind === 'raider' && f.docked)) return; const arr = f.to === here, dep = f.from === here; if (!arr && !dep) return; const kk = f.docked ? 1 : f.k; if (!f.docked && !(dep && kk < inS) && !(arr && kk > 1 - inS)) return;
-      seen.add(f.id); let o = sObjs.get(f.id); if (!o) { o = tMarker(f.kind, (KC[f.kind] || {}).color); o.scale.setScalar(0.55); o.userData.sys = true; o.traverse(q => { q.userData.ship = f.id; }); scene.add(o); sObjs.set(f.id, o); }
+      seen.add(f.id); let o = sObjs.get(f.id); if (!o) { o = tMarker(f.kind, (KC[f.kind] || {}).color, null, f); o.scale.setScalar(0.55); o.userData.sys = true; o.traverse(q => { q.userData.ship = f.id; }); scene.add(o); sObjs.set(f.id, o); }
       let h = 0; for (const c of String(f.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const ang = (h % 628) / 100;
       if (f.docked) { if (dockedUs.has(f.id) && mine) o.position.copy(mine).add(new T.Vector3(Math.cos(ang + t * 0.2) * 2.4, 1.2, Math.sin(ang + t * 0.2) * 2.4));
         else { const vv = vil[h % Math.max(1, vil.length)], pl = n ? sys.planets[h % n] : null, w = vv ? worlds[vv.planet] : pl ? worlds[pl.id] : null, a2 = ang + (calm() ? 0 : t * 0.3);

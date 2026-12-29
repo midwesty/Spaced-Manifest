@@ -361,6 +361,12 @@ def seg_crewview(pg, name):
         pg.click('[data-csub="people"]'); pg.wait_for_timeout(200)
     else: errors.append(f'{name}: no AutoMachs tab under Crew')
 
+def ships_check(pg, name):   # v0.352: every kind of ship builds, every part finds a place on ours, and the pictures are photos
+    bad = pg.evaluate("""() => { const B = [], D0 = Object.keys(SHIPS.TARGET), P = ['missile','gun','armor','shield','sensor','ecm','dronebay','tractor','harpoon','ram','booster','clamp','tank','cargo','cabin','medbed','jump'];
+      for (const kind of D0) { try { const m = SHIPS.make({ kind }); if (m.children.length < 3 || m.userData.tri > 30000 || !m.userData.size.every(x => x > 0.1 && x < 9)) B.push(kind + ' ' + m.userData.tri + ' ' + m.userData.size); } catch (e) { B.push(kind + ': ' + e.message); } }
+      for (const kind of ['ourShuttle', 'ourGunship', 'ourFreighter']) for (const p of P) { const m = SHIPS.make({ kind, mods: [p], only: p + '#0' }); if (m.children.length < 2) B.push(kind + ' has no ' + p); } return B; }""")
+    if bad: errors.append(f'{name}: ships: {bad}')
+
 def away_check(pg, name):   # v0.351: the away team prototype, start to finish at skip speed; the save must not change
     try:
         pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#praw', timeout=8000); before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res, SIM.S.order.map(i => SIM.S.people[i].health)])"); pg.click('#praw'); pg.wait_for_selector('#awstart', timeout=8000)
@@ -2521,7 +2527,7 @@ def border(pg, mid):   # v0.343: find an order in whichever group holds it (Atta
     return False
 
 def seg_battles(pg, name):
-    pg.evaluate('UI_DEBUG.paused = true'); away_check(pg, name)
+    pg.evaluate('UI_DEBUG.paused = true'); ships_check(pg, name); away_check(pg, name)
     # v0.347 and v0.348: raiders reach us; intel on the card; the clock waits; take command, back out of the prep, then let the crew handle it
     try:
         pg.evaluate("() => { const S = SIM.S; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; S.cfg.switches.events = true; S.hazard = null; SIM.spawnHazard('raiders', 1); UI_DEBUG.hazSeen = S.hazard.uid; S.hazard.picks = { posture: 'fight' }; SIM.advance(120); }")

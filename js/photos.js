@@ -4,7 +4,7 @@
 (function (root) {
 'use strict';
 const T = root.THREE, KEEP = 420, READY = new Map(), LAST = new Map(), JOBS = new Map(); let R = null, busy = false, idle = 0, off = !T, taken = 0;
-const BACK = { beast: ['#45525a', '#151b20'], face: ['#3b4a58', '#141a22'], body: ['#33404c', '#11161d'] }, SIZE = { beast: [240, 180], face: [176, 176], body: [240, 400] };
+const BACK = { beast: ['#45525a', '#151b20'], ship: ['#2c4258', '#0a0f16'], face: ['#3b4a58', '#141a22'], body: ['#33404c', '#11161d'] }, SIZE = { beast: [240, 180], ship: [240, 180], face: [176, 176], body: [240, 400] };
 function studio() {
   if (R) return R; const c = document.createElement('canvas'), r = new T.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }), s = new T.Scene(); r.setPixelRatio(1); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
   const back = {}; for (const k in BACK) { const b = document.createElement('canvas'); b.width = 4; b.height = 128; const x = b.getContext('2d'), g = x.createRadialGradient(2, 40, 4, 2, 60, 90); g.addColorStop(0, BACK[k][0]); g.addColorStop(1, BACK[k][1]); x.fillStyle = g; x.fillRect(0, 0, 4, 128); back[k] = new T.CanvasTexture(b); }
@@ -17,9 +17,15 @@ function shootBeast(j) {   // v0.326: an animal, three-quarter view, framed to f
   f.traverse(o => { if (!o.isSkinnedMesh || (o.material.transparent && !o.material.depthWrite)) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) bx.expandByPoint(v.fromBufferAttribute(p, i)); });
   f.rotation.y = yaw; f.updateMatrixWorld(true); S.s.add(f); const wd = ((bx.max.x - bx.min.x) * 0.82 + (bx.max.z - bx.min.z) * 0.5) * k, ht = (bx.max.y - bx.min.y) * k + 0.1, d = Math.max(ht, wd * h / w, 0.42) * 0.5 / Math.tan(9 * Math.PI / 180) + 0.4, cx = bx.getCenter(v); cx.multiplyScalar(k).applyAxisAngle(new T.Vector3(0, 1, 0), yaw);
   C.aspect = w / h; C.fov = 18; C.position.set(cx.x, cx.y + d * 0.16, cx.z + d); C.lookAt(cx); C.updateProjectionMatrix(); S.r.render(S.s, C); S.s.remove(f); taken++; return send(S); }
+function shootShip(j) {   // v0.352: a craft, three-quarter view from above, nose to the right: always the real one, paint, parts and all
+  const S = studio(), [w, h] = SIZE.ship, m = root.SHIPS.make(j.look), g = new T.Group(), C = S.cam; S.r.setSize(w, h, false); S.s.background = S.back.ship; g.add(m); m.rotation.y = 0.62; g.updateMatrixWorld(true);
+  C.aspect = w / h; C.fov = 20; const a = 0.42, dir = new T.Vector3(0, Math.sin(a), Math.cos(a)), up = new T.Vector3(0, Math.cos(a), -Math.sin(a)), v = new T.Vector3(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+  m.traverse(q => { if (!q.isMesh || !q.material.visible || q.material.transparent) return; const p = q.geometry.attributes.position, st = Math.max(1, Math.floor(p.count / 500)); for (let i = 0; i < p.count; i += st) { v.fromBufferAttribute(p, i).applyMatrix4(q.matrixWorld); const y = v.dot(up); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });
+  const d = Math.max(y1 - y0, (x1 - x0) * h / w) * 0.5 / Math.tan(10 * Math.PI / 180) * 1.08 + 0.35, c = new T.Vector3((x0 + x1) / 2, 0, 0).addScaledVector(up, (y0 + y1) / 2); C.position.copy(c).addScaledVector(dir, d); C.lookAt(c); C.updateProjectionMatrix(); C.updateMatrixWorld(true); let far = 0.2; m.traverse(q => { if (!q.isMesh || !q.material.visible || q.material.transparent) return; const p = q.geometry.attributes.position, st = Math.max(1, Math.floor(p.count / 500)); for (let i = 0; i < p.count; i += st) { v.fromBufferAttribute(p, i).applyMatrix4(q.matrixWorld).project(C); far = Math.max(far, Math.abs(v.x), Math.abs(v.y)); } }); C.position.copy(c).addScaledVector(dir, d * Math.min(1.6, Math.max(0.8, far / 0.93))); C.updateMatrixWorld(true); if (!S.env) { S.env = 1; try { root.LOOK.env(S.r, S.s, [[3, 2.6, 2, 5, 3, 0xffe2b8], [-4.6, 0.5, 0, 3, 3, 0x3f7fc0], [0, -2.8, 0, 6, 6, 0x2a2238]]); } catch (e) {} S.shipEnv = S.s.environment; S.s.environment = null; }
+  S.s.environment = S.shipEnv; S.s.add(g); S.r.render(S.s, C); S.s.remove(g); S.s.environment = null; taken++; return send(S); }
 const TOUCH = root.TOUCH, rest = () => new Promise(ok => TOUCH.idle(ok, 250));   // v0.329: a photo is taken in three short steps, and waits while the screen is being touched
 async function shoot(j) {
-  if (j.kind === 'beast') return shootBeast(j);
+  if (j.kind === 'beast') return shootBeast(j); if (j.kind === 'ship') return shootShip(j);
   const f = root.PEOPLE.person(j.look, j.muts, j.ML, { q: 1 }), Rg = f.userData.rig; await rest(); const S = studio(), [w, h] = SIZE[j.kind]; S.r.setSize(w, h, false); S.s.background = S.back[j.kind];
   root.V3D.pose(f, 'stand', 0, { mood: j.mood }, {}); f.rotation.y = j.kind === 'face' ? 0.3 : 0.42; S.s.add(f); f.updateMatrixWorld(true);
   const H = new T.Vector3().setFromMatrixPosition(Rg.head.matrixWorld), k = f.scale.y * Rg.inn.scale.y, C = S.cam; C.aspect = w / h;
@@ -44,5 +50,10 @@ function beast(sp, o) {
   if (off || !root.CREATURES || !root.V3D || !root.V3D.ok || root.FACES_OFF) return o.svg(); const key = 'b' + hash(JSON.stringify([sp.look, sp.hues, sp.cls])); let u = READY.get(key);
   if (u) { READY.delete(key); READY.set(key, u); } else { if (!JOBS.has(key)) JOBS.set(key, { key, base: key, kind: 'beast', look: sp.look, muts: sp.hues, ML: sp.cls }); setTimeout(next, 0); }
   return `<span class="beastpic ph" data-pk="${key}" style="--pw:${o.size}px;--ph:${Math.round(o.size * 0.75)}px"${o.label ? ` role="img" aria-label="${o.label}"` : ' aria-hidden="true"'}>${u ? img(u) : o.svg()}</span>`; }
-root.FACES = { html, beast, stats: () => ({ taken, kept: READY.size, waiting: JOBS.size, off }), idle: () => !busy && !JOBS.size };
+/* a ship's picture: spec as SHIPS.make takes it; o as for an animal */
+function ship(spec, o) {
+  if (off || !root.SHIPS || root.SHIPS.off || !root.V3D || !root.V3D.ok || root.FACES_OFF) return o.svg(); const key = 's' + hash(JSON.stringify(spec)); let u = READY.get(key);
+  if (u) { READY.delete(key); READY.set(key, u); } else { if (!JOBS.has(key)) JOBS.set(key, { key, base: key, kind: 'ship', look: spec }); setTimeout(next, 0); }
+  return `<span class="beastpic shippic ph" data-pk="${key}" style="--pw:${o.size}px;--ph:${Math.round(o.size * 0.75)}px"${o.label ? ` role="img" aria-label="${o.label}"` : ' aria-hidden="true"'}>${u ? img(u) : o.svg()}</span>`; }
+root.FACES = { html, beast, ship, stats: () => ({ taken, kept: READY.size, waiting: JOBS.size, off }), idle: () => !busy && !JOBS.size };
 })(typeof window !== 'undefined' ? window : globalThis);

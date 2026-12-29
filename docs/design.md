@@ -860,3 +860,10 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **Nerve:** Steady, Shaken, Breaking; some never break. Foes run or give up; ours duck for cover.
 - **Raiders' goals:** thieves load for 2 turns and run for the breach; snatchers drag people at half speed.
 - **Not in the prototype:** fleet play, real consequences, boarding from a real fight. Those are stage B, after Mat's verdict.
+
+## Ship models and pictures (v0.352)
+- **Files:** `js/ships.js` (our three hulls and eight others, `SHIPS.make(spec)`), `js/orgkit.js` (grown shapes, also for the Rift station later), pictures through `FACES.ship` in `js/photos.js`, HTML helpers `craftPic` and `shipPic` in `js/ui/shippics.js`.
+- **One answer for who flies what:** `SHIPS.specOf(n)` gives the same ship to the model, the map and the picture. Raiders and hunters fly raiders; each people flies its own; half of a people's traders use a hired hauler (by the ship's id, so it never changes).
+- **Light:** each design is drawn once, joined by finish (about 6 to 20 meshes, under 20,000 triangles) and shared by every copy.
+- **Parts** (`fit`) find their place by feeling for the hull (rays), so one set works on every hull. `spec.mods` lists them; `spec.only: 'missile#0'` gives just that part in the same place, for highlighting. Battle classes wear parts that say what they do (`GEAR`).
+- Switch `shipModels` goes back to the old shapes and drawn icons.

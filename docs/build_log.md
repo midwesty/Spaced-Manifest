@@ -1,5 +1,11 @@
 # Build log
 
+## v0.352.0 — New ships everywhere, and real pictures of them (Dec 29, 2026)
+- **New ships everywhere.** Our shuttle, gunship and freighter are redrawn, and eight new kinds fly for everyone else: traders, Poignance descendants, station shuttles, tenants, raiders, Thallin, Cindrak and Lumari. You'll see them docked, on the star map, in battles and in films.
+- **Real pictures.** Every craft card shows a photo of that craft, in your ship's paint, with its parts on it: shipyard, fleet, plans, comms, prizes.
+- In battle, enemy ships wear what they do: racks and guns, a ram and armor, drones, jamming masts.
+- Fix: on the Fleet tab, a deck no longer looked selected too.
+
 ## v0.351.0 — Away teams, a prototype (Dec 29, 2026)
 - **New prototype: Away team** (Menu, Prototypes). Fight on foot, turn by turn, on your own deck or aboard a raider freighter.
 - You see what every raider means to do. Give each of your people a **small move** that happens at once and a **big move**, then press Go and watch them all play out.
