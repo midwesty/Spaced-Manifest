@@ -6,6 +6,10 @@
 const P = {
   air: '<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 18h7"/>',
   arm: '<path d="M4 9h3v6H4zM17 9h3v6h-3zM7 12h10"/>',
+  gear: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+  save: '<path d="M4 5h16v14H4zM8 5v5h8V5M8 19v-5h8v5"/>',
+  fleet: '<path d="M12 3l3 9-3 3-3-3zM5 12l2 6-2 2-2-2zM19 12l2 6-2 2-2-2z"/>',
+  news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"/>',
   book: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/>',
   bot: '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4M9 13h.01M15 13h.01M9 16h6"/>',
   box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',

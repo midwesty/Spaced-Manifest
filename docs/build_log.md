@@ -1,5 +1,12 @@
 # Build log
 
+## v0.344.0 — the main menu and the logos (Dec 28, 2026)
+- **The main menu shows your own ship,** drifting over the world where you left off, lit by that system's star. The corner says where you are.
+- New players see the FSV Exemplar at a different world each time.
+- **Both opening logos are redone** as short 3D films, the same length as before. BOPware's globe draws itself and its rings swing in. Better Off Published's record skids in, the words crash into it, it drops onto the turntable and the needle comes down. Any key or tap still skips them, and reduced motion shows a still.
+- The menu's buttons match the new battle panels. Every button is still there.
+- Fixed: Fleet on the main menu now opens Comms, as it was meant to. It used to open the star map.
+
 ## v0.343.0 — ship battles, the new look (Dec 28, 2026)
 - **Ship battles have a new look.** Your real ship fights in front of the world you're actually at. Hits leave scorch marks, shields flash where they're struck, and every weapon has its own effect.
 - **Camera work:** the two sides are introduced, missiles are followed in, big hits get a close-up, and a knocked-out ship gets a slow-motion instant replay. Tap or press any key to skip a shot. There's a Replays switch on screen, and reduced motion leaves them out.

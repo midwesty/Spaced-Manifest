@@ -811,3 +811,8 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - `js/battleview.js` `drawNew` lays out the panel in two steps: **1 Quick moves** (the old Helm bar) and **2 Your order: choose one** (the same orders in four groups: Attack, Defend, Move, Trick), then one button that says what it does and "ends your turn". Everything the old panel had is still there. Styles are in `css/battle.css`, all under `#battle.bnew`.
 - `js/icons.js` (`GICON(name, size)`) is the drawn icon set. Fonts are in `assets/fonts/` (Open Font License): Michroma for titles, Barlow for reading.
 - The results screen shows the shot of the fight and **Watch the battle** (the same replay as Watch again).
+
+## The main menu and the opening logos (v0.344)
+- `js/logos.js` (`LOGOS.play`) plays both logos in 3D on one clock each: same lengths, beats and sounds as before (all in `data/opening.json`), any key or tap skips, reduced motion fades a still in and out. If a device has no 3D, `js/intro.js` draws the older ones.
+- `js/menuscene.js` (`MENUSCENE.view`) is the picture behind the menu: your own ship at the world and star you logged off at (between stars: just the dark), or, before you have a ship, the FSV Exemplar (`data/menuship.json`, made by `tools/dev/menu_ship.py`) at a different world every time. The corner says where.
+- `INTRO.menu` keeps every button and id it had. Styles are in `css/menu.css`.

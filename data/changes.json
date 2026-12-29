@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.344.0",
+   "date": "Dec 28, 2026",
+   "title": "the main menu and the logos",
+   "items": [
+    "The main menu shows your own ship, drifting over the world where you left off, lit by that system's star. The corner says where you are.",
+    "New players see the FSV Exemplar at a different world each time.",
+    "Both opening logos are redone as short 3D films, the same length as before. BOPware's globe draws itself and its rings swing in. Better Off Published's record skids in, the words crash into it, it drops onto the turntable and the needle comes down. Any key or tap still skips them, and reduced motion shows a still.",
+    "The menu's buttons match the new battle panels. Every button is still there.",
+    "Fixed: Fleet on the main menu now opens Comms, as it was meant to. It used to open the star map."
+   ]
+  },
+  {
    "v": "v0.343.0",
    "date": "Dec 28, 2026",
    "title": "ship battles, the new look",

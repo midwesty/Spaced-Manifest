@@ -1,4 +1,5 @@
-/* SPACED: Manifest — the opening logos and the main menu (v0.242).
+/* SPACED: Manifest — the opening logos and the main menu (v0.242; v0.344: the logos play in 3D from js/logos.js, the ones drawn here are the fallback;
+   the menu sits over js/menuscene.js).
    BOPware: the green sphere with its orbiting rings and the name (the logo only, no boot screen).
    Better Off Published: a vinyl record peels in from the left like a tyre, skidding and smoking; the words streak in from the
    right; they collide; the record drops flat behind the words and the needle drops; GAMES slides up and lights on the beat.
@@ -13,10 +14,10 @@ const anim = (el, kf, o) => el && el.animate ? el.animate(kf, Object.assign({ fi
 function logos(O, ui) {   // resolves when the logos are done or skipped
   return new Promise(resolve => {
     const ov = document.createElement('div'); ov.className = 'oplogo'; ov.setAttribute('role', 'img'); ov.setAttribute('aria-label', 'BOPware, then Better Off Published Games. Press any key to skip.'); document.body.appendChild(ov);
-    let done = false; const finish = () => { if (done) return; done = true; document.removeEventListener('keydown', skip, true); ov.removeEventListener('pointerdown', skip); anim(ov, [{ opacity: 1 }, { opacity: 0 }], { duration: 250 }); setTimeout(() => { ov.remove(); resolve(); }, 260); };
+    let done = false; const finish = () => { if (done) return; done = true; document.removeEventListener('keydown', skip, true); ov.removeEventListener('pointerdown', skip); anim(ov, [{ opacity: 1 }, { opacity: 0 }], { duration: 250 }); resolve(); setTimeout(() => ov.remove(), 260); };
     const skip = e => { if (e) { e.preventDefault(); e.stopPropagation(); } finish(); };
     document.addEventListener('keydown', skip, true); ov.addEventListener('pointerdown', skip);
-    (async () => { if (O.bopware) await bopware(ov, O.bopware, () => done); if (!done && O.bop) await bop(ov, O.bop, ui, () => done); finish(); })(); });
+    (async () => { let ok = false; if (root.LOGOS) try { ok = await root.LOGOS.play(ov, O, ui, () => done); } catch (e) { console.warn('logos:', e); } if (ok || done) return finish(); if (O.bopware) await bopware(ov, O.bopware, () => done); if (!done && O.bop) await bop(ov, O.bop, ui, () => done); finish(); })(); });
 }
 
 async function bopware(ov, B, gone) {
@@ -73,32 +74,30 @@ async function bop(ov, B, ui, gone) {
 }
 
 /* ---------- the main menu: the title over your own ship drifting in space ---------- */
-function menu(o) {   // o: { O (opening data), save: { name, day } | null, ship (fn(host) → cleanup), version, on: { cont, newShip, saves, fleet, settings, help, whatsNew }, music(name|null) }
+function menu(o) {   // o: { O (opening data), save: { name, day } | null, ship (fn(host) → { where: [title, line], dispose }), version, on: { cont, newShip, saves, fleet, settings, help, whatsNew }, music(name|null) }
   const M = o.O.menu || {}, el = document.createElement('div'); el.className = 'mmenu'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Main menu');
   const credits = (o.O.credits || []).map(c => `<li><span>${esc(c.role)}</span> <strong>${esc(c.name)}</strong></li>`).join('');
-  el.innerHTML = `<div class="mmbg" id="mmbg"></div><div class="mmstars" aria-hidden="true"></div>
+  const ic = (n, z) => root.GICON ? root.GICON(n, z || 22) : '', btn = (id, icon, label, sub, big, off) => `<button class="mmbtn${big ? ' primary' : ''}" id="${id}"${off ? ` disabled title="${esc(off)}"` : ''}>${ic(icon, big ? 28 : 22)}<span>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
+  el.innerHTML = `<div class="mmbg" id="mmbg"></div><div class="mmstars" aria-hidden="true"></div><div class="mmshade" aria-hidden="true"></div>
     <div class="mmbody"><h1 class="mmtitle"><span>${esc(M.title || 'SPACED')}</span><small>${esc(M.subtitle || 'MANIFEST')}</small></h1>${M.tagline ? `<p class="mmtag">${esc(M.tagline)}</p>` : ''}
       <nav class="mmnav" aria-label="Main menu">
-        ${o.save ? `<button class="mmbtn primary" id="mmgo">▶ Continue<small>${esc(o.save.name)}${o.save.day != null ? ' · day ' + o.save.day : ''}</small></button>` : ''}
-        <button class="mmbtn${o.save ? '' : ' primary'}" id="mmnew">✦ New ship</button>
-        <button class="mmbtn" id="mmsaves">💾 Saved games</button>
-        <button class="mmbtn" id="mmproto">🧪 Prototypes</button>
-        <button class="mmbtn" id="mmfleet"${o.save ? '' : ' disabled title="Start or load a ship first"'}>⛵ Fleet</button>
-        <button class="mmbtn" id="mmset">⚙ Settings</button>
-        <button class="mmbtn" id="mmhelp">📖 How to play</button>
-        <button class="mmbtn" id="mmnews">📰 What’s new</button>
-        <button class="mmbtn" id="mmcred">✨ Credits</button>
-      </nav><p class="mmver">v${esc(o.version || '')}</p></div>
-    <div class="mmcredits" id="mmcredits" hidden role="region" aria-label="Credits"><h2>Credits</h2><ul>${credits}</ul><button class="mmbtn" id="mmcredx">Back</button></div>`;
+        ${o.save ? btn('mmgo', 'play', 'Continue', o.save.name + (o.save.day != null ? ' · day ' + o.save.day : ''), true) : ''}
+        ${btn('mmnew', 'plus', 'New ship', o.save ? '' : M.newLine || 'Wake up. Everyone else is asleep.', !o.save)}
+        ${btn('mmsaves', 'save', 'Saved games')}
+        ${btn('mmfleet', 'fleet', 'Fleet', '', false, o.save ? '' : 'Start or load a ship first')}
+        <div class="mmhalf">${btn('mmset', 'gear', 'Settings')}${btn('mmproto', 'flask', 'Prototypes')}${btn('mmhelp', 'book', 'How to play')}${btn('mmnews', 'news', 'What’s new')}</div>
+      </nav><p class="mmfoot"><span class="mmver">v${esc(o.version || '')}</span><button class="linkish" id="mmcred">Credits</button></p></div>
+    <p class="mmwhere" id="mmwhere" hidden></p>
+    <div class="mmcredits" id="mmcredits" hidden role="region" aria-label="Credits"><h2>Credits</h2><ul>${credits}</ul><button class="mmbtn" id="mmcredx"><span>Back</span></button></div>`;
   document.body.appendChild(el); document.body.classList.add('inmenu');
-  let stopShip = null; try { stopShip = o.ship ? o.ship(el.querySelector('#mmbg')) : null; } catch (e) { stopShip = null; } if (!stopShip) el.classList.add('noship');
+  let stopShip = null; try { stopShip = o.ship ? o.ship(el.querySelector('#mmbg')) : null; } catch (e) { stopShip = null; } if (!stopShip) el.classList.add('noship'); else if (stopShip.where) { const w = el.querySelector('#mmwhere'); w.hidden = false; w.innerHTML = `<b>${esc(stopShip.where[0])}</b>${esc(stopShip.where[1])}`; stopShip = stopShip.dispose; }
   if (o.music) o.music(M.music || 'menu');
   const close = () => { try { if (stopShip) stopShip(); } catch (e) {} if (o.music) o.music(null); document.body.classList.remove('inmenu'); el.remove(); document.removeEventListener('keydown', onKey, true); };
   const go = k => () => { if (k === 'cred') { el.querySelector('#mmcredits').hidden = false; el.querySelector('#mmcredx').focus(); return; } const f = o.on[k]; if (!f) return; if (k !== 'settings' && k !== 'saves' && k !== 'help' && k !== 'whatsNew' && k !== 'protos') close(); f(close); };
   const map = { mmgo: 'cont', mmnew: 'newShip', mmsaves: 'saves', mmproto: 'protos', mmfleet: 'fleet', mmset: 'settings', mmhelp: 'help', mmnews: 'whatsNew', mmcred: 'cred' };
   for (const id in map) { const b = el.querySelector('#' + id); if (b) b.onclick = go(map[id]); }
   el.querySelector('#mmcredx').onclick = () => { el.querySelector('#mmcredits').hidden = true; el.querySelector('#mmcred').focus(); };
-  const onKey = e => { if (!document.body.contains(el) || document.querySelector('.sheet-back')) return; const bs = [...el.querySelectorAll('.mmnav .mmbtn:not([disabled])')]; const i = bs.indexOf(document.activeElement);
+  const onKey = e => { if (!document.body.contains(el) || document.querySelector('.sheet-back')) return; const bs = [...el.querySelectorAll('.mmnav .mmbtn:not([disabled]), #mmcred')]; const i = bs.indexOf(document.activeElement);
     if (e.key === 'ArrowDown') { e.preventDefault(); (bs[(i + 1) % bs.length] || bs[0]).focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (bs[(i - 1 + bs.length) % bs.length] || bs[0]).focus(); }
     else if (e.key === 'Escape' && !el.querySelector('#mmcredits').hidden) { el.querySelector('#mmcredits').hidden = true; el.querySelector('#mmcred').focus(); } };
   document.addEventListener('keydown', onKey, true);

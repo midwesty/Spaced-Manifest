@@ -83,11 +83,11 @@ function startLoops() { if (UI.started) return; UI.started = true; setInterval(t
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); }); window.addEventListener('pagehide', save); }
 /* ---------- v0.242: the main menu: Continue, New ship, Saved games, Fleet, Settings, How to play, What's new, Credits ---------- */
 function mainMenu(saved) { UI.fromMenu = true; UI.mmSaved = saved;
-  const has = !!(S && S.captain && !S.over), ship = has && window.V3D && V3D.ok && V3D.hullView ? host => { const hv = V3D.hullView(host, SIM, { onTap: () => {} }); if (!hv) return null; hv.update(S, D, null); return () => { try { hv.dispose(); } catch (e) {} }; } : null;
+  const has = !!(S && S.captain && !S.over), ship = window.MENUSCENE && !(S && S.over) ? host => window.MENUSCENE.view(host, { D, S: has ? S : null, sample: !has }) : null;
   const go = f => () => { enterGame(saved); setTimeout(f, 50); };
   UI.mm = INTRO.menu({ O: D.opening, save: has ? { name: HOME.bareShip(S.shipName || 'Your ship'), day: Math.floor(S.t / 1440) + 1 } : null, ship, version: SIM.VERSION, music: n => { if (n) AUDIO.music(n); else AUDIO.music((D.audio && D.audio.music && D.audio.music.ship) ? 'ship' : 'opening'); },
     on: { cont: () => { UI.mm = null; enterGame(saved); }, newShip: () => { UI.mm = null; if (has) { enterGame(saved); setTimeout(newGameConfirm, 60); } else enterGame(null); },
-      saves: () => openSlots(), protos: () => openProtos(), fleet: () => { UI.mm = null; enterGame(saved); UI.tab = 'missions'; UI.msub = 'comms'; renderGame(); }, settings: () => openMenuSettings(saved), help: () => openHowTo(saved), whatsNew: () => openWhatsNew() } });
+      saves: () => openSlots(), protos: () => openProtos(), fleet: () => { UI.mm = null; enterGame(saved); UI.tab = 'missions'; UI.spaceSeg = 'comms'; renderGame(); }, settings: () => openMenuSettings(saved), help: () => openHowTo(saved), whatsNew: () => openWhatsNew() } });
 }
 function openMenuSettings(saved) {   // the settings that matter before you even start: motion, text, captions, sound
   const st = UI.settings, has = !!(S && S.captain && !S.over), V = AUDIO.settings ? AUDIO.settings() : {};

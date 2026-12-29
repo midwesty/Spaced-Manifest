@@ -1,7 +1,7 @@
 """Plays the real page in headless Chrome at phone and desktop size.
 Run from the repo root: python3 tests/browser.py
 Fails on any page error. Screenshots go to tests/shots/ for a person to look over."""
-import gzip, http.server, json, threading, os, subprocess, sys, functools, shutil, time
+import gzip, re, http.server, json, threading, os, subprocess, sys, functools, shutil, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -65,7 +65,12 @@ def no_overflow(pg, name, where):
 def seg_start(pg, name):   # a brand-new game: title, intro, the captain, the first tips
     pg.goto(TITLE); pg.wait_for_selector('.oplogo', timeout=8000); pg.wait_for_timeout(3900); pg.screenshot(path=f'{SHOTS}/{name}_0_boplogo.png')   # v0.242: the opening logos and the main menu
     pg.keyboard.press('Escape'); pg.wait_for_selector('.mmenu', timeout=6000); pg.wait_for_timeout(400); pg.screenshot(path=f'{SHOTS}/{name}_0b_menu.png')
-    if pg.locator('.mmnav .mmbtn').count() != 8 or pg.locator('#mmgo').count(): errors.append(f'{name}: the main menu (no save yet) should have 8 buttons (with Prototypes) and no Continue')
+    gone = [i for i in ('mmnew', 'mmsaves', 'mmproto', 'mmfleet', 'mmset', 'mmhelp', 'mmnews', 'mmcred') if not pg.locator('#' + i).is_visible()]   # v0.344: the new look keeps every button
+    if gone or pg.locator('#mmgo').count(): errors.append(f'{name}: the main menu (no save yet) is missing {gone}, or shows Continue')
+    pg.wait_for_timeout(1500)
+    if pg.locator('.mmbg canvas').count() != 1 or 'Exemplar' not in pg.evaluate("document.querySelector('#mmwhere').textContent"): errors.append(f'{name}: a new player does not see the FSV Exemplar behind the menu')
+    if pg.evaluate("(() => { const f = document.querySelector('#mmcred').getBoundingClientRect(); return document.documentElement.scrollWidth > innerWidth + 1 || f.right > innerWidth; })()"): errors.append(f'{name}: the main menu runs off the screen')
+    pg.screenshot(path=f'{SHOTS}/{name}_0b_menu.png')
     pg.click('#mmcred'); pg.wait_for_selector('#mmcredits:not([hidden])'); pg.click('#mmcredx'); pg.click('#mmset'); pg.wait_for_selector('#mscalm'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     pg.click('#mmnew'); pg.wait_for_selector('#dnext', timeout=8000)
     pg.goto(URL); pg.wait_for_selector('#dnext')
@@ -1462,6 +1467,8 @@ def seg_starmap(pg, name):
     pg.click('[data-tab="menu"]'); pg.click('#msave'); pg.wait_for_timeout(300)
     pg.goto(TITLE); pg.wait_for_selector('#mmgo', timeout=25000)   # v0.242: the logos play once a session; Continue names the ship
     if 'Gale' not in pg.inner_text('#mmgo') and 'day' not in pg.inner_text('#mmgo'): errors.append(f'{name}: Continue does not say which ship: ' + pg.inner_text('#mmgo'))
+    pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_0c_menu_own.png')
+    if not re.search('Orbiting|In the|Between', pg.evaluate("document.querySelector('#mmwhere').textContent")): errors.append(f'{name}: the menu does not say where we left off')
     pg.click('#mmgo'); pg.wait_for_selector('#top'); pg.evaluate('UI_DEBUG.tipsOff()')
     if pg.locator('.mmenu').count(): errors.append(f'{name}: the main menu stayed up after Continue')
     capt = pg.inner_text('#capt')
