@@ -112,6 +112,16 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 08:25 (endgame scoping, round five; still HOLDING)
+- **Terraforming happens only through the past, as an endgame treat.** Present-day terraforming may come much later. It must be robust: more species, more resources, better conditions for settlements already there, all felt in the present.
+- **Names for now:** the Elsewhere on your ship, becoming the Elsewhen; the rest of Claude's first choices too. They may change.
+- **Grafting can save a dying crew member who agrees,** and makes them one of the Grafted (cyborg people).
+- **Grafted rooms need better ideas.** The dream-sharing quarters are out; the airlock one was weak.
+- **The fleet craft builder is the refit screen,** where it is now: craft start from a template as today, then refit shows a real 3D model; parts are added to a set number of slots and place themselves. Reuse the Gale's outside parts and names.
+- **Mockup list:** the station outside, an away-team board, the fleet craft builder.
+- **Mat tests while Claude builds,** so he will be in the game.
+- *Asked, open:* should grafted rooms, people and that part of space have their own exposure type?
+
 ### Dec 29, 2026, 08:09 (endgame scoping, round four; still HOLDING)
 - **Station rooms get one look and one version: fully alien.** A second style per room could be an add-on much later. *Replaces:* the Ark-or-Hollow choice for each room. Walking on walls and ceilings: yes.
 - **Wanted: bring the ancient technology home.** After the station is won, some rooms and labs on the player's own ship can be upgraded with it, at endgame cost, with new functions and trade-offs. Which ones is open.
