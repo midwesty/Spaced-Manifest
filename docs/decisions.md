@@ -112,6 +112,16 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 08:09 (endgame scoping, round four; still HOLDING)
+- **Station rooms get one look and one version: fully alien.** A second style per room could be an add-on much later. *Replaces:* the Ark-or-Hollow choice for each room. Walking on walls and ceilings: yes.
+- **Wanted: bring the ancient technology home.** After the station is won, some rooms and labs on the player's own ship can be upgraded with it, at endgame cost, with new functions and trade-offs. Which ones is open.
+- **Time travel can be repeated without end:** the only limits are recharge time and maybe a little of one Rim material.
+- **The door between station and ship is open:** he already takes the helm of any vessel without one, so it needs a better reason or a different form.
+- **Cyborg or biohybrid people** may come in through the Ark, as a bridge between the cyborg animals and AutoMachs. Open.
+- **The slow terraforming step needs its own scope;** he is nervous about it.
+- **"The Elsewhere" is liked but says nothing about time;** he wants more names. Minor moves per person follow what works in the Pit and racing.
+- Anything he doesn't mention in a reply, he probably agrees with (his words).
+
 ### Dec 29, 2026, 07:51 (endgame scoping, round three; still HOLDING)
 - **Yes: the endgame is travel through time, using the Eye.** Releasing animals, planting or founding something in the past and seeing the result now is also the way into terraforming. How much and how often is still being scoped.
 - **Yes: the First Ark crashed into a living alien thing** (story text is Mat's).
