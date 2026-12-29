@@ -2517,6 +2517,22 @@ def seg_battles(pg, name):
         if pg.evaluate('!!SIM.S.cmdWait || !!SIM.S.hazard'): errors.append(f'{name}: letting the crew handle it did not settle the fight')
         pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.events = false; }")
     except Exception as e: errors.append(f'{name}: take command broke: {str(e)[:200]}')
+    # v0.350: save a team, put it on call, pick it for a mission; pick temp crew
+    try:
+        pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_selector('#squads', timeout=8000); pg.click('[data-tmnew]'); pg.wait_for_selector('#tmname', timeout=8000); pg.fill('#tmname', 'Test Team')
+        pg.locator('#sheetback input[data-pk]').nth(1).click(); pg.wait_for_timeout(300); pg.locator('#sheetback input[data-pk]').nth(2).click(); pg.wait_for_timeout(300)
+        if pg.input_value('#tmname') != 'Test Team': errors.append(f'{name}: picking people lost the team name')
+        pg.click('#tmok'); pg.wait_for_timeout(400)
+        if 'Test Team' not in pg.inner_text('#squads'): errors.append(f'{name}: the new team is not listed')
+        pg.locator('[data-tmcall]').first.click(); pg.wait_for_timeout(300)
+        if 'On call' not in pg.inner_text('#squads'): errors.append(f'{name}: the team did not go on call')
+        pg.locator('[data-tmuse]').first.click(); pg.wait_for_timeout(300)
+        if pg.locator('[data-tmuse][aria-pressed="true"]').count() != 1: errors.append(f'{name}: picking a saved team did nothing')
+        pg.locator('[data-tmcall]').first.click(); pg.wait_for_timeout(200)
+        pg.click('[data-tmtemps]'); pg.wait_for_selector('#tmtx', timeout=8000); pg.locator('#sheetback input[data-pk]').nth(0).click(); pg.wait_for_timeout(300)
+        if pg.evaluate('SIM.teams.temps().length') != 1: errors.append(f'{name}: picking temp crew did nothing')
+        pg.evaluate("() => { for (const p of SIM.teams.temps()) SIM.assign(p.id, null); SIM.S.squads = []; UI_DEBUG.mission = null; }"); pg.click('#tmtx'); pg.wait_for_timeout(200)
+    except Exception as e: errors.append(f'{name}: saved teams broke: {str(e)[:200]}')
     # v0.125: a battle, start to finish: the Battle stations card, orders, a helm move, the summary, back to the ship
     if pg.locator('#helmbar').count(): pg.click('#helmback'); pg.wait_for_timeout(1500)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(200); pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_timeout(400)

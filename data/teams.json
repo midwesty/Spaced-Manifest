@@ -1,0 +1,11 @@
+{
+ "_about": "v0.350: saved away teams, On call and Temp crew. maxMembers: people in a team. onCall: xp a day in one of these skills, more with a working training sim. temp.basic: where temp crew help out when there's nobody to cover, best fit first.",
+ "_placeholder": true,
+ "maxMembers": 5,
+ "maxTeams": 8,
+ "minHealth": 50,
+ "names": ["Red Team", "Gold Team", "Night Team", "Blue Team", "The Regulars", "Lucky Seven", "Door Crew", "Plan B"],
+ "skills": ["security", "marksmanship", "eva"],
+ "onCall": { "xp": 0.5, "simMul": 2, "skills": ["security", "marksmanship", "eva", "piloting", "medicine"] },
+ "temp": { "basic": ["cook_meals", "laundry_crew", "tend_crops", "plant_beds", "inventory", "scrubber_maint", "water_reclaim", "feed_herd", "commons_host", "groundskeeper", "gym_staff", "rec_staff"] }
+}

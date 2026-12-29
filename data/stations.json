@@ -16,7 +16,9 @@
     "mentor_trainee": "Everyone on Training learns faster.",
     "security_patrol": "Fewer arguments and fights aboard.",
     "leak_check": "Saves air and water.",
-    "rewire": "More power from the same reactor."
+    "rewire": "More power from the same reactor.",
+    "on_call": "Off shift and first to go when a team is needed.",
+    "temp_crew": "Covers for people who are away; helps out in between."
   },
   "stations": {
     "bridge": {

@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.350.0",
+   "date": "Dec 29, 2026",
+   "title": "Saved teams, On call and Temp crew",
+   "items": [
+    "Saved teams. Space, Missions, Teams: name a team of up to five and send it on any mission or call for help with one tap. If someone can't go, you see why and who could stand in.",
+    "On call. Take a team off shift. They rest, practise a little every day, and go first when a stand-in is needed. Stand them down and they go back to their own jobs.",
+    "Temp crew. Your personnel officer sends them to cover people who are away. When that person is back, the temp goes back to helping in the basic rooms.",
+    "Fixed: ticking people by hand when planning a rescue or a response did nothing."
+   ]
+  },
+  {
    "v": "v0.349.0",
    "date": "Dec 29, 2026",
    "title": "The ships you capture are the ships they were",

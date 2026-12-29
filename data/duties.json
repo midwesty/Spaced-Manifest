@@ -889,5 +889,7 @@
   "output": "raises one chosen skill (groom your heir)",
   "risk": "low",
   "exposure": ""
- }
+ },
+ {"id": "on_call", "label": "On call", "dept": "flight", "room": "anywhere", "skill": "security", "shiftHours": 0, "output": "off shift, rested, and first to go when a team is needed", "risk": "low", "exposure": "", "_placeholder": true},
+ {"id": "temp_crew", "label": "Temp crew", "dept": "logistics", "room": "anywhere", "skill": "logistics", "shiftHours": 8, "output": "covers for people who are away; helps in the basic rooms in between", "risk": "low", "exposure": "", "_placeholder": true}
 ]

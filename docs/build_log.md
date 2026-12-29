@@ -1,5 +1,11 @@
 # Build log
 
+## v0.350.0 — Saved teams, On call and Temp crew (Dec 29, 2026)
+- **Saved teams.** Space, Missions, Teams: name a team of up to five and send it on any mission or call for help with one tap. If someone can't go, you see why and who could stand in.
+- **On call.** Take a team off shift. They rest, practise a little every day, and go first when a stand-in is needed. Stand them down and they go back to their own jobs.
+- **Temp crew.** Your personnel officer sends them to cover people who are away. When that person is back, the temp goes back to helping in the basic rooms.
+- Fixed: ticking people by hand when planning a rescue or a response did nothing.
+
 ## v0.349.0 — The ships you capture are the ships they were (Dec 29, 2026)
 - A captured ship is now **the ship it really was**: a skiff becomes a shuttle, a frigate becomes an armed freighter with a jump drive, and so on, with its own parts. Before, every one turned into the same gunship.
 - After a fight you command, **pick which of the ships you disabled to take**. It comes to you in better shape (65% instead of 40%).

@@ -845,3 +845,9 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - `data/events.json` `combat.kinds`: every kind of raider ship, its template (its real class), its parts, crew aboard, hold size, and how often one is left behind. `prizeToCraft` builds it; prizes from older saves (no kind) stay gunships.
 - The crew's own wins still leave a prize as before, now one of the ships that really came, at 40%. A fight you command offers any ship you disabled (`res.prizeOpts`, `pickPrize`), at 65%.
 - Freighters need a big berth. Bigger ships hold more people and cargo.
+
+## Saved teams, On call and Temp crew (v0.350)
+- **Engine:** `js/teams.js` (`SIM.teams`), screen parts `js/ui/teams.js`, numbers `data/teams.json`, switch `savedTeams`. Teams live in `S.squads` (up to 8, up to 5 people), and remember the roles they used for each kind of mission.
+- **`ready(id, type)`** says who can go, who can't and why, and suggests a stand-in for each (people on call first; people in another team last).
+- **On call** is a duty (`on_call`): off shift, a little practice each day in one of the team skills, doubled with a working training sim. `p.callFrom` remembers the job to go back to. Managers never move someone on call.
+- **Temp crew** is a duty (`temp_crew`) that sets `p.temp`; their real `p.duty` is whatever they're covering or helping with. Hourly, with a personnel officer, free temps cover people who are away (mission, leave, garrison), most important department first. When the person is back they go to a basic job (`temp.basic`).

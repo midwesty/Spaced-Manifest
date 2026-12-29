@@ -2239,6 +2239,13 @@
    "title": "Take command",
    "text": "When a fight reaches the ship, you can fight it yourself. The clock waits while you decide and while you fight. Winning pays about a quarter more than letting the crew handle it, but there are no second tries: lose or pull out, and it counts. If the game is closed, the crew handle it. Choose how often you're asked: always, big fights only, or never (Menu, Settings).",
    "_placeholder": true
+  },
+  {
+   "id": "panel:teams",
+   "cat": "missions",
+   "title": "Saved teams, On call and Temp crew",
+   "text": "Save up to eight teams of up to five people and send them on any mission with one tap. If someone can't go, you're told why and who could stand in. On call takes a team off shift: they rest, practise a little every day (more with a working training sim), and go first when a stand-in is needed. Temp crew is a job: give it to someone on the Crew screen, and your personnel officer sends them to cover people who are away. When that person is back, the temp goes back to helping in the basic rooms.",
+   "_placeholder": true
   }
  ],
  "fixes": {
