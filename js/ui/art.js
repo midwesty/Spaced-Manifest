@@ -162,13 +162,13 @@ const ICON = {
   trust: '<circle cx="8" cy="8" r="6.5" fill="none" stroke="#4fc2b2" stroke-width="2"/><circle cx="8" cy="8" r="2.5" fill="#4fc2b2"/>',
 };
 const icon = k => `<svg viewBox="0 0 16 16" aria-hidden="true">${ICON[k] || ''}</svg>`;
-const TABICON = {
-  ship: '<path d="M2 12 Q12 4 22 12 Q12 20 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
-  crew: '<circle cx="8" cy="8" r="3" fill="currentColor"/><circle cx="16" cy="8" r="3" fill="currentColor"/><path d="M2 20 Q8 11 14 20M10 20 Q16 11 22 20" stroke="currentColor" stroke-width="2" fill="none"/>',
-  manifest: '<rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8 H16 M8 12 H16 M8 16 H13" stroke="currentColor" stroke-width="2"/>',
-  missions: '<path d="M4 20 L12 3 L20 20 L12 15Z" fill="none" stroke="currentColor" stroke-width="2"/>',
-  log: '<path d="M5 5 H19 M5 10 H19 M5 15 H19 M5 20 H13" stroke="currentColor" stroke-width="2"/>',
-  menu: '<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>',
+const TABICON = {   // v0.345: the drawn set (js/icons.js)
+  ship: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l4-7h9l5 5-3 4H5z"/><path d="M9 8V5h4v3"/></g>',
+  crew: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-4 3-6 6.5-6s5.8 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.500M18 14.500c2 .8 3 2.7 3.5 5.5"/></g>',
+  manifest: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3M9.5 14h5M9.5 17h5"/></g>',
+  missions: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M3 16c-1.5 2 0 3 4 1.500s9-5 11.5-8S20 4.5 17 6"/></g>',
+  log: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></g>',
+  menu: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></g>',
 };
 const DEPTCOL = { command: '#c98a2e', helm: '#d9a85a', flight: '#b5562b', engineering: '#7d6a4a', life_support: '#4f8a84', agriculture: '#6e8a4a',
   husbandry: '#8a6e4a', medical: '#a8504a', science: '#6a5a8a', fabrication: '#7a7a6a', logistics: '#5a6a7a', galley: '#a8783a',

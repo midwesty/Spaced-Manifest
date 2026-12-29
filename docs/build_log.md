@@ -1,5 +1,16 @@
 # Build log
 
+## v0.345.0 — every panel, tab, pop-up and icon (Dec 28, 2026)
+- **Every panel, tab and pop-up has the new look.** Darker panels, clearer type, and cream for whatever you've picked and for the main button.
+- **Each section has its own color:** Ship blue, Crew pink, Manifest teal, Space violet, Log white, Menu grey. The top bar, the tabs and the bottom bar all wear it, so you always know where you are.
+- **Red, amber and green only ever mean one thing now:** stopped, needs attention, and fine. There's always an icon and a word as well.
+- **A full set of drawn icons** replaces the emoji everywhere, including in lists and drop-downs, so the game looks the same on every phone and computer.
+- Resource bubbles keep their icon, word and number.
+- Messages that pop up at the top are wider on phones, so they cover less.
+- The Colours setting (red-green friendly, blue-yellow friendly, high contrast) works with the new look.
+- Nothing has moved and nothing is gone: every button, tab, column, link and picture was checked against the old version.
+- On a phone, the live view now waits behind a pop-up instead of covering its buttons.
+
 ## v0.344.0 — the main menu and the logos (Dec 28, 2026)
 - **The main menu shows your own ship,** drifting over the world where you left off, lit by that system's star. The corner says where you are.
 - New players see the FSV Exemplar at a different world each time.

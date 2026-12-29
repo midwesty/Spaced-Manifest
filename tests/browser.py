@@ -1346,6 +1346,12 @@ def seg_economy(pg, name):
             pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
 
 def seg_live_views(pg, name):
+    # v0.345: each section wears its own colour, and the icon font is what draws the symbols
+    for tab in ('ship', 'crew', 'manifest', 'missions', 'log', 'menu'):
+        pg.click(f'nav.tabs [data-tab="{tab}"]'); pg.wait_for_timeout(120)
+        if pg.evaluate("document.body.dataset.sec") != tab: errors.append(f'{name}: the {tab} section does not wear its colour')
+    if not pg.evaluate("(async () => { await document.fonts.load(\"16px 'Manifest Icons'\", '🚀⚙'); return [...document.fonts].some(f => /Manifest Icons/.test(f.family) && f.status === 'loaded'); })()"): errors.append(f'{name}: the icon font did not load')
+    pg.click('nav.tabs [data-tab="ship"]'); pg.wait_for_timeout(300)
     # v0.51: events play live in the views
     if pg.evaluate('V3D.ok'):
         pg.click('[data-tab="ship"]'); pg.click('[data-ext]'); pg.wait_for_selector('#deckhost canvas'); pg.wait_for_timeout(500)

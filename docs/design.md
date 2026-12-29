@@ -816,3 +816,10 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - `js/logos.js` (`LOGOS.play`) plays both logos in 3D on one clock each: same lengths, beats and sounds as before (all in `data/opening.json`), any key or tap skips, reduced motion fades a still in and out. If a device has no 3D, `js/intro.js` draws the older ones.
 - `js/menuscene.js` (`MENUSCENE.view`) is the picture behind the menu: your own ship at the world and star you logged off at (between stars: just the dark), or, before you have a ship, the FSV Exemplar (`data/menuship.json`, made by `tools/dev/menu_ship.py`) at a different world every time. The corner says where.
 - `INTRO.menu` keeps every button and id it had. Styles are in `css/menu.css`.
+
+## The look every panel shares (v0.345)
+- `css/style.css` says where things go and holds the palette (`:root`): near-black panels, `--sel` cream for what's chosen and the one main button, `--ice` for links and focus, red stopped, amber needs attention, green fine.
+- `css/look.css` is loaded last and says what the shared pieces are made of. `body[data-sec]` (set in `renderMain`) picks the section colour: `--sec`, and `--secl` for words and icons on dark. Ship `#35a7ff`, Crew `#ff62b0`, Manifest `#16e0dc`, Space `#9a5aff`, Log `#eef2f7`, Menu `#8793a5`. The first row of tabs is filled with it; rows inside a tab only get a line under the open one.
+- **Icons are a font.** `assets/fonts/manifest-icons.woff2` draws the emoji characters already in the text as line icons, in the text's own colour, so no label, button or drop-down changed. The source is Tabler Icons (MIT). To add one: put the emoji and a Tabler name in `tools/dev/icon_font/map.txt` and run `tools/dev/icon_font/build.py`. Coloured dots stay as they are, because their colour is the message. New drawings for buttons made in code go in `js/icons.js`.
+- Left alone on purpose: the jukebox (`css/jukebox.css`), the Daily Gale's print, Poojectile, and the flat 2D ship.
+- The "nothing gets lost" check: `python3 tests/controls.py check tests/controls_base.json.gz` walks every tab and pop-up and lists any control missing or in another column.
