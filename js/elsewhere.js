@@ -109,7 +109,7 @@ const SCENES = {
       if (k === 'dog') { return null; } };
     out.use = (it, say, cx) => {
       if (it.use === 'castle') { const n = cx.store.castle = ((cx.store.castle || 0) % 6) + 1, k = n > 5 ? 0 : n; cx.store.castle = k; heap(k); say(cx.line(it, 'steps', k)); return true; }
-      if (it.use === 'volley') { if (vol) return true; const n = 3 + Math.floor(Math.random() * 9), best = cx.store.volley || 0; vol = { t: 0, n, done: () => { cx.store.volley = Math.max(best, n); say(n + ' over the net' + (n > best && best ? ', your best yet.' : '. Best so far: ' + Math.max(best, n) + '.')); } }; cx.cheer(); return true; }
+      if (it.use === 'volley') { if (vol) return true; say('Your serve. The ball goes up.'); const n = 3 + Math.floor(Math.random() * 9), best = cx.store.volley || 0; vol = { t: 0, n, done: () => { cx.store.volley = Math.max(best, n); say(n + ' over the net' + (n > best && best ? ', your best yet.' : '. Best so far: ' + Math.max(best, n) + '.')); } }; cx.cheer(); return true; }
       if (it.use === 'shells') { const L = it.finds || [], S0 = cx.store.shells = cx.store.shells || {}; const x = L[Math.floor(Math.random() * L.length)]; if (!x) return true; const nu = !S0[x]; S0[x] = (S0[x] || 0) + 1; say('You find ' + x + '.' + (nu ? ' That’s ' + Object.keys(S0).length + ' of ' + L.length + ' kinds.' : ' You have ' + S0[x] + ' of those now.')); return true; } };
     out.bed = ['waves', 'gulls']; return out; },
 

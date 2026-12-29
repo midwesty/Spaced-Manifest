@@ -5,6 +5,7 @@
 - **Ask him why.** Why is food low? Why can’t this craft fly? Why is she unhappy? Why did he leave? Why is the colony hungry? He looks at the real numbers and says what would help. Then “how do I fix that?” carries on from there.
 - **When he isn’t sure, he asks** which of a few things you meant, instead of guessing.
 - **Questions he misses are kept on your device.** The clipboard at the top of the chat copies them, so they can be taught to him.
+- Fix: scorch marks land on the new ship models in battle again.
 
 ## v0.355.0 — The Elsewhere (Dec 29, 2026)
 - **The Elsewhere.** The training sim is now a door to other places. Step inside from its card on the deck, or with Go to from any walk-in room.
