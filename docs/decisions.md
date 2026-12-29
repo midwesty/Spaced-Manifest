@@ -112,6 +112,13 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 08:42 (endgame scoping, round seven; mockups now, no code changes)
+- **In the past you can also leave an AutoMach** (found ancient and fully aware in the present) **and teach a people one thing** (medicine, flight, music, war or peace).
+- **New materials:** Shearglass, Quickbone, Deepseed.
+- **Undoing a change to the past:** people from that world who joined your crew stay, the only ones who remember it.
+- **Finished versions wait on a separate GitHub branch, `next`,** which the live game never uses, and go live when Mat says he's offline.
+- Mockups approved to make: station outside and inside, an away-team board, the craft refit screen.
+
 ### Dec 29, 2026, 08:35 (endgame scoping, round six; still HOLDING)
 - **Settlers left in the past are long gone when you return;** their descendants have multiplied and evolved from the world's exposure, breeding and genetics, so who you send matters.
 - **Grafted rooms agreed:** the Heart, the Nest, the Maw, the Dark Garden, the Graft lab, the Chorus.
