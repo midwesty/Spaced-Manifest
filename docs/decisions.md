@@ -116,6 +116,8 @@ How to keep it:
 - **Alien crew are never made to wear clothes.** They can go without, wear something of their own people's, or be dressed by the player for fun (a lab coat, glasses). *Why:* they aren't humanoid and may not want or need them, but dressing them up is fun. *Replaces:* "wear fitted clothes" for every alien (Dec 28).
 - He suggested a few colors or designs of armor per people, shaped to their body. Details still being scoped.
 - **Liked:** the station is found, never moves; its six sections are a mix (about three away-team fights, two without fighting, one mostly an Echo, one ship battle to get in), not six fights.
+- **14:20: mixed bodies must be able to dress too:** clothes fit everybody in some way, part by part. He can always overrule what an alien chose; a few grumble, no penalty. **Earned marks: yes, if it isn't much extra work,** quiet enough that players may not notice at first.
+- *Proposed, not answered:* natural covers only the non-human parts of a mixed body; human parts stay dressed, and children always do.
 - **Alien bodies can be built while he tests,** once scoped and he says go; not put live until he says so.
 
 ### Dec 29, 2026, 10:29 (GO: endgame stage A, nine steps, no stop until boarding)
