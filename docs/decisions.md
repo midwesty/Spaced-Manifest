@@ -112,6 +112,15 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 07:51 (endgame scoping, round three; still HOLDING)
+- **Yes: the endgame is travel through time, using the Eye.** Releasing animals, planting or founding something in the past and seeing the result now is also the way into terraforming. How much and how often is still being scoped.
+- **Yes: the First Ark crashed into a living alien thing** (story text is Mat's).
+- **Yes: downed, then missing, then lost** for crew in solo play.
+- **Living ship rooms** (organic and mechanical hybrids), Rim crops and ancient DNA: he loves them.
+- **Every ship can build the holodeck-style room early** (cozy scenes, training for away missions); the station adds to it later. **It needs its own name, not "holodeck".**
+- **Away teams are named, saved teams** you build, train and send, made of your real crew; you control each person in turn. Smaller teams when more people play. Defenders place people (and maybe traps) first; attackers choose where they break in. Cover, breaches that suck people out, engineers at terminals, surrender or run: all wanted, amounts open.
+- **Mockups come after the scoping and before building.**
+
 ### Dec 29, 2026, 07:28 (endgame scoping, round two; still HOLDING)
 - **Agreed direction, details still open:** four Rift pockets; away teams get their own prototype first, like battles, the Pit and racing; fights can happen on the player's real ship layout; most boarding is on other ships (generated layouts, the big story ones made by hand).
 - **Take command is chosen while planning a mission;** pop-ups only for attacks the player didn't plan, with settings to quiet them.
