@@ -64,8 +64,8 @@ def main():
     mode, path = sys.argv[1], sys.argv[2]; R = {}; deep = os.environ.get('SHALLOW') != '1'
     with sync_playwright() as p:
         for name, vp, save, d in [('wide', {'width': 1920, 'height': 1080}, 'battles', deep), ('phone', {'width': 390, 'height': 844}, 'battles', False), ('wide-colony', {'width': 1920, 'height': 1080}, 'colony', False), ('wide-fleet', {'width': 1920, 'height': 1080}, 'fleet', False)]: R.update(run(p, name, vp, save, d))
-    if mode == 'save': json.dump(R, open(path, 'w'), separators=(',', ':')); return
-    B = json.load(open(path)); lost = 0
+    if mode == 'save': (gzip.open(path, 'wt') if path.endswith('.gz') else open(path, 'w')).write(json.dumps(R, separators=(',', ':'))); return
+    B = json.load(gzip.open(path, 'rt') if path.endswith('.gz') else open(path)); lost = 0
     if os.environ.get('OUT'): json.dump(R, open(os.environ['OUT'], 'w'))
     for k, v in B.items():
         if k not in R: print('SCREEN GONE', k); lost += 1; continue

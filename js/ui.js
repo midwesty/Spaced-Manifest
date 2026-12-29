@@ -10,6 +10,7 @@ import { captureHint, initHerdInfo } from './ui/herdinfo.js';
 import { breedsHTML, vaultAnimalsHTML } from './ui/herds.js';
 import { homeRowHTML, homesCardHTML, initHomes, ratesCardHTML, wireHomes, wireRates } from './ui/homes.js';
 import { labLineHTML } from './ui/labs.js';
+import { liveCutEnd, liveCutText, liveEvent, livePill, livePillTap } from './ui/livecut.js';
 import { lookStudio, openLookEditor, randomLook } from './ui/looks.js';
 import { initMoney, openMoney } from './ui/money.js';
 import { monsterItems, monsterLine, monsterWatch } from './ui/monsters.js';
@@ -22,7 +23,7 @@ import { openSupply } from './ui/supply.js';
 import { initTank, mixRowsHTML } from './ui/tank.js';
 import { mutAttention, perkText, viewMutations } from './ui/trials.js';
 import { guardRowsHTML, initWards, kidsCardHTML, wardItems, wireKids } from './ui/wards.js';
-export { $, CR, D, HOME, S, SIM_sys, UI, announce, atHelm, bar, closeSheet, consequences, creatureSVG, deckName, engineFor, esc, favBtn, fitMark, fleetLive, fleetSendGift, focusSel, goTo, herdLabel, isWide, legTime, linkNames, mainMenu, mpCallMs, mpClock, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, otherShips, personCols, pic, pickOneButton, pkReg, renderAll, renderGame, renderMain, save, saveSettings, setSides, shipName, stateText, stationData, stationList, tip, toast, traitsHTML, whoBtn, withStation };
+export { $, B, CR, D, HOME, MINI, MV, PTV, S, SIM_sys, UI, announce, applySettings, atHelm, bar, closeSheet, consequences, creatureSVG, deckName, engineFor, esc, favBtn, fitMark, fleetLive, fleetSendGift, focusSel, goTo, herdLabel, isWide, legTime, linkNames, mainMenu, miniRender, mpCallMs, mpClock, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openMarket, openPerson, openSheet, openStaffPicker, openVault, openVenue, otherShips, personCols, pic, pickOneButton, pkReg, ptvPause, renderAll, renderGame, renderMain, save, saveSettings, setSides, shipName, stateText, stationData, stationList, tip, toast, traitsHTML, whoBtn, withStation };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
@@ -134,8 +135,8 @@ function miniRender() {
     if (box.dataset.k !== 'dup' + M.tab) { box.dataset.k = 'dup' + M.tab; miniPause(true); box.className = 'minibox shut'; box.innerHTML = `<button class="btn small minipill" id="miniother" aria-label="Live view: ${M.tab === 'inside' ? 'the deck' : 'this'} is showing in the main view. Switch the live view to ${M.tab === 'inside' ? 'Outside' : 'Inside'}">▣ Live view · in the main view</button>`;
       box.querySelector('#miniother').onclick = () => { M.tab = M.tab === 'inside' ? 'outside' : 'inside'; applySettings(); miniRender(); focusSel('[data-mtab]'); }; }
     else box.className = 'minibox shut'; return; }
-  if (!M.open) { const alert = (SIM.beats ? SIM.beats() : []).some(b => b.k === 'fight' || b.k === 'call') || (UI.callQ || []).length || (S.hazLog && S.hazLog.length && S.t - (S.hazLog[S.hazLog.length - 1].t || -999) < 60);
-    if (box.dataset.k !== 'shut' + alert) { box.dataset.k = 'shut' + alert; box.innerHTML = `<button class="btn small minipill" id="miniopen" aria-label="Open the live view${alert ? ' (something is happening)' : ''}">▣ Live view${alert ? ' <span class="minidot" aria-hidden="true">●</span>' : ''}</button>`; box.querySelector('#miniopen').onclick = () => { M.open = true; applySettings(); miniRender(); focusSel('#minicam'); }; }
+  if (!M.open) { const what = livePill(), alert = what || (SIM.beats ? SIM.beats() : []).some(b => b.k === 'fight' || b.k === 'call') || (UI.callQ || []).length || (S.hazLog && S.hazLog.length && S.t - (S.hazLog[S.hazLog.length - 1].t || -999) < 60);
+    if (box.dataset.k !== 'shut' + alert) { box.dataset.k = 'shut' + alert; box.innerHTML = `<button class="btn small minipill" id="miniopen" aria-label="Open the live view${what ? ': ' + esc(what) : alert ? ' (something is happening)' : ''}">▣ ${what ? esc(what) : 'Live view'}${alert ? ' <span class="minidot" aria-hidden="true">●</span>' : ''}</button>`; box.querySelector('#miniopen').onclick = () => { M.open = true; applySettings(); miniRender(); if (!livePillTap()) focusSel('#minicam'); }; }
     miniPause(); return; }
   setTimeout(() => tip('panel:liveview'), 0);
   const key = [M.tab, M.cam, M.size, !!M.full, MINI.src || '', miniSrcList().length].join('|');
@@ -145,8 +146,8 @@ function miniRender() {
       <div class="minihost" id="minihost"></div>
       <div class="minifoot">${M.tab === 'media' ? `<button class="btn small" id="minimedia">${PTV.id ? '📺 TV and music' : '▶ Put something on'}</button>${PTV.id ? `<button class="btn small" id="minipop">⤢ Pop out</button><button class="btn small" id="miniptvmute" aria-pressed="${!!PTV.mute}">${PTV.mute ? '🔈' : '🔇'}</button>` : ''}` : ''}${M.tab === 'inside' ? `<label class="field"><span class="sr-only">Camera</span><select id="minicam">${[['over', 'Overview'], ['follow', 'Follow'], ['ride', 'Ride along'], ['eyes', 'First person'], ['tv', 'TV mode']].map(([k, l]) => `<option value="${k}"${M.cam === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><button class="btn small" id="minifav" title="Next favourite (starred crew), starting with the captain">★ Next</button>` : ''}${M.full ? '' : `<button class="btn small" id="minisize" aria-label="Change size (now ${{ s: 'small', m: 'medium', l: 'large' }[M.size]})">⇲ ${{ s: 'S', m: 'M', l: 'L' }[M.size]}</button>`}
       <div class="minicap" id="minicap" role="status" aria-live="polite"></div></div>`;
-    box.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { M.tab = b.dataset.mtab; applySettings(); miniRender(); focusSel(`[data-mtab="${M.tab}"]`); });
-    { const ss = box.querySelector('#minisrc'); if (ss) ss.onchange = () => { MINI.src = ss.value || null; MINI.fx = null; MINI.pid = null; if (MINI.dv) { try { MINI.dv.dispose(); } catch (e) {} MINI.dv = null; } if (MINI.hv) { try { MINI.hv.dispose && MINI.hv.dispose(); } catch (e) {} MINI.hv = null; } if (MINI.src && M.tab === 'space') M.tab = 'inside'; miniRender(); focusSel('#minisrc'); }; }
+    box.querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => { M.tab = b.dataset.mtab; liveCutEnd(true); applySettings(); miniRender(); focusSel(`[data-mtab="${M.tab}"]`); });
+    { const ss = box.querySelector('#minisrc'); if (ss) ss.onchange = () => { liveCutEnd(true); MINI.src = ss.value || null; MINI.fx = null; MINI.pid = null; if (MINI.dv) { try { MINI.dv.dispose(); } catch (e) {} MINI.dv = null; } if (MINI.hv) { try { MINI.hv.dispose && MINI.hv.dispose(); } catch (e) {} MINI.hv = null; } if (MINI.src && M.tab === 'space') M.tab = 'inside'; miniRender(); focusSel('#minisrc'); }; }
     box.querySelector('#minishut').onclick = () => { M.open = false; M.full = false; applySettings(); miniRender(); focusSel('#miniopen'); };
     box.querySelector('#minifull').onclick = () => { M.full = !M.full; applySettings(); miniRender(); focusSel('#minifull'); };
     { const sz = box.querySelector('#minisize'); if (sz) sz.onclick = () => { M.size = { s: 'm', m: 'l', l: 's' }[M.size]; applySettings(); miniRender(); focusSel('#minisize'); }; }
@@ -315,7 +316,7 @@ async function miniLoadFriend(id) {
   if (MINI.fx && MINI.fx.X) setTimeout(() => { if (MINI.src === id && MINI.fx && Date.now() - MINI.fx.at > 290000) MINI.fx = null; }, 300000);   // a fresh look every 5 minutes
 }
 function miniCuts(M) {   // cut to the outside for a launch, a return or a docking, then back
-  const now = Date.now();
+  const now = Date.now(); if (MINI.cut && MINI.cut.live) return;   // a raid or a meteor shower has the view (js/ui/livecut.js)
   if (MINI.cut && now > MINI.cut.until) { const back = MINI.cut.back; MINI.cut = null; if (M.tab === 'outside' && back !== 'outside') { M.tab = back; miniRender(); } return; }
   if (UI.settings.miniCuts === false || MINI.src || !SIM.beats) return; const B0 = SIM.beats().filter(b => b.k === 'cut' && b.t > (MINI.cutT || -1)); if (!B0.length) return;
   const b = B0[B0.length - 1]; MINI.cutT = b.t; if (MINI.cut) { MINI.cut.until = now + 8000; MINI.cut.text = b.b; return; }
@@ -364,7 +365,7 @@ function miniTick() {
       if (M.cam === 'follow' || M.cam === 'tv') { const d0 = MINI.dv.followDist(); if (d0 > 30) MINI.dv.followDist(17); }
       text = (M.cam === 'over' ? 'Overview of ' + deckName(MINI.deck) : (M.cam === 'tv' ? '📺 ' + (MINI.tvWhy ? MINI.tvWhy + ': ' : '') : M.cam === 'eyes' ? '👁 ' : M.cam === 'ride' ? '🎥 ' : '👣 ') + (p ? SIM.fullName(p) + (L && L.act ? ', ' + L.act.label.toLowerCase() : '') + (L && L.roomLabel ? ' in the ' + L.roomLabel.toLowerCase() : '') : ''));
     } else if (M.tab === 'outside') {
-      if (!MINI.hv) MINI.hv = V3D.hullView(host, SIM, { onTap: () => {} }); if (!MINI.hv) return; if (!MINI.hv.canvas.parentNode) MINI.hv.attach(host); MINI.hv.update(S, D, null); text = S.shipName + ' from outside';
+      if (!MINI.hv) MINI.hv = V3D.hullView(host, SIM, { onTap: () => {} }); if (!MINI.hv) return; if (!MINI.hv.canvas.parentNode) MINI.hv.attach(host); MINI.hv.update(S, D, null); dockGuest(MINI.hv, MINI); seedAlongView(MINI.hv, MINI); helmGuests(MINI.hv, MINI); text = liveCutText() || S.shipName + ' from outside';
     } else {
       if (!MINI.sv) MINI.sv = V3D.systemView(host, SIM, { state: () => S, data: () => D, calm: () => UI.settings.calm, mode: () => 'system', selected: () => S.map.here, traffic: () => [], friends: () => [], shipOf: () => null, stations: () => [], branch: () => null, onTap: () => {}, onTapSys: () => {}, onTapShip: () => {}, onTapStation: () => {} });
       if (!MINI.sv) return; if (!MINI.sv.canvas || !MINI.sv.canvas.parentNode) MINI.sv.attach(host); MINI.sv.update(S, D); const sy = SIM_sys(S.map.here); text = S.map.trip ? 'In transit' : 'The ' + (sy ? sy.name : '') + ' system';
@@ -4450,6 +4451,7 @@ function viewMenu(m) {
    <label class="row" style="min-height:40px"><input type="checkbox" id="swide"${st.wide ? ' checked' : ''} style="width:22px;height:22px"> New layout (beta): side columns on wide screens and the new build menu</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sminion"${!st.miniOff ? ' checked' : ''} style="width:22px;height:22px"> Live view in the corner (${esc(keyName(keyOf('liveView')))} opens and closes it; ${esc(keyName(keyOf('deckPrev')))} and ${esc(keyName(keyOf('deckNext')))} change deck)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="smincut"${st.miniCuts !== false ? ' checked' : ''} style="width:22px;height:22px"> Live view: cut to launches, returns and docking</label>
+   <label class="row" style="min-height:40px"><input type="checkbox" id="sminiev"${st.miniEvents !== false ? ' checked' : ''} style="width:22px;height:22px"> Live view: cut to raids, meteors and other events outside (a video waits)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="smincall"${st.miniCalls !== false ? ' checked' : ''} style="width:22px;height:22px"> Live view: show incoming calls (fleet messages, hails)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sminictrl"${st.miniCtrlZoom ? ' checked' : ''} style="width:22px;height:22px"> Live view: zoom only with Ctrl + scroll (so scrolling the page doesn't zoom it)</label>
    <label class="row" style="min-height:40px"><input type="checkbox" id="sroomfx"${st.roomFx !== false ? ' checked' : ''} style="width:22px;height:22px"> Room effects on the deck (steam, bubbles, sparks, and the trouble look for damaged rooms)</label>
@@ -4479,7 +4481,7 @@ function viewMenu(m) {
   $('#mnew').onclick = newGameConfirm;
   $('#space').onchange = e => { S.cfg.pace = +e.target.value; toast('A game day now takes ' + S.cfg.pace + ' real minutes at 1×.'); };
   $('#sbig').onchange = e => { st.big = e.target.checked; applySettings(); };
-  { const a = $('#smincut'); if (a) a.onchange = e => { st.miniCuts = e.target.checked; applySettings(); }; const b = $('#smincall'); if (b) b.onchange = e => { st.miniCalls = e.target.checked; applySettings(); }; }
+  { const a = $('#smincut'); if (a) a.onchange = e => { st.miniCuts = e.target.checked; applySettings(); }; const ev = $('#sminiev'); if (ev) ev.onchange = e => { st.miniEvents = e.target.checked; applySettings(); }; const b = $('#smincall'); if (b) b.onchange = e => { st.miniCalls = e.target.checked; applySettings(); }; }
   { const x = $('#sstany'); if (x) x.onchange = e => { S.cfg.takeAnyone = e.target.checked; toast(e.target.checked ? 'The station takes anyone in.' : 'New residents wait for a yes from the helm.'); }; }
   { const r = $('#suis'); if (r) { r.oninput = e => { st.uiScale = +e.target.value; $('#suisv').textContent = Math.round(st.uiScale * 100) + '%'; applySettings(); }; } }
   { const c = $('#scb'); if (c) c.onchange = e => { st.cb = e.target.value; applySettings(); toast(st.cb ? 'Colours changed.' : 'Standard colours.'); }; }
@@ -5316,6 +5318,7 @@ function eventWatch() {
 function playHazard(e) {
   const K = SIM.evKind(e.kind), spec = Object.assign({ kind: e.kind }, e.fx), calmNow = UI.settings.calm || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (!calmNow) for (const v of [UI.hull, UI.deck, UI.vp]) { try { v && v.playEvent && v.playEvent(spec); } catch (err) { console.error('event view:', err); } }
+  liveEvent(e, spec, calmNow);   // v0.342: and in the corner view
   if (UI.settings.eventSlow !== false && !UI.paused && UI.speed > 1) { const was = UI.speed; UI.speed = 1; UI.fxRestore = was; setPaused(false); setTimeout(() => { if (UI.fxRestore && UI.speed === 1) { UI.speed = UI.fxRestore; setPaused(UI.paused); } UI.fxRestore = null; }, 14000); }
   // sound, timed to the pictures
   const sfx = (id, at) => setTimeout(() => AUDIO.play(id), at * 1000), hits = spec.hits || [];
@@ -5589,23 +5592,24 @@ async function loadDockSnaps() { if (!atHelm()) return; let got = 0;
     try { const r = await FLEET.call(fleetCfg(), { act: 'ship', ship: shipCard(), id: x.id }); if (r.ok) { DOCKSNAP[x.id] = { S: JSON.parse(r.snap), at: Date.now() }; got++; } } catch (e) {} }
   if (got && atHelm() && UI.deck) renderMain(); }
 function guestTap(pid) { const L = homeGuests().concat(visitGuests(), helmGuestsOnDeck()); const g = L.find(x => 'g:' + x.id === pid); if (g) { const t = g.name + (g.leave ? ', on shore leave from the ' : ', visiting from the ') + g.ship + '.'; toast(t); announce(t); return true; } return false; }
-function seedAlongView() {   // v0.162: the seed ship riding alongside, drawn as it's really built, off our side
-  const h = UI.hull; if (!h || !h.setAlong) return; const id = window.SIM === HOME && HOME.S.seedYard && HOME.S.seedYard.alongside, X = id && stationEngine(id);
-  if (!X) { if (h.hasAlong()) { h.setAlong(null); UI.alongK = null; } return; }
+function seedAlongView(h, K) {   // v0.162: the seed ship riding alongside, drawn as it's really built, off our side
+  h = h || UI.hull; K = K || UI; if (!h || !h.setAlong) return; const id = window.SIM === HOME && HOME.S.seedYard && HOME.S.seedYard.alongside, X = id && stationEngine(id);
+  if (!X) { if (h.hasAlong()) { h.setAlong(null); K.alongK = null; } return; }
   const k = id + '|' + JSON.stringify([X.S.decks.map(d => d.hull.join('')), (X.S.parts || []).map(p => [p.part, p.deck, p.x, p.y, p.face]), (X.S.rooms || []).map(r => [r.type, r.built]), X.S.paint]);
-  if (UI.alongK === k && UI.alongH === h && h.hasAlong()) return; UI.alongK = k; UI.alongH = h; h.setAlong(X.S, D, HOME.S); }
-async function dockGuest() {   // the docked friend's real ship alongside ours in the exterior view
-  if (window.SIM !== HOME) return;
-  const d = HOME.S.fh && HOME.S.fh.dock, h = UI.hull; if (!h || !h.setGuest) return;
-  if (!d) { if (UI.dockG) { UI.dockG = null; h.setGuest(null); } return; }
+  if (K.alongK === k && K.alongH === h && h.hasAlong()) return; K.alongK = k; K.alongH = h; h.setAlong(X.S, D, HOME.S); }
+const hullOf = K => K === UI ? UI.hull : K.hv;
+async function dockGuest(h, K) {   // the docked friend's real ship alongside ours in the exterior view (and the live view, v0.342)
+  if (window.SIM !== HOME) return; h = h || UI.hull; K = K || UI;
+  const d = HOME.S.fh && HOME.S.fh.dock; if (!h || !h.setGuest) return;
+  if (!d) { if (K.dockG) { K.dockG = null; h.setGuest(null); } return; }
   const others = d.station ? dockedHere(d.fid).filter(x => !x.own) : [], okey = others.map(x => x.id).join();
-  if (UI.dockG && UI.dockG.fid === d.fid && UI.dockG.hull === h && UI.dockG.okey === okey) return;
-  UI.dockG = { fid: d.fid, hull: h, okey };
+  if (K.dockG && K.dockG.fid === d.fid && K.dockG.hull === h && K.dockG.okey === okey) return;
+  K.dockG = { fid: d.fid, hull: h, okey };
   if (d.station) { try { const st = stationList().find(x => x.id === d.fid); if (!st) return; const E = engineFor(d.fid), GS = E ? E.S : JSON.parse(await stationData(st));   // v0.83: the station, as it's really built
       const list = []; for (const x of others) { try { const c = DOCKSNAP[x.id]; let XS; if (c && Date.now() - c.at < 180000) XS = c.S; else { const r = await FLEET.call(fleetCfg(), { act: 'ship', ship: shipCard(), id: x.id }); if (!r.ok) throw new Error(r.error); XS = JSON.parse(r.snap); DOCKSNAP[x.id] = { S: XS, at: Date.now() }; } list.push({ id: x.id, S: XS }); } catch (e) { console.warn('ship docked beside us:', e); } }   // v0.98.3: everyone else docked there too
-      if (UI.hull !== h || !HOME.S.fh.dock) return; h.setGuest(GS, D, HOME.S, { collar: false, others: list }); } catch (e) { console.warn('docked station view:', e); } return; }
+      if (hullOf(K) !== h || !HOME.S.fh.dock) return; h.setGuest(GS, D, HOME.S, { collar: false, others: list }); } catch (e) { console.warn('docked station view:', e); } return; }
   try { const r = await FLEET.call(fleetCfg(), { act: 'ship', ship: shipCard(), id: d.fid }); if (!r.ok) throw new Error(r.error); const X = await FLEET.sandbox(); X.setData(D); X.load(JSON.parse(r.snap));
-    if (UI.hull !== h || !HOME.S.fh.dock) return; h.setGuest(X.S, D, HOME.S, { collar: HOME.S.rooms.some(q => q.type === 'docking_bay') && X.S.rooms.some(q => q.type === 'docking_bay') }); }
+    if (hullOf(K) !== h || !HOME.S.fh.dock) return; h.setGuest(X.S, D, HOME.S, { collar: HOME.S.rooms.some(q => q.type === 'docking_bay') && X.S.rooms.some(q => q.type === 'docking_bay') }); }
   catch (e) { console.warn('docked ship view:', e); }
 }
 /* v0.83: at a station's helm, the ships docked there sit at its ports in the exterior view, as they're really built */
@@ -5616,15 +5620,15 @@ function dockedHere(id) {   // who's docked at this station: fleet ships (by the
   for (const m of F.members || []) if (m.status === 'active' && m.id !== F.id && m.info && m.info.dock && m.info.dock.with === id) out.push({ id: m.id, name: HOME.bareShip(m.ship) });
   return out.slice(0, 6).map((x, i) => Object.assign(x, { port: i }));
 }
-async function helmGuests() {
-  if (!atHelm() || !UI.hull || !UI.hull.setGuests) return; const h = UI.hull, L = dockedHere(STA.id), key = L.map(x => x.id).join();
-  if (UI.helmG && UI.helmG.key === key && UI.helmG.hull === h) return; UI.helmG = { key, hull: h };
+async function helmGuests(h, K) {
+  h = h || UI.hull; K = K || UI; if (!atHelm() && K !== UI && K.helmG) { K.helmG = null; if (h && h.setGuests) h.setGuests([], D, S); } if (!atHelm() || !h || !h.setGuests) return; const L = dockedHere(STA.id), key = L.map(x => x.id).join();
+  if (K.helmG && K.helmG.key === key && K.helmG.hull === h) return; K.helmG = { key, hull: h };
   const list = [];
   for (const x of L) { try { let GS;
       if (x.own) GS = HOME.S;
       else { const c = DOCKSNAP[x.id]; if (c && Date.now() - c.at < 180000) GS = c.S; else { const r = await FLEET.call(fleetCfg(), { act: 'ship', ship: shipCard(), id: x.id }); if (!r.ok) throw new Error(r.error); GS = JSON.parse(r.snap); DOCKSNAP[x.id] = { S: GS, at: Date.now() }; } }
       list.push({ id: x.id, S: GS, port: x.port }); } catch (e) { console.warn('docked ship at station:', e); } }
-  if (UI.hull !== h || !atHelm()) return; h.setGuests(list, D, S);
+  if (hullOf(K) !== h || !atHelm()) return; h.setGuests(list, D, S);
 }
 function dockedListHTML() { if (!atHelm()) return ''; const L = dockedHere(STA.id), P = ['east', 'south-east', 'south-west', 'west', 'north-west', 'north-east'];
   return `<p style="font-size:.88rem;margin:6px 0" id="dockedhere">🔗 Docked here: ${L.length ? L.map(x => 'the ' + esc(x.name) + ' (' + P[x.port] + ' port)').join(', ') : 'no ships right now'}.</p>`; }

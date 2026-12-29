@@ -1353,6 +1353,18 @@ def seg_live_views(pg, name):
         pg.evaluate("SIM.S.hazard = null; SIM.spawnHazard('raiders', 1); SIM.S.hazard.str = 0.01; SIM.pickHazard('posture', 'fight'); SIM.advance(90)")
         pg.wait_for_timeout(5500); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_6c_raiders.png')
         pg.wait_for_timeout(4500); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_6d_raiders.png')
+        # v0.342: the corner view plays them too, cutting in on whatever was on, and going back
+        pg.click('[data-tab="crew"]'); pg.evaluate("UI_DEBUG.settings.miniOff = false; UI_DEBUG.settings.miniEvents = true; Object.assign(UI_DEBUG.settings.mini = UI_DEBUG.settings.mini || {}, { open: true, tab: 'inside', cam: 'tv', full: false }); UI_DEBUG.renderAll()"); pg.wait_for_timeout(900)
+        EV = "SIM.S.hazard = null; SIM.S.hazNext = 0; SIM.spawnHazard('%s', 1); SIM.pickHazard('%s', '%s'); SIM.advance(90)"
+        pg.evaluate(EV % ('meteor_shower', 'approach', 'hold'))
+        try:
+            pg.wait_for_function("UI_DEBUG.settings.mini.tab === 'outside' && /meteor/i.test((document.querySelector('#minicap') || {}).textContent || '')", timeout=9000); pg.wait_for_timeout(1200); shot_loc(pg, pg.locator('#minibox'), f'{SHOTS}/{name}_6f_livecut.png')
+            pg.wait_for_function("UI_DEBUG.settings.mini.tab === 'inside'", timeout=25000)
+            pg.evaluate("UI_DEBUG.settings.mini.open = false; UI_DEBUG.renderAll()"); pg.evaluate(EV % ('meteor_shower', 'approach', 'hold')); pg.wait_for_function("/meteor/i.test((document.querySelector('#miniopen') || {}).textContent || '')", timeout=9000)
+            pg.click('#miniopen'); pg.wait_for_function("UI_DEBUG.settings.mini.tab === 'outside'", timeout=5000); pg.click('[data-mtab="inside"]'); pg.wait_for_timeout(300)
+            if pg.evaluate("UI_DEBUG.settings.mini.tab") != 'inside': errors.append(f'{name}: picking another view during an event did not stick')
+        except Exception as ex: errors.append(f'{name}: the live view did not cut to an event and back: {str(ex)[:200]}')
+        pg.evaluate("UI_DEBUG.settings.miniOff = true; UI_DEBUG.renderAll()"); pg.click('[data-tab="ship"]'); pg.wait_for_timeout(200)
         pg.click('[data-dk="0"]'); pg.wait_for_timeout(600)
         pg.evaluate("SIM.S.hazard = null; SIM.spawnHazard('meteor_shower', 1); SIM.S.hazard.face = 'n'; SIM.pickHazard('approach', 'hold'); SIM.advance(90)")
         pg.wait_for_timeout(2300); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_6e_deckhit.png')

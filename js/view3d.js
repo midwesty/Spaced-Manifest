@@ -350,7 +350,7 @@ function hullView(container, SIM, opts) {
   if (!opts.modelOnly) { SUN = SL.light(scene, r, 40); starsX = root.LOOK.sky(900, 2200); scene.add(starsX); }
   const WORLD = opts.modelOnly ? null : root.SPACE.behind(scene, { at: [-430, -170, -560], r: 250 });
   const cam = new T.PerspectiveCamera(40, 1.6, 0.1, 2000); scene.add(cam);
-  const FXL = root.FX && !opts.modelOnly ? root.FX.layer(scene, { scale: 1 }) : null, BG = new T.Color(0x0b1120);   // v0.51: events play around the ship
+  let evOn = false, evZ = 1; const FXL = root.FX && !opts.modelOnly ? root.FX.layer(scene, { scale: 1, cam }) : null, BG = new T.Color(0x0b1120);   // v0.51: events play around the ship
   let along = null, guest = null, link = null, guests = [], ship = null, key = '', engines = [], blinkers = [], anims = [], hullMesh = null, ghostObj = null, levels = {}, PD = null, yaw = 0.7, pitch = 0.45, dist = 1, base = 40, drag = null, touched = 0, alive = true, raf = 0, lastW = 0;
   const C = 1, DH = 1.4, SIDES = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
   function build(S, D) {
@@ -543,7 +543,8 @@ function hullView(container, SIM, opts) {
       else if (a.kind === 'sweep') { a.head.rotation.y = still ? 0 : Math.sin(t * 0.4 + a.phase) * 1.2; }
       else if (a.kind === 'drone') { if (still) { a.dr.position.set(-0.3 + a.i * 0.3, 0.3, 0); } else { const w = t * 0.5 + a.phase; a.dr.position.set(Math.cos(w) * (2 + a.i), 1.2 + Math.sin(w * 1.7) * 0.6, Math.sin(w) * (2 + a.i)); a.dr.rotation.y = w; } }
     }
-    const R = base * dist, px = Math.cos(yaw) * panX, pz = -Math.sin(yaw) * panX; cam.position.set(px + Math.sin(yaw) * Math.cos(pitch) * R, panY + Math.sin(pitch) * R, pz + Math.cos(yaw) * Math.cos(pitch) * R); cam.lookAt(px, panY, pz);
+    { const want = evOn && FXL && FXL.busy ? 1.3 : 1; evZ += (want - evZ) * 0.03; if (want === 1) evOn = false; }   // v0.342: a step back while something happens outside, so it's all in the picture
+    const R = base * dist * evZ, px = Math.cos(yaw) * panX, pz = -Math.sin(yaw) * panX; cam.position.set(px + Math.sin(yaw) * Math.cos(pitch) * R, panY + Math.sin(pitch) * R, pz + Math.cos(yaw) * Math.cos(pitch) * R); cam.lookAt(px, panY, pz);
     if (FXL) { const nowF = performance.now(), dtF = Math.min(0.1, (nowF - (FXL._t || nowF)) / 1000); FXL._t = nowF; FXL.tick(dtF); const sk = FXL.shake; if (sk > 0) cam.position.add(new T.Vector3((Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk)); const tn = FXL.tint; scene.background.copy(BG); if (starsX && scene.background) { const sk0 = starsX.children[0]; sk0.material.color.setHex(0xffffff); if (tn) sk0.material.color.lerp(new T.Color(tn.color).multiplyScalar(3), tn.a); } if (tn) scene.background.lerp(new T.Color(tn.color), tn.a); }
     r.render(scene, cam);
   }
@@ -608,7 +609,7 @@ function hullView(container, SIM, opts) {
       const h = rc.intersectObject(ship, true).find(x => x.object.userData.npcDock); return h ? h.object.userData.npcDock : null; },
     guestAt(cx, cy) { if (!guests.length) return null; const b = cv.getBoundingClientRect(), v = new T.Vector2((cx - b.left) / b.width * 2 - 1, -((cy - b.top) / b.height) * 2 + 1), rc = new T.Raycaster(); rc.setFromCamera(v, cam);
       const h = rc.intersectObjects(guests, true); if (!h.length) return null; let o = h[0].object; while (o && !o.userData.guestId) o = o.parent; return o ? o.userData.guestId : null; },
-    playEvent(spec) { if (FXL) FXL.play(spec); }, get fxBusy() { return !!(FXL && FXL.busy); },
+    playEvent(spec) { if (FXL) { evOn = true; FXL.play(spec); } }, get fxBusy() { return !!(FXL && FXL.busy); },
     get lost() { return cv.dataset.lost === '1'; }, get camera() { return { yaw, pitch, dist, panX, panY }; }, turn(dir) { yaw += dir * 0.5; touched = performance.now(); }, zoom(f) { dist = Math.max(0.4, Math.min(2.2, dist * f)); }, home() { yaw = 0.7; pitch = 0.45; dist = 1; panX = 0; panY = 0; }, under(on) { pitch = on ? -0.95 : 0.45; touched = performance.now(); },   // v0.243: look underneath
     dispose() { alive = false; cancelAnimationFrame(raf); r.dispose(); try { r.forceContextLoss(); } catch (_) {} cv.remove(); }
   };

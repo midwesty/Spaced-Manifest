@@ -1,5 +1,14 @@
 # Build log
 
+## v0.342.0 — outside, and the live view (Dec 28, 2026)
+- **Everything that happens outside the ship is redone:** raids, meteor showers, solar flares, wrecks, breakdowns, visitors and the rest, with real light, fire, smoke, debris and shields that flash where they're hit. The camera steps back so you can see it all.
+- **The live view shows it too.** When something big happens outside, the corner view cuts to it from whatever you were watching, a video pauses, then everything goes back to how it was.
+- If you've closed the live view it stays closed. Its button names what's happening, and one tap shows you.
+- Docked ships, and a seed ship riding alongside, now show in the live view as well.
+- There's a setting to turn the cuts off, beside the other live view settings.
+- Planets seen behind the ship are sharper.
+- What events do to the ship and crew hasn't changed.
+
 ## v0.341.0 — Hot Dose, redone (Dec 28, 2026)
 - **Hot Dose has a new look.** A steel lab table with a hazard rim and a cold-lit well in the middle, real light and shadows, and it lies right over the Game Room's card table.
 - **Canisters are proper flasks** in steel frames. Peek at one and its shutter is up, so you see the liquid (or the dud).
