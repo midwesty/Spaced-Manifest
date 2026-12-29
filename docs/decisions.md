@@ -112,6 +112,16 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 08:35 (endgame scoping, round six; still HOLDING)
+- **Settlers left in the past are long gone when you return;** their descendants have multiplied and evolved from the world's exposure, breeding and genetics, so who you send matters.
+- **Grafted rooms agreed:** the Heart, the Nest, the Maw, the Dark Garden, the Graft lab, the Chorus.
+- **Trade-offs on changed worlds agreed:** more of one resource can mean less metal.
+- **Wanted: one or two more things to do in the past that change the present.**
+- **Once fleet craft have 3D models, every picture of a craft is a picture of that real craft,** as crew photos are now (cards and anywhere they're shown).
+- **Fourth mockup:** the inside of the ancient station.
+- **Order:** settle these questions and the Shallows numbers, then mockups, then building.
+- **Pushes wait until Mat says he's offline;** finished versions must be kept somewhere safe until then.
+
 ### Dec 29, 2026, 08:25 (endgame scoping, round five; still HOLDING)
 - **Terraforming happens only through the past, as an endgame treat.** Present-day terraforming may come much later. It must be robust: more species, more resources, better conditions for settlements already there, all felt in the present.
 - **Names for now:** the Elsewhere on your ship, becoming the Elsewhen; the rest of Claude's first choices too. They may change.

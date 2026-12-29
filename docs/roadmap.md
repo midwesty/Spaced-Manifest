@@ -45,7 +45,7 @@ Flat 2D mode stays as it is.
 
 ## The endgame batch (scoping with Mat since Dec 29; not greenlit)
 Battles in the main game, fleet craft builder, circuits, away teams, the Rift, the outer region, the ancient station and the Eye. What's settled so far is in `decisions.md` (Dec 29).
-- **After the scoping and before any building: mockups** (the ancient station from outside, one away-team board, the fleet craft refit screen), then stop for Mat.
+- **After the scoping and before any building: mockups** (the ancient station from outside and inside, one away-team board, the fleet craft refit screen), then stop for Mat.
 
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
 For a night when Mat can't test or scope: many small versions in a row, each tested. Two bodies of work:
