@@ -20,6 +20,7 @@ ONLY = os.environ.get('ONLY', '')     # desktop or phone: just that pass
 AREA = [a for a in os.environ.get('AREA', '').replace(',', ' ').split() if a]   # only these areas, from prepared saves
 MAKE = os.environ.get('MAKE') == '1'  # refresh the prepared saves during a full desktop pass
 REDRAW = int(os.environ.get('REDRAW', '100'))   # ms between screen redraws. The test machine has no graphics card, so drawing 3D flat out starves everything else. 0 = full speed.
+NOCMD = 'window.NO_COMMAND = true;'   # v0.348: the Take command pop-up would cover the screen in tests that let days go by; its own check turns it back on
 CALM = f"window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), {REDRAW}); window.cancelAnimationFrame = id => clearTimeout(id);"
 
 def shot_el(pg, sel, path):   # an element screenshot that survives the view re-drawing underneath it
@@ -39,6 +40,7 @@ def play(p, name, vp, mobile):
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     ctx = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile)
     pg = ctx.new_page()
+    pg.add_init_script(NOCMD)
     if REDRAW: pg.add_init_script(CALM)
     pg.add_init_script("try { if (!localStorage.getItem('spaced-manifest-settings')) localStorage.setItem('spaced-manifest-settings', JSON.stringify({ miniOff: true })); } catch (e) {}")   # v0.193: the live view is checked on its own; keep it out of the way elsewhere
     pg.on('pageerror', lambda e: errors.append(f'{name}: {e} | ' + str(getattr(e, 'stack', '') or '')[:600].replace(chr(10), ' ')))
@@ -371,6 +373,19 @@ def ships_check(pg, name):   # v0.352: every kind of ship builds, every part fin
       for (const kind of D0) { try { const m = SHIPS.make({ kind }); if (m.children.length < 3 || m.userData.tri > 30000 || !m.userData.size.every(x => x > 0.1 && x < 9)) B.push(kind + ' ' + m.userData.tri + ' ' + m.userData.size); } catch (e) { B.push(kind + ': ' + e.message); } }
       for (const kind of ['ourShuttle', 'ourGunship', 'ourFreighter']) for (const p of P) { const m = SHIPS.make({ kind, mods: [p], only: p + '#0' }); if (m.children.length < 2) B.push(kind + ' has no ' + p); } return B; }""")
     if bad: errors.append(f'{name}: ships: {bad}')
+
+def craft_check(pg, name):   # v0.354: a fight with only our craft: one captain, two craft, the screen follows whoever is next
+    try:
+        pg.evaluate("() => { const F = SIM.S.fleet, b = (SIM.berths()[0] || { room: SIM.S.rooms[0] }).room.uid, mk = (id, name, cells) => F.push({ id, name, cls: 'gunship', tpl: 'escort', cells, cond: 96, built: true, progress: 9, berth: b, status: 'docked' }); mk(7001, 'Copper Finch', ['engine', 'missile', 'gun', 'cockpit', 'engine', 'shield', 'clamp', 'booster']); mk(7002, 'Old Bramble', ['engine', 'dronebay', 'gun', 'cockpit', 'engine', 'harpoon', 'ram', null]); }")
+        pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.click('#btgo'); pg.wait_for_selector('[data-sqw="craft"]', timeout=8000); pg.click('[data-sqw="craft"]'); pg.wait_for_selector('.sqpick.on', timeout=8000); no_overflow(pg, name, 'who goes in')
+        pg.click('#bpgo'); pg.wait_for_selector('#battle', timeout=8000); pg.wait_for_function("BVIEW.now && BVIEW.now.B.waiting", timeout=60000); seen = set()
+        for _ in range(6):
+            w = pg.evaluate("BVIEW.now.B.waiting")
+            if not w: break
+            seen.add(w); pg.evaluate("() => { const B = BVIEW.now.B; BATTLE.order(B, B.waiting, { move: 'brace' }); for (let i = 0; i < 40 && !B.over; i++) { BATTLE.step(B, 1); if (B.waiting && !B.queued[B.waiting]) break; } }")
+        if len(seen) < 2 and not pg.evaluate("!!BVIEW.now.B.over"): errors.append(f'{name}: only one craft was given orders: {seen}')
+        pg.screenshot(path=f'{SHOTS}/{name}_60_craftfight.png'); pg.evaluate("() => BVIEW.now.view.close()"); pg.evaluate("() => { document.querySelectorAll('#battle').forEach(e => e.remove()); UI_DEBUG.inBattle = false; delete SIM.S.battleNow; SIM.S.fleet = SIM.S.fleet.filter(c => c.id < 7001 || c.id > 7002); UI_DEBUG.renderAll(); }")
+    except Exception as e: errors.append(f'{name}: craft fight broke: {str(e)[:300]}')
 
 def away_check(pg, name):   # v0.351: the away team prototype, start to finish at skip speed; the save must not change
     try:
@@ -2532,10 +2547,10 @@ def border(pg, mid):   # v0.343: find an order in whichever group holds it (Atta
     return False
 
 def seg_battles(pg, name):
-    pg.evaluate('UI_DEBUG.paused = true'); ships_check(pg, name); away_check(pg, name)
+    pg.evaluate('UI_DEBUG.paused = true'); ships_check(pg, name); craft_check(pg, name); away_check(pg, name)
     # v0.347 and v0.348: raiders reach us; intel on the card; the clock waits; take command, back out of the prep, then let the crew handle it
     try:
-        pg.evaluate("() => { const S = SIM.S; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; S.cfg.switches.events = true; S.hazard = null; SIM.spawnHazard('raiders', 1); UI_DEBUG.hazSeen = S.hazard.uid; S.hazard.picks = { posture: 'fight' }; SIM.advance(120); }")
+        pg.evaluate("() => { window.NO_COMMAND = false; const S = SIM.S; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; S.cfg.switches.events = true; S.hazard = null; SIM.spawnHazard('raiders', 1); UI_DEBUG.hazSeen = S.hazard.uid; S.hazard.picks = { posture: 'fight' }; SIM.advance(120); }")
         pg.wait_for_selector('#cmdgo', timeout=8000); t0 = pg.evaluate('SIM.S.t')
         if pg.locator('.sheet .intel').count() < 1: errors.append(f'{name}: no intel on the Take command pop-up')
         pg.click('#cmdgo'); pg.wait_for_selector('#bpgo', timeout=8000)
@@ -2741,6 +2756,7 @@ def wide(p, name, vp):   # v0.94: the new layout on a wide screen, then narrower
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     pg = b.new_context(viewport=vp).new_page()
+    pg.add_init_script(NOCMD)
     if REDRAW: pg.add_init_script(CALM)
     pg.add_init_script("try { if (!localStorage.getItem('spaced-manifest-settings')) localStorage.setItem('spaced-manifest-settings', JSON.stringify({ miniOff: true })); } catch (e) {}")   # v0.193: the live view is checked on its own; keep it out of the way elsewhere
     pg.on('pageerror', lambda e: errors.append(f'{name}: {e}'))
@@ -2838,6 +2854,7 @@ def deck(p, name, vp, mobile):
     ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
     b = p.chromium.launch(executable_path=CHROME, args=ARGS) if CHROME else p.chromium.launch(args=ARGS)
     pg = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile).new_page()
+    pg.add_init_script(NOCMD)
     if REDRAW: pg.add_init_script(CALM)
     pg.add_init_script("try { if (!localStorage.getItem('spaced-manifest-settings')) localStorage.setItem('spaced-manifest-settings', JSON.stringify({ miniOff: true })); } catch (e) {}")   # v0.193: the live view is checked on its own; keep it out of the way elsewhere
     pg.on('pageerror', lambda e: errors.append(f'{name} deck: {e}'))

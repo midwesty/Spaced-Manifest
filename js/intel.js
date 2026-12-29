@@ -10,6 +10,7 @@ function make(C) {
   function find(k) { const S = C.S, id = String(k).slice(2);
     if (k[0] === 'd') { const d = (S.distress || []).find(x => x.id === id); return d && { t: 'ships', sys: d.sys, str: d.str, fac: 'raiders', until: d.until, name: 'the raiders attacking ' + d.name }; }
     if (k[0] === 'h') { const h = S.hazard; return h && String(h.uid) === id && h.str > 0 ? { t: 'ships', sys: C.at(), coming: true, str: h.str, fac: h.kind === 'raiders' ? 'poignant' : 'raiders', until: h.at, name: h.kind === 'raiders' ? 'the raiders' : 'the raiders attacking that ship' } : null; }
+    if (k[0] === 'f') { const F = S.cmdFlight; return F && F.id === id ? { t: 'ships', sys: F.sys, coming: true, str: F.str, fac: 'raiders', until: F.until, name: 'the raiders after the ' + F.name } : null; }
     if (k[0] === 'j') { const a = ((S.fj || {}).active || []).find(x => x.id === id); return a && (a.type === 'bounty' || a.type === 'defend') ? { t: 'ships', sys: a.destSys, str: X().jobStrength[clamp(a.tier || 0, 0, 2)], fac: 'raiders', until: a.until, lead: a.type === 'bounty' ? a.target : null, name: a.type === 'bounty' ? a.target || 'the target' : 'the raiders at ' + a.destName } : null; }
     if (k[0] === 'c') { const c = (S.contracts || []).find(x => String(x.id) === id); return c && X().ground[c.type] ? { t: 'ground', sys: c.sys, G: X().ground[c.type], until: c.until, name: c.label } : null; }
     return null; }

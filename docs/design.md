@@ -873,3 +873,10 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - A craft's `cells` are unchanged, so old saves carry on. `spot` finds a part's place: middle first, stern for engines, nose for cockpits, moving something along if it must. A craft already over its weight keeps flying; it just can't add more.
 - A draft (`yard.draft`) is a craft that doesn't exist yet: parts and paint are free to try, and nothing is paid until Start building. `S.craftBuilds` holds up to 12 saved builds. `c.paint` = { main, trim } from the ship's own paints.
 - Switch `refit3d` brings back the old grid.
+
+## Craft in fights of their own (v0.354)
+- **Files:** `js/squad.js` (`SIM.squad`): turns a craft into a battle ship. Fitted parts become the same "rooms" the Gale's orders look for, so one set of orders serves both. Numbers: `data/craft.json` `battle` and `missionUse`.
+- **Setup:** `setup.squad` lists craft ids; the first is `gale`, the rest `allies`, all `you: true`. The battle screen's `seat()` moves to whichever craft is waiting. `result.squad` says how each did; a knocked-out craft limps home at 12%, never lost.
+- **Where it's used:** answering a call with craft only ("I'll command"), raiders jumping a supply or freight run (`flightHold` rolls first, the clock waits, `flightFought` settles), and "Just our craft" on the prep screen for bounties, raiders and other fights we start. Practice from the refit screen (`trySetup`) keeps nothing.
+- **Lock On:** a ship beaten while clamped is the prize offered first, and the only one that can be towed home from a fight away from the ship (`sortie.tow`).
+- Switch `craftFights`.

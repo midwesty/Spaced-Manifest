@@ -37,7 +37,7 @@ function create(setup, D) {
   const ops = BD.openings, tot = ops.reduce((a, o) => a + o.w, 0); let r = rng(B) * tot * (1 - Math.min(0.3, (setup.gale.sensors || 0) / 200)); B.opening = ops[0];
   if (setup.opening) B.opening = ops.find(o => o.id === setup.opening) || ops[0]; else for (const o of ops) { if ((r -= o.w) < 0) { B.opening = o; break; } }
   // our ship
-  const mkGale = (g, id) => { const gs = { id, side: 'us', you: true, owner: g.owner || null, ownerName: g.ownerName || null, name: g.name, cls: 'gale', icon: '⛵', size: 2.2, hullMax: g.hull, hull: Math.min(g.hull, g.hullNow != null ? g.hullNow : g.hull), shMax: g.shield, sh: g.shield, guns: g.guns, acc: 1, speed: g.speed || 1, heat: 0, pips: Object.assign({}, R.pipPresets[0]), pipPreset: 'balanced', facing: null, shieldTo: null, effects: {}, immune: {}, rooms: g.rooms || {}, sensors: g.sensors || 0, mass: g.mass || 0, helm: { bar: 0, charges: 1 }, picket: false, colors: g.colors || ['#6a6e6a', '#c8402a'], craft: (g.wing != null ? (g.craft || []).filter(c => String(c.id) === String(g.wing)) : (g.craft || [])).slice(), ammo: Object.assign({}, g.ammo || {}), used: {}, revives: 0 };
+  const mkGale = (g, id) => { const gs = { id, side: 'us', you: true, owner: g.owner || null, ownerName: g.ownerName || null, name: g.name, cls: g.cls || 'gale', icon: g.cls === 'craft' ? '▲' : '⛵', size: g.size || 2.2, craftId: g.craftId, craftCls: g.craftCls, mods: g.mods, hullMax: g.hull, hull: Math.min(g.hull, g.hullNow != null ? g.hullNow : g.hull), shMax: g.shield, sh: g.shield, guns: g.guns, acc: 1, speed: g.speed || 1, heat: 0, pips: Object.assign({}, R.pipPresets[0]), pipPreset: 'balanced', facing: null, shieldTo: null, effects: {}, immune: {}, rooms: g.rooms || {}, sensors: g.sensors || 0, mass: g.mass || 0, helm: { bar: 0, charges: 1 }, picket: false, colors: g.colors || ['#6a6e6a', '#c8402a'], craft: (g.wing != null ? (g.craft || []).filter(c => String(c.id) === String(g.wing)) : (g.craft || [])).slice(), ammo: Object.assign({}, g.ammo || {}), used: {}, revives: 0 };
   if (g.preset) { const pp = R.pipPresets.find(x => x.id === g.preset); if (pp) { gs.pips = { w: pp.w, s: pp.s, e: pp.e, n: pp.n }; gs.pipPreset = pp.id; } }
   return gs; };
   const gs = mkGale(setup.gale, 'gale');
@@ -46,7 +46,7 @@ function create(setup, D) {
   B.np = 1 + (setup.allies || []).length;
   // enemies
   const fac = BD.factions.find(f => f.id === setup.faction) || pick(B, BD.factions.filter(f => !f.special));   /* hunters and patrols only come when called */ B.faction = fac.id; const tier = BD.tiers[clamp((setup.tier || 1) - 1, 0, BD.tiers.length - 1)];
-  const want = setup.count || (tier.count[0] + Math.floor(rng(B) * (tier.count[1] - tier.count[0] + 1)) + (setup.allies || []).length * (BD.rules.perAlly || 2));
+  const want = setup.count || (tier.count[0] + Math.floor(rng(B) * (tier.count[1] - tier.count[0] + 1)) + (setup.squad ? 0 : (setup.allies || []).length * (BD.rules.perAlly || 2)));
   const names = fac.names.slice(); let k = 0;
   const addFoe = (C, nm, cond) => { B.ships.push({ id: 'e' + B.ships.length, side: 'them', name: 'the ' + nm, cls: C.id, icon: C.icon, size: C.size, faction: fac.id, people: fac.people || null, personality: fac.personality, hullMax: Math.round(C.hull * tier.mul), hull: Math.round(C.hull * tier.mul), shMax: Math.round(C.shield * tier.mul), sh: Math.round(C.shield * tier.mul), guns: C.guns * tier.mul, acc: C.acc, speed: C.speed, missiles: C.missiles || 0, launches: C.launches || 0, heat: 0, pips: Object.assign({}, R.pipPresets[0]), facing: 'gale', shieldTo: 'gale', effects: {}, immune: {}, ai: C.ai, ram: C.ram ? C.ram * tier.mul : 0, healPow: C.heal || 0, helm: { bar: 0, charges: 0 }, colors: fac.colors, craftCls: C.craft }); if (cond) { const f = B.ships[B.ships.length - 1]; f.hull = Math.max(1, Math.round(f.hullMax * cond / 100)); } };
   for (const F of setup.foes || []) { const C = BD.classes.find(c => c.id === F.cls) || BD.classes[0], nm = setup.foeName && !k ? String(setup.foeName).replace(/^the /i, '') : names.length ? names.splice(Math.floor(rng(B) * names.length), 1)[0] : C.label + ' ' + (k + 1); k++; addFoe(C, nm, F.cond); }   // v0.347: the ships our scouts counted
@@ -100,7 +100,7 @@ function reach(B, s, hops) {   // berths a Burn can end in: along neighbours, pa
   while (q.length) { const b = q.shift(), d = seen.get(b); if (d >= hops) continue; for (const nb of B.berths[b].nb) if (!seen.has(nb)) { seen.set(nb, d + 1); q.push(nb); } }
   return [...seen.entries()].filter(([b]) => b !== s.berth && !taken.has(b)).map(([b, d]) => ({ berth: b, hops: d, name: B.berths[b].name }));
 }
-function hopsOf(B, s) { return Math.max(1, B.R.burnHops + ((s.pips.e || 1) >= 3 ? 1 : 0) - (s.mass > B.R.burnHeavyMass ? 1 : 0)); }
+function hopsOf(B, s, m) { return Math.max(1, ((m && m.hops) || 0) + B.R.burnHops + ((s.pips.e || 1) >= 3 ? 1 : 0) - (s.mass > B.R.burnHeavyMass ? 1 : 0)); }
 function movesOf(B, s, D) {   // which Orders this ship has, and why any are greyed out
   const out = []; for (const m of D.battle.orders) { let why = '';
     if (m.needs) { const rs = (s.rooms || {})[m.needs] || []; if (!rs.length) continue; if (!rs.some(r => r.crew)) why = m.needs === 'keel_lance' ? 'Needs gun crew assigned to fire.' : 'Nobody is assigned to the ' + (D.room[m.needs] ? D.room[m.needs].label.toLowerCase() : m.needs) + '.'; else if (m.mk && !rs.some(r => r.mk >= m.mk)) continue; }
@@ -112,7 +112,7 @@ function movesOf(B, s, D) {   // which Orders this ship has, and why any are gre
     if (m.kind === 'interpose' && !friends(B, s).some(o => o !== s)) why = 'No ally here to cover.';
     if (m.ammo && !((s.ammo || {})[m.ammo] > 0)) why = 'None left: fabricate more before a fight.';
     if (m.kind === 'launch' && (!s.craft || !s.craft.length || B.ships.some(o => o.wingOf === s.id && !o.down))) why = s.craft && s.craft.length ? 'Your wingmate is already out.' : 'No ready craft to launch.';
-    out.push({ id: m.id, label: m.label, kind: m.kind, about: m.about, why, needsTarget: ['attack', 'scan', 'debuff', 'heal', 'tractor', 'harpoon', 'lance', 'aegis', 'interpose'].includes(m.kind) && m.shape !== 'all', ammo: m.ammo ? (s.ammo || {})[m.ammo] || 0 : null, needsBerth: m.kind === 'move' || m.kind === 'field' }); }
+    out.push({ id: m.id, label: m.label, kind: m.kind, about: m.about, why, needsTarget: ['attack', 'scan', 'debuff', 'heal', 'tractor', 'harpoon', 'lance', 'aegis', 'interpose', 'lock'].includes(m.kind) && m.shape !== 'all', ammo: m.ammo ? (s.ammo || {})[m.ammo] || 0 : null, needsBerth: m.kind === 'move' || m.kind === 'field' }); }
   return out;
 }
 const CLOSE = 13;
@@ -197,7 +197,7 @@ function canOrder(B, sid, o) {
   const mv = movesOf(B, s, D).find(x => x.id === m.id); if (!mv) return 'This ship can’t do that.'; if (mv.why) return mv.why;
   if (mv.needsTarget) { const t = shipById(B, o.target); if (!t || t.down || t.gone) return 'Pick a target.'; if (!targetsFor(B, s, m.id, D).includes(t)) return 'Not a valid target.'; }
   if (mv.needsBerth && m.kind === 'field' && !fieldBerths(B, s).some(r => r.berth === o.berth)) return 'Pick a berth within 4 hops.';
-  if (mv.needsBerth && m.kind === 'move' && !reach(B, s, hopsOf(B, s)).some(r => r.berth === o.berth)) return 'Pick a free berth within ' + hopsOf(B, s) + ' hops.';
+  if (mv.needsBerth && m.kind === 'move' && !reach(B, s, hopsOf(B, s, m)).some(r => r.berth === o.berth)) return 'Pick a free berth within ' + hopsOf(B, s, m) + ' hops.';
   return '';
 }
 function order(B, sid, o) {   // queue an Order for this ship; it runs on its turn (or now, if it's already waiting)
@@ -222,10 +222,11 @@ function act(B, s, o) {
     if (m.shape === 'all') out.target = (tgts[0] || {}).id;
     log(B, s, (crit ? '💥 ' : '') + cap(s.name) + ': ' + m.label + ' → ' + (m.shape === 'all' ? 'every enemy' : t.name) + ': ' + what + (fl && !miss ? ' (' + fl + ' caught by flak)' : '') + '.', s.side === 'us' ? (miss ? 'info' : 'good') : (miss ? 'info' : 'bad'), Object.assign({ fx: m.fx, target: t.id, crit, hits: out.hits }, say(role, crit ? 'crit' : m.id)));
   } else if (m.kind === 'brace') { s.braced = true; log(B, s, cap(s.name) + ' braces.', 'info', Object.assign({ fx: 'brace' }, say(role, 'brace')));
-  } else if (m.kind === 'move') { const from = s.berth, r = reach(B, s, hopsOf(B, s)).find(x => x.berth === o.berth); s.berth = o.berth; out.from = from; out.to = o.berth; out.extraCT = (m.ctPerHop || 0) * (r ? r.hops : 1);
+  } else if (m.kind === 'move') { const from = s.berth, r = reach(B, s, hopsOf(B, s, m)).find(x => x.berth === o.berth); s.berth = o.berth; out.from = from; out.to = o.berth; out.extraCT = (m.ctPerHop || 0) * (r ? r.hops : 1);
     log(B, s, cap(s.name) + ' burns to ' + B.berths[o.berth].name + '.', 'info', Object.assign({ fx: 'burn', from, to: o.berth }, say(role, 'burn'))); inField(B, s);
   } else if (m.kind === 'scan') { B.scanned = B.scanned || {}; B.scanned[t.id] = true; addEffect(B, t, m.effect, m.turns, s); log(B, s, cap(s.name) + ' scans ' + t.name + ' and marks it: everyone hits it harder.', 'good', Object.assign({ fx: 'scan', target: t.id }, say(role, 'scan')));
   } else if (m.kind === 'debuff') { const r = hitOne(B, s, t, 0, { sure: false }); if (!r.miss) { addEffect(B, t, m.effect, m.turns, s); log(B, s, cap(s.name) + ': ' + m.label + ' on ' + t.name + ': ' + (D.battle.effects[m.effect] || {}).label + '.', 'good', Object.assign({ fx: m.fx, target: t.id }, say(role, m.id))); } else log(B, s, cap(s.name) + ': ' + m.label + ' misses ' + t.name + '.', 'info', { fx: m.fx, target: t.id });
+  } else if (m.kind === 'lock') { const r = hitOne(B, s, t, 0, {}); out.hits.push(r); if (!r.miss && !r.picket) { addEffect(B, t, m.effect, m.turns, s); t.locked = s.id; log(B, s, '🔗 ' + cap(s.name) + ' clamps onto ' + t.name + ' and holds it. Beat it like this and it’s ours to tow.', 'good', Object.assign({ fx: 'tractor', target: t.id }, say(role, 'anchor'))); } else log(B, s, cap(s.name) + ' can’t get a grip on ' + t.name + '.', 'info', { fx: 'tractor', target: t.id });
   } else if (m.kind === 'heal') { const n = (B.heals[t.id] = (B.heals[t.id] || 0) + 1), amt = Math.round(t.hullMax * m.power * Math.pow(1 - B.R.healDecay, n - 1)); const before = t.hull; t.hull = Math.min(t.hullMax, t.hull + amt); B.stats[s.id].healed += t.hull - before;
     log(B, s, cap(s.name) + ': ' + m.label + ' mend ' + Math.round(t.hull - before) + ' hull on ' + t.name + '.', 'good', Object.assign({ fx: 'heal', target: t.id }, say(role, m.id)));
   } else if (m.kind === 'interpose') { const tb = B.berths[t.berth], free = tb.nb.filter(b => !alive(B).some(x => x.berth === b)), near = dist(pos(B, s), pos(B, t)) <= CLOSE;
@@ -366,7 +367,7 @@ function check(B) { if (B.over) return; const g = shipById(B, 'gale');
 function finish(B) { if (!B.over) B.over = { result: 'held' }; }
 function result(B, sid) {   // what the game needs afterwards (sid: whose ship, in multiplayer)
   const g = shipById(B, sid || 'gale'), cv = B.ships.filter(s => s.convoy), bs = B.ships.find(s => s.boss); return { alliesDown: players(B).filter(s => s.id !== g.id && s.down).map(s => s.ownerName || s.name), boss: bs ? { name: bs.name, down: !!bs.down, phases: bs.phase || 0 } : null, broke: !!(B.over && B.over.broke), mission: B.mission || 'skirmish', convoy: cv.length, saved: cv.filter(s => !s.down).length, flagDown: B.ships.some(s => s.flag && s.down), injured: B.injured || 0, used: Object.assign({}, g.used || {}), revives: g.revives || 0, result: (B.over || {}).result || (g.gone ? 'withdrew' : g.down ? 'lost' : null), share: 1 / (B.np || 1), me: g.id, rounds: B.round, galeHull: Math.max(0, Math.round(g.hull)), galeHullMax: g.hullMax, galeLostFrac: Math.max(0, (g.hullStart - g.hull) / g.hullMax),
-    replay: B.playing ? null : { setup: B.setup0, rec: B.rec || [] }, disabled: B.ships.filter(s => s.side === 'them' && s.down).map(s => ({ id: s.id, name: s.name, cls: s.cls, faction: s.faction })), wings: B.ships.filter(s => s.wingOf).map(s => ({ craftId: s.craftId, down: !!s.down, hullFrac: s.hull / s.hullMax })), stats: B.stats, tier: B.tier, faction: B.faction }; }
+    replay: B.playing ? null : { setup: B.setup0, rec: B.rec || [] }, disabled: B.ships.filter(s => s.side === 'them' && s.down).map(s => ({ id: s.id, name: s.name, cls: s.cls, faction: s.faction, locked: !!s.locked })), squad: (B.setup0 || {}).squad ? players(B).map(s => ({ craftId: s.craftId, name: s.name, down: !!s.down, gone: !!s.gone, hullFrac: s.hull / s.hullMax })) : null, wings: B.ships.filter(s => s.wingOf).map(s => ({ craftId: s.craftId, down: !!s.down, hullFrac: s.hull / s.hullMax })), stats: B.stats, tier: B.tier, faction: B.faction }; }
 function start(setup, D) { const B = create(setup, D); B.ships.forEach(s => { s.hullStart = s.hull; }); B.setup0 = JSON.parse(JSON.stringify(setup)); B.rec = []; return B; }
 /* v0.131: replays. Same setup + the same inputs at the same moments = the same battle. */
 function replay(rp, D) { const B = start(rp.setup, D); B.playing = true; B.script = (rp.rec || []).slice(); B.si = 0; return B; }

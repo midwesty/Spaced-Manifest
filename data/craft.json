@@ -510,5 +510,49 @@
       "lateLoyalty": 0.5,
       "minCrew": 1
     }
+  },
+  "battle": {
+    "_about": "v0.354: a craft in a turn-based fight. hull = a + armor x b + mass x c; guns and shield = a + stat x b; speed = a + speed x b, between c and d. podOut: what one gun mount puts into Pod Volley. most: craft in one fight. downCond: the condition a knocked-out craft comes home in.",
+    "_placeholder": true,
+    "hull": [
+      42,
+      6,
+      1.6
+    ],
+    "shield": [
+      8,
+      3
+    ],
+    "guns": [
+      6,
+      0.7
+    ],
+    "speed": [
+      0.75,
+      0.008,
+      0.8,
+      1.6
+    ],
+    "podOut": 1.5,
+    "seekers": 3,
+    "hammers": 2,
+    "size": {
+      "shuttle": 0.8,
+      "gunship": 1.0,
+      "freighter": 1.4
+    },
+    "most": 4,
+    "downCond": 12
+  },
+  "missionUse": {
+    "_about": "v0.354: what the newer parts do away from battle. tractor: extra salvage. drones: condition mended a day while away. ecm: raid chance is multiplied by this per part. shield: counts as this much armor each. ram, clamp, harpoon: extra odds in percent.",
+    "_placeholder": true,
+    "tractorHaul": 1.25,
+    "dronesPerDay": 4,
+    "ecmMul": 0.75,
+    "shieldArmor": 1,
+    "ramOdds": 4,
+    "clampOdds": 6,
+    "harpoonOdds": 6
   }
 }

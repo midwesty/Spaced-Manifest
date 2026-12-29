@@ -5514,6 +5514,39 @@ SIM.advance(1440 * 2); sane(SIM.S);
   const pack = A.craftPack ? A.craftPack(c) : null; void pack; const sv = JSON.parse(JSON.stringify(S)); ok(sv.craftBuilds.length === 1, 'builds are in the save');
   console.log('290 refit ok');
 }
+// ---- 291. v0.354: small craft in fights of their own ----
+{
+  const BT = require('../js/battle.js'), cap = { first: 'T', last: 'C', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } };
+  const mk = seed => { const A = freshSim(); A.newGame(seed); A.createCaptain(cap); A.command.setLive(() => true); A.S.res.fuel = 900; return A; };
+  const craft = (A, id, tpl, cells) => { const t = A.D.ctpl[tpl], c = { id, name: 'Craft ' + id, cls: t.class, tpl, cells: (cells || t.cells).slice(), cond: 100, built: true, progress: 9, berth: A.S.rooms[0].uid, status: 'docked' }; A.S.fleet.push(c); return c; };
+  const win = (A, su, over) => { const B = BT.start(su, A.D); for (const s of B.ships) if (s.side === 'them') { s.down = true; s.hull = 0; } Object.assign(B.ships[0], over || {}); B.over = { result: 'won' }; const R = BT.result(B); R.replay = { setup: su, rec: [] }; return R; };
+  { // the ship each craft becomes, and a whole fight, played twice the same way
+    const A = mk(61), a = craft(A, 901, 'escort', ['engine', 'missile', 'gun', 'cockpit', 'engine', 'shield', 'clamp', 'booster']), b = craft(A, 902, 'courier', ['engine', 'dronebay', 'cockpit', 'engine', 'harpoon', null]), x = A.squad.ship(a), y = A.squad.ship(b);
+    ok(x.rooms.missile_rack && x.rooms.shield_projector && x.ammo.seekers > 0 && x.shield > y.shield && y.rooms.drone_bay && y.rooms.craft_harpoon, 'fitted parts become orders');
+    const su = A.battleSetup({ squad: [901, 902], mission: 'skirmish' }); ok(su.gale.cls === 'craft' && su.allies.length === 1 && su.squad.length === 2, 'only our craft are in it');
+    const play = () => { const B = BT.start(su, A.D); let g = 0; const L = []; while (!B.over && g++ < 900) { BT.step(B, 1); const w = B.waiting; if (w && !B.queued[w]) { L.push(w); const s = BT.shipById(B, w), mv = BT.movesOf(B, s, A.D).filter(m => !m.why).map(m => m.id), t = BT.foes(B, s)[0]; const k = L.length === 1 && mv.includes('dash') ? 'dash' : 'point_guns'; const o = k === 'dash' ? { move: k, berth: BT.reach(B, s, BT.hopsOf(B, s, A.D.battle.orders.find(m => m.id === 'dash'))).slice(-1)[0].berth } : { move: k, target: t && t.id }; if (BT.order(B, w, o)) BT.order(B, w, { move: 'brace' }); } } return { B, L }; };
+    const p = play(), q = play(); ok(p.B.over && new Set(p.L).size === 2, 'you give orders for both craft (' + (p.B.over || {}).result + ')'); ok(JSON.stringify(p.B.over) === JSON.stringify(q.B.over) && p.B.log.length === q.B.log.length, 'same choices, same fight');
+    const R = BT.result(p.B); ok(R.squad && R.squad.length === 2 && R.squad[0].craftId === 901, 'the result says how each craft did');
+    const B = BT.start(su, A.D), s = BT.shipById(B, 'gale'), mv = BT.movesOf(B, s, A.D).map(m => m.id); ok(mv.includes('lock') && mv.includes('dash') && mv.includes('swarm') && mv.includes('aegis') && !mv.includes('tether'), 'orders follow the parts');
+  }
+  { // answering a call with craft alone, in command: a clamped ship is towed home, and the damage is the craft's
+    const A = mk(62), S = A.S, a = craft(A, 911, 'escort', ['engine', 'missile', 'gun', 'cockpit', 'engine', 'shield', 'clamp', 'gun']); S.distress = [{ id: 'rdZ', sys: S.map.here, ship: 'x', name: 'the Lark', pid: 'poignant', crew: 3, str: 12, at: S.t, until: S.t + 6000 }];
+    const pi = S.people[S.order.find(id => id !== S.captain)]; pi.state = 'active'; pi.health = 100; const e = A.launchSortie({ kind: 'fight', target: 'rdZ', craft: [911], crew: [pi.id], hire: null, gale: false, cmd: true }); ok(e === '', 'the craft leaves (' + e + ')'); let g = 0; while (!S.cmdWait && g++ < 400) A.advance(30); ok(S.cmdWait && S.cmdWait.src === 'sortie', 'the clock waits for its captain');
+    const o = A.command.setup(); ok(o && o.squad && o.squad[0] === 911, 'the fight is set up for the craft'); const su = A.battleSetup(o), hull = S.rooms.map(r => r.cond).join(), R = win(A, su, { hull: 40 }); R.disabled[0].locked = true; const out = A.battleFinish(R), n0 = (S.prizes || []).length;
+    ok(!S.cmdWait && out.cmd && out.squad[0].cond < 100 && a.cond < 100, 'settled, and the craft carries its damage (' + a.cond + '%)'); ok(S.rooms.map(r => r.cond).join() === hull, 'the ship itself is untouched'); g = 0; while (S.sorties.length && g++ < 400) A.advance(30); ok(a.status === 'docked' && (S.prizes || []).length === n0 + 1, 'the ship it clamped onto is towed home');
+  }
+  { // raiders jump a supply run: the clock waits, and a win saves the load
+    let asked = 0, saved = 0, calm = 0; for (let i = 0; i < 40 && asked < 2; i++) { const A = mk(70 + i), S = A.S, D = A.D; D.freight.threat.base; const far = S.map.systems.find(x => x.id !== S.map.here && x.planets && x.planets.length), a = craft(A, 921, 'longhauler'), b = craft(A, 922, 'escort'); a.status = 'run'; b.status = 'escort';
+      A.adminColony(); const col = S.colonies[0]; col.sys = far.id; const r = { id: 9, craft: 921, colony: col.id, escorts: [922], leg: 'home', cargo: {}, got: { metals: 200, parts: 80 }, people: [], crew: [], pods: [], ret: S.t + 60 }; S.runs = [r]; const m0 = S.res.metals; try { let g = 0; while (S.runs.length && !S.cmdWait && g++ < 96) A.advance(30); } catch (e) { ok(false, 'run: ' + e.message); break; }
+      if (!S.cmdWait) { calm++; continue; } asked++; ok(S.cmdWait.src === 'flight' && S.cmdFlight.squad.length === 2 && S.runs.length === 1, 'raiders on a run: the clock waits'); const o = A.command.setup(), t0 = S.t; A.advance(300); ok(S.t === t0, 'time stands still'); const out = A.battleFinish(win(A, A.battleSetup(o))); ok(/flies on/.test(out.cmd || ''), out.cmd); let g = 0; while (S.runs.length && g++ < 96) A.advance(30); if (!S.runs.length && S.res.metals >= m0 + 150) saved++; }
+    ok(asked > 0 && saved === asked, 'runs: ' + calm + ' quiet, ' + asked + ' jumped, ' + saved + ' brought everything home');
+  }
+  { // the parts away from battle
+    const A = mk(63), a = craft(A, 931, 'escort', ['engine', 'ecm', 'ecm', 'cockpit', 'engine', 'gun', 'gun', 'dronebay']), b = craft(A, 932, 'escort', ['engine', null, null, 'cockpit', 'engine', 'gun', 'gun', null]), T = c => A.threatInfo({ craft: c, hold: { metals: 300 }, from: 'a', at: 'b', people: 1 }).chance;
+    ok(T(a) < T(b), 'ECM hides a flight (' + T(a) + ' against ' + T(b) + ')'); a.status = 'away'; a.cond = 50; b.status = 'away'; b.cond = 50; A.advance(A.DAY * 2); ok(a.cond > 50 && b.cond === 50, 'a drone bay mends as it goes');
+    ok(A.squad.tryWhy(a) === '' && A.squad.trySetup(a).practice, 'practice can start'); }
+  console.log('291 craft fights ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

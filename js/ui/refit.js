@@ -2,6 +2,7 @@
    The same screen puts together a new craft before work starts. The rules are in js/yard.js, the 3D bay in js/craftview.js. */
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
 import { D, HOME, S, UI, announce, costText, craftLine, craftStatus, esc, focusSel, isWide, renderAll, renderMain, setSides, tip, toast } from '../ui.js';
+import { tryCraft } from './command.js';
 import { craftPic, craftSpec } from './shippics.js';
 export { newCraftScreen, refitOn, refitScreen };
 const Y = () => HOME && SIM.yard, RFCATS = [['battle', 'Battle'], ['defense', 'Defense'], ['travel', 'Travel'], ['inside', 'Inside']];
@@ -34,7 +35,7 @@ function sidesHTML(c, R) {
    ${act ? `<section class="card rfact">${act}</section>` : ''}
    ${c.draft && !m ? draftHTML(c) : ''}
    <section class="card"><div class="rfgrid"><button class="btn" data-rfpn="paint" aria-pressed="${R.panel === 'paint'}">Paint</button><button class="btn" data-rfpn="ready" aria-pressed="${R.panel === 'ready'}">Ready builds</button><button class="btn" data-rfpn="save" aria-pressed="${R.panel === 'save'}">Save build</button><button class="btn" data-rfpn="name" aria-pressed="${R.panel === 'name'}">Rename</button>${tryBtn(c)}</div>${panelHTML(c, R)}</section>`; }
-const tryBtn = c => (SIM.yard.tryWhy ? `<button class="btn" id="rftry" style="grid-column:1/-1"${SIM.yard.tryWhy(c) ? ' aria-disabled="true"' : ''}>⚔ Try it out</button>` : '');
+const tryBtn = c => (SIM.yard.tryWhy ? `<button class="btn" id="rftry" style="grid-column:1/-1"${SIM.yard.tryWhy(c) ? ' aria-disabled="true"' : ''}>Try it out</button><p class="muted small" style="grid-column:1/-1;margin:0">A quick practice fight. Nothing in it is kept.</p>` : '');
 function actionHTML(c, R, m, w, cost, away) {
   if (R.sel) return `<div class="row" style="justify-content:space-between;margin-bottom:8px"><span>Cost</span><strong>${(S.modStore || {})[R.sel] ? 'Free, from the store' : esc(costText(cost))}</strong></div>${w ? `<p class="small warn" style="margin:0 0 8px">${esc(w)}</p>` : ''}<div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn primary" id="rfadd" style="flex:1"${w ? ' aria-disabled="true"' : ''}>${swapping(c, R) ? 'Swap them' : 'Add it'}</button><button class="btn" id="rfx">Cancel</button></div>`;
   if (R.pick != null) return `<div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn primary" id="rftake" style="flex:1"${away ? ' aria-disabled="true"' : ''}>Take it off</button><button class="btn" id="rfx">Cancel</button></div><p class="muted small" style="margin:6px 0 0">${away ? 'It is ' + esc(SIM.craftWhere(c)) + '. Refit it when it comes home.' : c.draft ? 'Nothing is built yet, so it costs nothing.' : 'It goes to the parts store, ready to fit to any craft for free.'}</p>`;
@@ -74,5 +75,5 @@ function wire(m, c, R, W) {
   on('[data-rfdrop]', b => { Y().dropBuild(b.dataset.rfdrop); AUDIO.play('click'); re('[data-rfpn="ready"]'); });
   on('#rfok', () => { const v = all('#rfin')[0].value, e = R.panel === 'save' ? Y().saveBuild(c, v) : c.draft ? (v.trim() ? (c.name = v.trim(), c.named = true, '') : 'It needs a name.') : SIM.renameCraft(c.id, v); if (e) return toast(e); toast(R.panel === 'save' ? 'Saved. It’s with the ready builds, and in the shipyard.' : 'Renamed.'); R.panel = ''; re('[data-rfpn="save"]'); });
   on('#rfstart', b => { if (no(b)) return toast(Y().startWhy(c)); SIM.snapshot('start a craft'); const e = Y().start(c); if (e) { SIM.undo(true); return toast(e); } AUDIO.play('build'); const q = S.fleet[S.fleet.length - 1]; UI.refit = null; UI.refitDraft = null; UI.rf = null; toast('Work started on the ' + q.name + '.'); renderAll(); window.scrollTo(0, 0); focusSel(`[data-ccard="${q.id}"]`); });
-  on('#rftry', b => { if (no(b)) return toast(SIM.yard.tryWhy(c)); UI.tryCraft(c); });
+  on('#rftry', b => { if (no(b)) return toast(SIM.yard.tryWhy(c)); tryCraft(c); });
 }

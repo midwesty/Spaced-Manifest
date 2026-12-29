@@ -41,7 +41,8 @@ function make(C) {
   /* ---------- paint: its own two colors, or the ship's ---------- */
   function paint(c, main, trim) { if (!main && !trim) { delete c.paint; return ''; } const P = c.paint || Object.assign({}, C.S.paint); c.paint = { main: main || P.main, trim: trim || P.trim }; return ''; }
   function colors(c) { const pm = C.D.hullParts.paint, P = c.paint || C.S.paint || {}, h = (L, id) => (L.find(x => x.id === id) || L[0]).hex; return [h(pm.main, P.main), h(pm.trim, P.trim)]; }
-  return { limit, size, used, spot, fitWhy, addWhy, cost, put, without, add, off, swap, swapWhy, crowded, price, builds, saveBuild, dropBuild, useWhy, useBuild, draft, draftCost, startWhy, start, paint, colors, craft, on: () => C.S.cfg.switches.refit3d !== false };
+  const tryWhy = c => C.tryWhy(c);
+  return { tryWhy, limit, size, used, spot, fitWhy, addWhy, cost, put, without, add, off, swap, swapWhy, crowded, price, builds, saveBuild, dropBuild, useWhy, useBuild, draft, draftCost, startWhy, start, paint, colors, craft, on: () => C.S.cfg.switches.refit3d !== false };
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.YARDKIT = make;
 })(typeof window !== 'undefined' ? window : globalThis);

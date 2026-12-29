@@ -1,5 +1,9 @@
 {
- "command": { "_about": "v0.348: fights the ship is in, fought by hand. bigShare: a fight is big when their strength is at least this share of ours. reward: how much better it pays.", "bigShare": 0.7, "reward": 1.25 },
+ "command": {
+  "_about": "v0.348: fights the ship is in, fought by hand. bigShare: a fight is big when their strength is at least this share of ours. reward: how much better it pays.",
+  "bigShare": 0.7,
+  "reward": 1.25
+ },
  "_about": "v0.125: turn-based battles (Stage 1, single player). Every number here is tunable. Move and enemy names are Mat's to rewrite (flagged _placeholder). IDs never change; labels can.",
  "_placeholder": true,
  "rules": {
@@ -545,6 +549,43 @@
    "needs": "hangar",
    "fx": "launch",
    "about": "Launch one of your ready craft. It holds its own berth and fires whenever you attack."
+  },
+  {
+   "id": "tether",
+   "label": "Harpoon",
+   "kind": "debuff",
+   "ct": 90,
+   "needs": "craft_harpoon",
+   "effect": "anchored",
+   "turns": 3,
+   "fx": "harpoon",
+   "about": "Put a hook in a ship and hold it still: it can't move or run.",
+   "_placeholder": true
+  },
+  {
+   "id": "lock",
+   "label": "Lock On",
+   "kind": "lock",
+   "close": true,
+   "ct": 100,
+   "needs": "boarding_clamp",
+   "effect": "anchored",
+   "turns": 4,
+   "fx": "tractor",
+   "about": "Clamp onto a ship up close. It can't move, and if it's beaten while you hold it, you can tow it home.",
+   "_placeholder": true
+  },
+  {
+   "id": "dash",
+   "label": "Dash",
+   "kind": "move",
+   "hops": 2,
+   "ct": 50,
+   "ctPerHop": 10,
+   "needs": "boosters",
+   "fx": "burn",
+   "about": "Light the boosters: twice as far as a Burn, and you act again sooner.",
+   "_placeholder": true
   }
  ],
  "helm": [
@@ -1094,7 +1135,10 @@
   "fog": "bridge",
   "rapid": "gun_crew",
   "interpose": "bridge",
-  "bulwark": "bridge"
+  "bulwark": "bridge",
+  "tether": "bridge",
+  "lock": "bridge",
+  "dash": "bridge"
  },
  "items": {
   "_about": "v0.126: battle stock, fabricated before a fight and kept aboard in the magazine. Each fight takes at most loadoutCap of each.",

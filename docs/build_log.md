@@ -1,5 +1,14 @@
 # Build log
 
+## v0.354.0 — Small craft with a captain (Dec 29, 2026)
+- **Command your small craft.** Answer a call for help with only our craft and choose "I'll command". You give the orders for all of them, one after another.
+- When raiders jump a **supply or freight run**, the clock can wait and you fight for the load yourself. Win and nothing is lost.
+- Bounties and fights we start: pick **the ship or just our craft** before you go in. The ship stays out of it, and so does the damage.
+- **Every new part works.** In battle: seekers, patch drones, Harpoon, Ram, Ghost Signal, Lock On, Dash and more. On missions: more salvage, safer boarding, easier hunts, flights raiders don't notice, repairs on the way.
+- **Lock On:** beat a ship while you're clamped to it and you can tow it home.
+- **Try it out** on the refit screen: a quick practice fight that costs nothing.
+- Craft knocked out of a fight limp home badly damaged. They're never lost.
+
 ## v0.353.0 — The refit screen, and nine new parts (Dec 29, 2026)
 - **The refit screen** (Ship, Fleet, Refit): your real craft in the bay, in 3D. Pick a part and it shows where it goes and what it changes; add it and it finds its own place.
 - **Nine new parts:** missile rack, drone bay, tractor beam, harpoon, ECM, ram prow, boarding clamp, shield and boosters.
