@@ -77,7 +77,7 @@ function camGo(k) {   // v0.278: CAM's Take me there
   const [tab, seg] = k.split(':'); UI.tab = tab; if (seg) { if (tab === 'crew') UI.crewSeg = seg; else if (tab === 'missions') UI.spaceSeg = seg; else if (tab === 'log') UI.logSeg = seg; else if (tab === 'ship') B().view = seg; } else if (tab === 'ship') B().view = 'deck';
   renderAll(); window.scrollTo(0, 0); const m = document.getElementById('main'); if (m) m.focus(); }
 function camChatStart() { if (!window.CAMCHAT || UI.camInit) return; UI.camInit = true;
-  CAMCHAT.init(() => (S && S.captain && !S.over ? { D, SIM: window.SIM, settings: () => UI.settings, saveSettings, tip: k => tip(k), chime: () => { try { AUDIO.play('cam'); } catch (e) {} }, camNotes: () => camNotes(), ui: { openCraft: id => openCraftCard(id), openPerson: id => openPerson(id), go: camGo, waiting: () => needsYou().map(a => a.text) } } : { D, settings: () => UI.settings, saveSettings, tip: k => tip(k), ui: {} })); }
+  CAMCHAT.init(() => (S && S.captain && !S.over ? { D, SIM: window.SIM, settings: () => UI.settings, saveSettings, tip: k => tip(k), handbook: () => hbEntries(), chime: () => { try { AUDIO.play('cam'); } catch (e) {} }, camNotes: () => camNotes(), ui: { openCraft: id => openCraftCard(id), openPerson: id => openPerson(id), go: camGo, waiting: () => needsYou().map(a => a.text) } } : { D, settings: () => UI.settings, saveSettings, tip: k => tip(k), ui: {} })); }
 function enterGame(saved) {   // the game proper: catch up on the time away, then the usual loop
   if (UI.started) { if (S && S.captain) renderGame(); return; } startLoops(); setTimeout(camChatStart, 1200);
   if (saved && saved.json && S) {

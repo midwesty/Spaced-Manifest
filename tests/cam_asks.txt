@@ -1,0 +1,381 @@
+# Real ways people ask CAM things, and what the first answer has to be (any one of the ids after the bar).
+# "why:res" and so on mean an answer read from the save (js/camwhy.js). Checked by tests/browser.py.
+# --- the ones that were wrong on Dec 27
+what's a ward? | panel:wards
+how do I promote someone? | q_promote
+how do I get metals? | why:res
+where do I find more metal | why:res
+how do I change someone's outfit? | panel:lookedit
+how can I stop Rosa's drinking | panel:habits
+how do I stop someone drinking? | panel:habits
+why did that guy leave? | panel:leaving,why:person
+why did a crew member leave | panel:leaving,why:person
+# --- people
+can I give somebody a new haircut | panel:lookedit
+change what she's wearing | panel:lookedit
+who looks after orphans | panel:wards,panel:guardian
+there's a kid with no parents on board | panel:wards
+can someone adopt a child | panel:guardian
+my crew want time off | panel:shoreleave
+how does shore leave work | panel:shoreleave,h62
+they keep asking for things, can you answer for me | panel:askrules
+someone wants a raise | panel:requests,panel:reneg
+how do I pay them less | panel:reneg
+how do I kick someone off the ship | panel:notice
+how do I evict a resident | panel:notice
+make a passenger join the crew | panel:service
+what's the difference between crew and residents | panel:groups,panel:service
+someone is addicted to gambling | panel:habits
+how do I get him sober | panel:habits
+how do I heal someone | panel:health,q_heal,h45
+who's sick right now | g11
+is anyone hurt | g11,panel:health,q_heal,h45
+there's a disease going around | h45,panel:health
+how do I make people happy | h11
+two of my crew hate each other | panel:relationship
+can crew have babies | q_pregnant,h64,panel:tankplan
+can I choose a baby's traits | panel:tankplan
+how do I clone a person | panel:tank
+what is the gestation tank | panel:tank
+upload a mind | panel:upload
+can someone live forever | panel:upload
+how do I wake people | q_wake,h0
+wake someone up | q_wake,h0
+who should I wake next | q_wake,h0,tab:manifest
+where does everyone sleep | panel:homes
+people have nowhere to live | panel:homes
+how do I charge rent | panel:rates
+how do I set room prices | panel:rates
+can children work | q_kidjobs
+when do kids grow up | q_kidjobs
+play matchmaker | q_match
+how do I put someone to work | crew:staffing,h14
+who isn't working | g2
+who is free | g2
+who's the best pilot | g6
+how many people are awake | g7
+how do I train people | h71
+what are departments | h72,crew:staffing
+fill all the jobs for me | panel:staffing2
+what are traits | panel:traits
+how do I throw a party | panel:barnight
+where are my guests | panel:visitor
+how do elections work | panel:election,h13
+how do I pass a law | crew:council,h12
+who's my successor | h79
+what happens if I die | m25
+can I get more crew | q_expandcrew,m28
+how do I hire someone | q_expandcrew,m28
+temp workers | panel:teams
+save my favorite team | panel:teams
+what does on call mean | panel:teams
+# --- robots
+how do I build a robot | panel:automachs
+what's an automach | panel:automachs,h38
+can I buy a robot | panel:robotsale
+robot fighting | panel:scrappit,panel:pitfight,h39
+how do I fight in the pit | panel:pitfight
+upgrade my pit robot | panel:pitparts
+how do combos work | panel:pitcombo
+rematch | panel:pitagain
+# --- racing
+how do I race | panel:hullrun
+build a racing ship | panel:runnerbuild
+what's a minor move | panel:hrclock
+what do the crates do in a race | panel:hrweapons
+race tracks | panel:hrcourse
+where are my saved runners | panel:garage
+start a tournament | panel:tourney
+# --- game room, music, TV
+how do I play pitch | panel:pitch
+how do you play poker | panel:cards
+play blackjack | panel:cards,h41
+where's the pool table | panel:pool,h41
+slot machines | panel:slotmachine
+roulette | panel:roulette
+what's hot dose | panel:hotdose
+how do I use the jukebox | panel:jukebox,h42
+put on some music | panel:media,h42
+can I watch youtube | h42,panel:tv
+what are the fleet films | panel:films
+watch a movie | panel:films
+go to the bar | panel:gameroom
+walk on the beach | panel:elsewhere
+what's the elsewhere | panel:elsewhere
+what is the training room for | panel:elsewhere
+the jungle | panel:elsewhere
+can I walk around the ship | q_ship3d
+visit the bridge | panel:bridge
+where's my cabin | panel:quarters
+feed my fish | panel:aquarium
+play with friends | panel:fleetgames,q_joinfleet,h49
+invite a friend to my bar | panel:barinvite
+join a game someone started | panel:activegames
+voice chat | panel:livevoice
+how do I message a friend | panel:galenet
+# --- battles
+how do battles work | panel:battles,h36
+can I fight the battle myself | panel:command
+the crew fought without me | panel:command
+who decides the fight | panel:command
+how do I know how strong they are | panel:intel
+send a scout ahead | panel:intel
+what is intel | panel:intel
+what's an escort for | battle:m:escort,panel:guard
+how do I protect my supply runs | panel:guard
+what does the tractor beam do | room:tractor_beam,part:tractor,panel:refit
+what's a drone bay | room:drone_bay,part:dronebay,panel:refit
+what does the harpoon do | part:harpoon,panel:refit
+tell me about the ram prow | part:ram,panel:refit
+what does ecm do | part:ecm,panel:refit
+boarding clamp | part:clamp,panel:refit
+boosters | part:booster,panel:refit
+missile rack | part:missile,panel:refit,room:missile_rack
+how do I load missiles before a fight | panel:battleprep
+how do I win more battles | q_battlewhy
+why do I keep losing battles | q_battlewhy
+battle medals | panel:battlerank
+watch the battle again | panel:battlereplay
+fight alongside a friend | panel:fleetbattle,panel:fleetgames
+raiders stopped us mid-jump | panel:interdiction
+what if I surrender | panel:surrender
+hunt down a raider | panel:attack
+they took our people | panel:captives
+how do I get captives back | panel:captives,h35
+ransom | panel:captives,h35
+break them out of jail | panel:breakout,mission:breakout
+what do I do with prisoners | panel:prisoner,h35
+can raiders board us | q_marks
+is there ground combat | panel:away
+# --- craft
+refit a shuttle | panel:refit
+change the parts on my shuttle | panel:refit
+how do I paint a craft | panel:refit
+paint my shuttle | panel:refit
+how do I build a shuttle | ship:fleet,h23
+get a gunship | ship:fleet,h23
+where are all my ships | g0,h24,panel:ourships
+send a craft to a colony | panel:sendcraft,panel:supplyrun
+send supplies to a colony | panel:supplyrun,h26
+what is colony freight | panel:freight,h26
+set up a regular shuttle route | panel:routes
+add a stop to a flight | panel:flightplan,h22
+why is my flight waiting | panel:routehold
+gift a ship to my friend | panel:ferry
+# --- space
+how do I travel | h17
+how do I get fuel | q_fuel,why:res
+we ran out of fuel | why:res,q_fuel
+how do I use relays | h18,panel:relaypod
+drop a relay pod | panel:relaypod
+what's a wormhole | panel:asleep,h75
+what is that thing at Landfall | panel:asleep
+why is there a wall around the map | panel:asleep
+how do I start a colony | space:colonies,h25
+found a new colony | space:colonies,h25
+colony buildings | space:colony,h25
+seed ships | panel:seedships,h60
+how do I answer a distress call | panel:sortie,panel:distress,h20
+someone is calling for help | panel:distress,h20
+call for help | h20,panel:distress
+how do I visit a village | panel:village,panel:villages
+trading posts | panel:villages
+where can I sell stuff | space:market,h27
+sell our extra food | panel:surplus
+my cargo hold is full | panel:cargo
+how do I make money | h28,crew:economy,panel:money,panel:board
+where is all my money going | panel:money,h28
+we are losing money | panel:money
+find paid work | panel:board
+open a shop | crew:economy,h30
+rent out a room | crew:leases,h61
+buy shares in a station | panel:stakes
+can I own a station | panel:holdings,panel:holding
+start a company | panel:company,h31
+launder money | panel:launder,h32
+how do I smuggle things | panel:shady,h77
+the police are after me | panel:investigators,h34
+how much heat do I have | h34,panel:investigators
+who controls this system | panel:sysfactions
+how do factions work | h33,space:factions
+raise our reputation | space:factions,h33
+stop the ship in deep space | panel:stoptravel
+who is near us | panel:nearby
+hail that ship | panel:hail
+where are we | l_cluster,g8
+are we there yet | f36
+meet aliens | space:peoples,h73
+can aliens join the crew | space:peoples,h73,panel:service
+# --- animals and labs
+why won't my animals breed | panel:herds
+how do I breed animals | panel:herds,h43,duty:breed_animals
+splice two animals | panel:spliceplan
+make a hybrid | panel:spliceplan
+crossbreed | panel:spliceplan
+my crossbreed is sterile | panel:fertwork
+where do birds live | panel:aviary
+get a pet | panel:petlife,h43
+our animals are hungry | panel:care,why:res
+an animal escaped | panel:loose
+what do I do with wool | panel:parts
+which lab does what | panel:labsglance
+can horses do work | panel:work
+where do animals live | panel:livesin
+freeze samples | panel:freezer
+name my own breed | panel:breeds
+sell animals | panel:breedsale
+# --- exposure
+what does exposure do | panel:strain,h44
+what mutation will I get | panel:chart
+how do I expose someone | panel:doses
+somebody turned into a monster | panel:monsters
+going volatile | panel:volatile
+run a trial | panel:trials
+what's a dose level | panel:doses
+# --- the ship
+how do I build a corridor | ship:mode:corridor,h7
+my room isn't connected | ship:mode:corridor,why:room
+make the ship bigger | ship:mode:hull
+add more space | ship:mode:hull
+how do I add a window | ship:mode:window
+how do I open the sealed rooms | ship:mode:repair
+build a new deck | h8
+where is the lift | h8,room:lift
+upgrade a room | panel:upqueue
+speed up construction | panel:buildnow,duty:construct
+rooms are wearing out | panel:shipcond,h10
+paint the ship | ship:ext
+undo | q_undo
+how do I remove a room | q_undo
+move a room | q_moveroom
+what should I build next | q_bestroom
+what does the med bay do | room:medbay,panel:health
+what is the galley for | room:galley
+what does a fabricator do | room:fabricator
+hydroponics | room:hydroponics
+what's the arboretum | room:arboretum
+what are metals for | why:res
+what are crystals for | why:res,panel:stores,res:crystals
+where does food come from | why:res
+rename the ship | q_rename
+rename my shuttle | q_rename
+# --- the save, settings, the game
+how do I save | h46
+where are my saves | panel:slots,h46
+load an old save | panel:slots,h46
+back up my save | panel:drive,h46
+use my save on my phone | q_otherdevice
+start a new game | q_newgame
+the game is laggy | q_slow
+my phone gets hot | q_slow
+no sound | q_nosound
+turn off the music | q_nosound
+I'm color blind | q_access
+make the text bigger | q_access,h47
+turn on captions | q_access,h47
+it makes me motion sick | q_access
+keyboard shortcuts | panel:keys
+change the controls | panel:keys
+move your button out of the way | q_hidecam
+hide cam | q_hidecam
+turn off a system | h48
+how fast does time go | q_time,h69
+does time pass when I'm gone | q_time
+pause the game | h69
+report a bug | h68
+what's new | h67,panel:whatsnew
+how do I update the game | panel:updates
+how do I join my friend's fleet | q_joinfleet
+how do I play with a friend | q_joinfleet,panel:fleetgames
+where's the fleet password | q_joinfleet
+visit my friend's ship | q_visitword,h50
+take a picture | panel:photo,h56
+where are my photos | panel:photos
+the newspaper | log:paper,h58
+where are the challenges | log:chal,h53
+my records | log:records,h52
+prototypes | panel:protos,h66
+what can I try early | panel:protos,h66
+what's waiting for me | g3
+what do I do now | g3
+what is the point of this game | m29
+# --- typos and rough spelling
+how do i proomte someone | q_promote
+wat is a wrad | panel:wards
+refitt a shutle | panel:refit
+how do i brede animals | panel:animals2,panel:herds,h43,duty:breed_animals
+mutaton chart | panel:chart
+wormhoel | panel:asleep,h75
+tournement | panel:tourney
+hydropnics | room:hydroponics
+colonny buildings | space:colony,h25
+jukebx | panel:jukebox,h42
+distres call | panel:distress,h20
+aquarum | panel:aquarium
+prisonner | panel:prisoner,h35
+frieght run | panel:freight,h26
+# --- the save, read out loud
+why is food low | why:res
+are we running out of food | why:res
+why are we losing air | why:res
+power is low, how do I fix it | why:res
+why is the water going down | why:res
+why can't we jump | why:travel
+why can't we leave the system | why:travel
+why can't I send a shuttle | why:craft,why:any
+why is everyone unhappy | why:person
+why is the crew so sad | why:person
+# --- CAM himself (still there)
+tell me a joke | f0
+tell me a story | f1
+who made you | f8
+do you love me | f5
+hello | f12
+thanks | f13
+how are you | f11
+good night | f15,m9
+tell me about the Gale | l_gale
+who were the past captains | l_captains
+open the pod bay doors | f20
+tell me a secret | f28
+flip a coin | f29
+# --- a second round, written before the answers were tuned to them
+where do I change my crew's clothes | panel:lookedit
+someone's pregnant what do I do | q_pregnant
+how do I make beer | panel:brewing
+why is my reactor off | room:reactor,h5,why:room
+how many bedrooms do I need | panel:quarters,panel:homes,room:quarters
+can I see the ship from outside | ship:ext
+how do I get more medicine | q_medicine,res:medicine
+how do I give someone a gift | q_gift
+is there a way to skip time | q_skip
+how do I fire someone | q_firejob
+my crew is tired | q_tired
+how do I get crystals | why:res
+how do I send money to a friend | q_sendmoney
+can I marry a crew member | h64
+how do I change the captain | h79
+where can I see my medals | panel:battlerank
+what is a front | panel:fronts
+the ship is too hot | q_heat
+what happens when the ship gets hot | q_heat
+how do I decorate a room | q_decor
+how do I get trophies | q_trophy
+how do I open the inbox | panel:inbox,h51
+how do I set course for another star | h17
+how do I find new species | panel:lifesigns,h74
+how do I tame an animal | q_tame
+how do I quit the game | q_quit
+how do I win a race | q_winrace
+what are the four ship types | panel:vessels
+wheres the training deck | panel:elsewhere
+how do i stop crew fighting | q_crewfight
+how do I arrest someone | q_crewfight
+how do I grow crops | q_crops
+who is the governor | q_governor
+how do I get to another galaxy | q_galaxy
+how do i get rid of a monster | panel:monsters
+can i play this offline | q_time
+is anyone in love | h64
+why is nobody at the bar | panel:hours
+what do security people do | q_security

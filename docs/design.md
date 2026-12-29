@@ -889,3 +889,11 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **Who's there:** `SIM.elsewhereCrowd`: people on call first, then a few with time off. Fleet mates can walk in and see the place the host picked.
 - The room is the old training sim; its id is still `training_sim`. Switch `elsewhere`.
 - Things you walk to from the list now find a way round furniture, in every walk-in room.
+
+
+## CAM’s answers (v0.356)
+- **Where answers come from:** the written list (`cam_chat.json`), the whole Handbook (tips, rooms, jobs, resources, battle moves, missions, craft parts), extra answers and other ways to ask (`cam_asks.json`), live facts, and `js/camwhy.js`.
+- **Matching:** words are cut to their root (breeding, breeds, breed), words that mean the same count as one (`syn`), and a word CAM has never seen becomes the closest one he knows if it’s a slip or two away. A phrase scores by how much of the question it covers, so one common word can’t win on its own.
+- **Why answers** read the same numbers the screens show: resources (`SIM.flows` and its hints), craft (`craftReady`), people (needs, moodlets, why they left: `p.leftWhy`), colonies, rooms, travel. Each remembers its subject, so “how do I fix that?” and “why?” follow on.
+- **Unsure:** CAM offers up to three things he might have meant instead of guessing. Those questions, and ones where the player pressed “Not what I’m looking for”, are kept on the device (settings `camMissed`, up to 80, never sent anywhere) and copied out with 📋.
+- No outside AI, by Mat’s decision.

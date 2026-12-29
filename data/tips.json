@@ -1999,7 +1999,7 @@
    "id": "panel:camchat",
    "cat": "start",
    "title": "Talk to CAM",
-   "text": "The CAM pill opens a little chat. Ask how to do things, about the ship right now (who's free, where a craft is, how much money we have), about CAM and the voyage, or for a joke. If the answer misses, tap Not what I'm looking for for CAM's next guess. Take me there opens the right screen. Drag the pill anywhere (arrow keys move it too); Settings can hide it. CAM's notes (who woke, what's urgent, who to wake next) come here too: the pill glows when there's something new and turns amber with a count for anything urgent. Settings → CAM's banner brings back the strip at the top.",
+   "text": "The CAM pill opens a little chat. Ask how to do things, about the ship right now (who's free, where a craft is, how much money we have), about CAM and the voyage, or for a joke. Ask why, too: why food is low, why a craft can't fly, why someone's unhappy. CAM looks at the real numbers, and How do I fix that? follows on. If the answer misses, tap Not what I'm looking for for CAM's next guess. The clipboard at the top copies the questions CAM couldn't answer. Take me there opens the right screen. Drag the pill anywhere (arrow keys move it too); Settings can hide it. CAM's notes (who woke, what's urgent, who to wake next) come here too: the pill glows when there's something new and turns amber with a count for anything urgent. Settings → CAM's banner brings back the strip at the top.",
    "_placeholder": true
   },
   {

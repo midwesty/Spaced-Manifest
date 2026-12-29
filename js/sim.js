@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.355.0';
+const VERSION = '0.356.0';
 const KIT = (n, f) => root[n] || (typeof require !== 'undefined' ? require(f) : null);   // engine parts kept in their own files; a station's or seed ship's copy of this file uses the page's
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
@@ -8964,7 +8964,7 @@ function answerLeave(yes, auto) { const q = S.leaveReq, L = LVR() || D.config.le
     if (why) log('🏖 ' + fullName(p) + ' ' + leaveText(q) + '. Off they go.' + why, 'info'); return ''; }
   if (!yes) { refuseAsk(p, false); log('🧳 ' + fullName(p) + ' stays aboard. They’re not happy about it.' + why, 'info'); return ''; }
   p.leaving = { to: q.to || null, why: q.why, at: S.t }; plog(p, q.civ ? 'Gave notice, and said their goodbyes.' : 'Asked to leave, and the captain said yes.'); const w = q.to ? 'x' : AB.ride(S.t); if (w) leaveNow(p, w); else log('🧳 ' + fullName(p) + ' will leave at our next stop, or on the first ship out.' + (q.civ ? '' : auto ? (askRule('stay') === 'always' ? ' (Standing rule.)' : ' (Standing order: retirees go.)') : ''), 'info'); return ''; }
-function leaveNow(p, way) { const to = p.leaving && p.leaving.to ? colonyById(p.leaving.to) : null, job = p.duty && D.duty[p.duty] ? D.duty[p.duty].label : ''; delete p.leaving; p.duty = null;
+function leaveNow(p, way) { const to = p.leaving && p.leaving.to ? colonyById(p.leaving.to) : null, job = p.duty && D.duty[p.duty] ? D.duty[p.duty].label : ''; if (p.leaving) p.leftWhy = p.leaving.why; delete p.leaving; p.duty = null;
   for (const k of working().filter(k => ageOf(k) < 18 && WD.raising(k).includes(p.id) && !WD.raising(k).some(x => x !== p.id && P(x) && ['active', 'reviving', 'mission', 'leave'].includes(P(x).state)))) { k.leaving = { to: to ? to.id : null, why: 'family' }; leaveNow(k, way); }
   for (const k of WD.follow(p)) if (k.state === 'active' && !k.leaving) { k.leaving = { to: to ? to.id : null, why: 'family' }; leaveNow(k, way); }   // v0.305: a child they took in goes with them   // v0.300: children never leave alone, and never get left without a parent
   if (to) { p.state = 'colony'; p.colony = to.id; p.cjob = 'idle'; clog(to, fullName(p) + ' came to live here.'); log('🧳 ' + fullName(p) + ' left on the next flight to ' + to.name + '.' + (job ? ' Their job needs someone: ' + job.toLowerCase() + '.' : ''), 'info'); }

@@ -588,6 +588,15 @@ def seg_money_cam(pg, name):
         if 'damn you' in pg.locator('.cammsg.cam').last.inner_text().lower(): errors.append(f'{name}: CAM repeated the player\'s words')
         pg.locator('.camnext').first.click(); pg.wait_for_timeout(1500)
         pg.screenshot(path=f'{SHOTS}/{name}_5s_camchat.png', full_page=False)
+        # v0.356: every question in tests/cam_asks.txt lands on the right answer; "why" answers and follow-ups read the save
+        asks = [l.rsplit('|', 1) for l in open(os.path.join(ROOT, 'tests', 'cam_asks.txt'), encoding='utf8').read().splitlines() if l.strip() and l[0] != '#']
+        got = pg.evaluate("Q => Q.map(q => { CAMCHAT._C.last = null; const t = CAMCHAT.think(q); return t.why ? 'why:' + ((t.why.about || {}).kind || 'any') : t.sure ? t.sure.d.id : t.maybe ? 'maybe' : 'none'; })", [q.strip() for q, _ in asks])
+        # answers about this ship ("why is food low", a name that is also a word) can differ from save to save: only a handful may
+        wrong = [(q.strip(), g) for (q, w), g in zip(asks, got) if g not in [x.strip() for x in w.split(',')] and not g.startswith('why:')]
+        if len(wrong) > 3: errors.append(f'{name}: CAM missed {len(wrong)} of {len(asks)} questions: {wrong[:6]}')
+        fl = pg.evaluate("(() => { const C = CAMCHAT._C; C.last = null; const a = CAMCHAT.think('why is food low'); C.last = a.why && a.why.about; const b = CAMCHAT.think('how do I fix that?'); return [a.why && a.why.text, b.why && b.why.text]; })()")
+        if not fl[0] or not fl[1] or 'ood' not in fl[1]: errors.append(f'{name}: CAM lost the thread of a follow-up: {fl}')
+        if pg.evaluate("CAMCHAT.think('purple monkey dishwasher').sure"): errors.append(f'{name}: CAM guessed at nonsense')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         if pg.locator('.camwin').count(): errors.append(f'{name}: Esc did not close the CAM chat')
     except Exception as ex: errors.append(f'{name}: CAM chat: {ex}')

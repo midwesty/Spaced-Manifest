@@ -935,7 +935,7 @@ body.inbattle .sheet-back { z-index:1010 } body.inbattle .sheet-back.sheetover {
 @media (prefers-reduced-motion: no-preference) { body:not(.calm) .campill .camdot { animation: campulse 2.4s ease-in-out infinite; } }
 @keyframes campulse { 50% { opacity: .45; } }
 .camwin { position: fixed; z-index: 46; display: flex; flex-direction: column; background: #0b1418f5; border: 1px solid #8ecdf280; border-radius: 7px; box-shadow: 0 10px 34px #000c; overflow: hidden; color: #e8eef6; }
-.camhead { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #ffffff18; } .camhead .camsub { font-size: .8rem; } .camhead .camx { margin-left: auto; }
+.camhead { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #ffffff18; } .camhead .camsub { font-size: .8rem; } .camhead .camx { margin-left: auto; } .cammiss { margin-left: auto; } .cammiss[hidden] { display: none; } .cammiss:not([hidden]) + .camx { margin-left: 0; }
 .camlog { flex: 1; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch; }
 .cammsg { display: flex; flex-direction: column; gap: 4px; } .cammsg.me { align-items: flex-end; } .cammsg.cam { align-items: flex-start; }
 .cambub { max-width: 88%; padding: 7px 10px; border-radius: 7px; font-size: .92rem; line-height: 1.35; } .cammsg.cam .cambub { background: #13303a; border-top-left-radius: 4px; } .cammsg.me .cambub { background: #3a2c12; border-top-right-radius: 4px; }

@@ -1,0 +1,2337 @@
+{
+ "_about": "Other ways people ask for each Handbook tip (asks), words that mean the same thing (syn; the first word stands for the rest), and extra questions with their own answers (faq). Used by js/camchat.js. Every question in tests/cam_asks.txt must land.",
+ "asks": {
+  "panel:wards": [
+   "ward",
+   "wards",
+   "what is a ward",
+   "child without parents",
+   "orphan",
+   "orphans",
+   "kids without family",
+   "children alone",
+   "whose kid is that",
+   "kid with no parents",
+   "child with no parents",
+   "kids on their own"
+  ],
+  "panel:guardian": [
+   "guardian",
+   "pick a guardian",
+   "adopt a child",
+   "adopt",
+   "who looks after the kids"
+  ],
+  "panel:homes": [
+   "home",
+   "homes",
+   "bunk",
+   "bunks",
+   "nowhere to live",
+   "nowhere to sleep",
+   "homeless",
+   "no quarters",
+   "where does everyone live",
+   "beds",
+   "housing",
+   "where does everyone sleep",
+   "place to sleep",
+   "sleeping on the floor"
+  ],
+  "panel:rates": [
+   "rates",
+   "rent rate",
+   "room rent",
+   "set rent",
+   "charge rent",
+   "how much rent",
+   "docking fees",
+   "set prices"
+  ],
+  "panel:shoreleave": [
+   "shore leave",
+   "let the crew off",
+   "time off",
+   "day off",
+   "crew holiday",
+   "crew vacation"
+  ],
+  "panel:askrules": [
+   "requests to the captain",
+   "crew keep asking",
+   "too many requests",
+   "answer requests for me",
+   "auto approve",
+   "keep asking for things",
+   "answer for me",
+   "stop asking me"
+  ],
+  "panel:requests": [
+   "request",
+   "requests",
+   "asking for a raise",
+   "wants a raise",
+   "crew request"
+  ],
+  "panel:reneg": [
+   "change pay",
+   "change their rent",
+   "renegotiate",
+   "raise pay",
+   "lower pay",
+   "cut pay",
+   "pay them less",
+   "pay them more",
+   "lower their pay"
+  ],
+  "panel:service": [
+   "join the crew",
+   "enlist someone",
+   "make them crew",
+   "sign someone up",
+   "civilian or crew",
+   "passenger to crew",
+   "relieve of duty",
+   "take off the crew",
+   "discharge"
+  ],
+  "panel:groups": [
+   "groups",
+   "who counts as crew",
+   "difference between crew and residents"
+  ],
+  "panel:notice": [
+   "notice",
+   "give notice",
+   "evict",
+   "kick someone out",
+   "make someone leave",
+   "throw them off the ship",
+   "kick off the ship",
+   "kick someone off",
+   "throw someone out",
+   "get rid of someone"
+  ],
+  "panel:leaving": [
+   "asking to leave",
+   "wants to leave",
+   "quit",
+   "quitting",
+   "resign",
+   "why did they leave",
+   "why did someone leave",
+   "crew leaving",
+   "someone left the ship"
+  ],
+  "panel:lookedit": [
+   "change outfit",
+   "outfit",
+   "clothes",
+   "change clothes",
+   "uniform",
+   "hair",
+   "haircut",
+   "hairstyle",
+   "change appearance",
+   "edit appearance",
+   "how someone looks",
+   "wardrobe",
+   "costume",
+   "makeup",
+   "tattoo",
+   "wearing",
+   "dress",
+   "dress someone",
+   "give her a new look"
+  ],
+  "panel:traits": [
+   "personality",
+   "traits",
+   "what are they like",
+   "trait"
+  ],
+  "panel:habits": [
+   "habit",
+   "habits",
+   "drinking problem",
+   "drinks too much",
+   "drunk",
+   "alcohol",
+   "addicted",
+   "addiction",
+   "smoking",
+   "vape",
+   "vaping",
+   "gambling problem",
+   "stop someone drinking",
+   "get them sober",
+   "rehab",
+   "sober",
+   "get sober",
+   "stop drinking",
+   "drinking"
+  ],
+  "panel:brewing": [
+   "brew",
+   "brewing",
+   "beer",
+   "moonshine",
+   "make alcohol",
+   "still"
+  ],
+  "panel:health": [
+   "health",
+   "heal",
+   "healing",
+   "cure",
+   "treat someone",
+   "hospital",
+   "bandage",
+   "get better",
+   "wounded",
+   "who needs a doctor"
+  ],
+  "panel:relationship": [
+   "relationship",
+   "how two people get on",
+   "rivals",
+   "feud",
+   "hate each other",
+   "fighting each other",
+   "what crew think of each other"
+  ],
+  "panel:mixed": [
+   "mixed",
+   "mixed children",
+   "two different peoples",
+   "half alien"
+  ],
+  "panel:farfamily": [
+   "family on another ship",
+   "long distance family",
+   "family across ships"
+  ],
+  "panel:tank": [
+   "gestation tank",
+   "gestation",
+   "grow a baby",
+   "clone a person",
+   "clone someone",
+   "baby in a tank"
+  ],
+  "panel:tankplan": [
+   "planning a child",
+   "plan a baby",
+   "choose a baby's traits",
+   "have kids",
+   "have children"
+  ],
+  "panel:upload": [
+   "upload a mind",
+   "upload someone",
+   "mind upload",
+   "digital person",
+   "live forever"
+  ],
+  "panel:minds": [
+   "minds",
+   "uploaded minds",
+   "ghost in the machine"
+  ],
+  "panel:companions": [
+   "companion",
+   "companions",
+   "shoulder pet",
+   "little friend"
+  ],
+  "panel:automachs": [
+   "automach",
+   "automachs",
+   "build a robot",
+   "make a robot",
+   "robot crew",
+   "robots work"
+  ],
+  "panel:robotsale": [
+   "buy a robot",
+   "robot for sale",
+   "automach for sale"
+  ],
+  "panel:scrappit": [
+   "scrap pit",
+   "robot fights",
+   "fight robots"
+  ],
+  "panel:pitfight": [
+   "how do i fight in the pit",
+   "pit controls",
+   "pit moves",
+   "pit fight"
+  ],
+  "panel:pitcombo": [
+   "combo",
+   "combos",
+   "combination moves"
+  ],
+  "panel:pitparts": [
+   "pit parts",
+   "upgrade my robot",
+   "robot parts",
+   "my pit robot"
+  ],
+  "panel:pitarenas": [
+   "arena",
+   "arenas",
+   "foundry arena",
+   "compactor"
+  ],
+  "panel:locker": [
+   "locker room",
+   "lockers"
+  ],
+  "panel:pitagain": [
+   "rematch",
+   "fight again"
+  ],
+  "panel:hullrun": [
+   "hull running",
+   "race",
+   "races",
+   "racing",
+   "how do i race"
+  ],
+  "panel:runnerbuild": [
+   "runner",
+   "build a runner",
+   "racing ship",
+   "race car"
+  ],
+  "panel:garage": [
+   "garage",
+   "runner garage",
+   "saved runners"
+  ],
+  "panel:hrcourse": [
+   "course",
+   "courses",
+   "race track",
+   "tracks"
+  ],
+  "panel:hrweapons": [
+   "crates",
+   "race weapons",
+   "weapons in the race"
+  ],
+  "panel:hrclock": [
+   "major move",
+   "minor move",
+   "major and minor moves",
+   "how many moves do i get"
+  ],
+  "panel:tourney": [
+   "tournament",
+   "tournaments",
+   "bracket"
+  ],
+  "panel:slotmachine": [
+   "slots",
+   "slot machine",
+   "slot machines"
+  ],
+  "panel:roulette": [
+   "roulette",
+   "roulette wheel"
+  ],
+  "panel:pitch": [
+   "pitch",
+   "how do i play pitch",
+   "pitch rules"
+  ],
+  "panel:pool": [
+   "pool",
+   "billiards",
+   "pool table",
+   "space pool"
+  ],
+  "panel:cards": [
+   "holdem",
+   "hold'em",
+   "texas holdem",
+   "poker",
+   "blackjack",
+   "card table",
+   "card games"
+  ],
+  "panel:hotdose": [
+   "hot dose",
+   "mutation game",
+   "dose game"
+  ],
+  "panel:gameroom": [
+   "game room",
+   "walk around the bar",
+   "go to the bar",
+   "arcade"
+  ],
+  "panel:jukebox": [
+   "jukebox",
+   "play a song in the bar"
+  ],
+  "panel:tv": [
+   "tv",
+   "watch tv",
+   "put on a video",
+   "youtube in the bar"
+  ],
+  "panel:media": [
+   "music anywhere",
+   "tv anywhere",
+   "pocket tv",
+   "play music"
+  ],
+  "panel:music": [
+   "fleet music",
+   "playlist",
+   "playlists",
+   "share music"
+  ],
+  "panel:films": [
+   "film",
+   "films",
+   "movie",
+   "movies",
+   "training film",
+   "fleet films"
+  ],
+  "panel:bridge": [
+   "walk onto the bridge",
+   "the bridge",
+   "visit the bridge"
+  ],
+  "panel:bridgechair": [
+   "captain's chair",
+   "captains chair",
+   "red alert",
+   "announcement",
+   "announce"
+  ],
+  "panel:quarters": [
+   "my quarters",
+   "captain's quarters",
+   "captains quarters",
+   "my room",
+   "my cabin"
+  ],
+  "panel:aquarium": [
+   "aquarium",
+   "fish tank",
+   "my fish"
+  ],
+  "panel:elsewhere": [
+   "elsewhere",
+   "the elsewhere",
+   "training sim",
+   "training room",
+   "the beach",
+   "beach",
+   "jungle",
+   "maple street",
+   "walk on the beach",
+   "holiday program",
+   "simulator room",
+   "training deck"
+  ],
+  "panel:teams": [
+   "saved team",
+   "saved teams",
+   "save a team",
+   "on call",
+   "temp crew",
+   "temporary workers",
+   "cover for someone away",
+   "same team every time",
+   "favourite team",
+   "temp workers",
+   "temps",
+   "cover a shift"
+  ],
+  "panel:away": [
+   "away team fight",
+   "boarding prototype",
+   "fight on foot",
+   "ground combat",
+   "away team prototype",
+   "close combat"
+  ],
+  "panel:command": [
+   "take command",
+   "command a battle",
+   "fight it myself",
+   "fight the battle myself",
+   "control the battle",
+   "who decides the fight",
+   "crew handled the fight",
+   "fought without me",
+   "crew fought the battle",
+   "fight started without me"
+  ],
+  "panel:intel": [
+   "intel",
+   "scout",
+   "send a scout",
+   "how strong are they",
+   "enemy strength",
+   "what are we up against",
+   "rough intel",
+   "know before we go"
+  ],
+  "panel:asleep": [
+   "sleeping wormhole",
+   "thing at landfall",
+   "wormhole at landfall",
+   "something asleep",
+   "barrier",
+   "edge of the map",
+   "wall around the galaxy",
+   "anomaly",
+   "rift",
+   "wall around the map",
+   "wall in space",
+   "why does the map end"
+  ],
+  "panel:refit": [
+   "refit",
+   "refit a craft",
+   "change parts",
+   "upgrade a shuttle",
+   "missile rack",
+   "tractor beam",
+   "drone bay",
+   "harpoon",
+   "ram prow",
+   "boarding clamp",
+   "ecm",
+   "boosters",
+   "shield on a craft",
+   "paint a craft",
+   "paint my shuttle",
+   "save a build",
+   "ship parts"
+  ],
+  "ship:fleet": [
+   "build a shuttle",
+   "new craft",
+   "build a gunship",
+   "build a freighter",
+   "shipyard",
+   "buy a shuttle"
+  ],
+  "panel:craftcard": [
+   "craft card",
+   "where is a craft"
+  ],
+  "panel:sendcraft": [
+   "send a craft",
+   "send a shuttle",
+   "where can i send a craft",
+   "base a craft"
+  ],
+  "panel:ourships": [
+   "ships away",
+   "craft away",
+   "who is out"
+  ],
+  "panel:flightplan": [
+   "flight plan",
+   "add a stop",
+   "change where it's going"
+  ],
+  "panel:supplyrun": [
+   "supply run",
+   "take supplies to a colony",
+   "send supplies"
+  ],
+  "panel:freight": [
+   "freight",
+   "freight run",
+   "goods between colonies"
+  ],
+  "panel:routes": [
+   "shuttle route",
+   "shuttle routes",
+   "regular route"
+  ],
+  "panel:routehold": [
+   "flight is waiting",
+   "scheduled flight waiting",
+   "why is my flight waiting"
+  ],
+  "panel:guard": [
+   "guard a flight",
+   "escort",
+   "escorts",
+   "protect a supply run",
+   "protect a flight",
+   "protect my supply runs",
+   "guard my ships"
+  ],
+  "panel:sortie": [
+   "plan a rescue",
+   "send help",
+   "answer a distress call",
+   "answer a call"
+  ],
+  "panel:distress": [
+   "distress call",
+   "call for help",
+   "sos",
+   "someone needs help"
+  ],
+  "panel:battles": [
+   "battle stations",
+   "start a battle",
+   "find a fight",
+   "how do battles work",
+   "turn based"
+  ],
+  "panel:battleprep": [
+   "before a battle",
+   "loadout",
+   "ammo",
+   "chaff",
+   "seekers",
+   "missiles before a fight"
+  ],
+  "panel:battlerooms": [
+   "keel lance",
+   "gun pod",
+   "battle rooms",
+   "weapons on the ship"
+  ],
+  "panel:battlerank": [
+   "battle rank",
+   "medal",
+   "medals",
+   "rank in battle"
+  ],
+  "panel:battlereplay": [
+   "replay",
+   "watch a battle again"
+  ],
+  "panel:fleetbattle": [
+   "fight with friends",
+   "battle together",
+   "co-op battle",
+   "fleet battle"
+  ],
+  "panel:interdiction": [
+   "interdiction",
+   "pulled out of warp",
+   "stopped by raiders",
+   "pulled out of transit",
+   "stopped us",
+   "pulled us out",
+   "stopped mid jump"
+  ],
+  "panel:surrender": [
+   "surrender",
+   "give up a fight"
+  ],
+  "panel:attack": [
+   "attack a raider",
+   "hunt raiders",
+   "attack someone"
+  ],
+  "panel:captives": [
+   "captive",
+   "captives",
+   "held by raiders",
+   "get our people back",
+   "ransom",
+   "kidnapped",
+   "took our people",
+   "they took someone",
+   "someone was taken"
+  ],
+  "panel:breakout": [
+   "break someone out",
+   "breakout",
+   "jailbreak",
+   "prison break",
+   "break them out",
+   "break out of jail"
+  ],
+  "panel:prisoner": [
+   "prisoner",
+   "prisoners",
+   "brig",
+   "jail",
+   "what to do with prisoners"
+  ],
+  "panel:incidents": [
+   "visitor trouble",
+   "trouble with visitors",
+   "bar fight",
+   "visitors causing trouble"
+  ],
+  "panel:finds": [
+   "deep space find",
+   "derelict",
+   "what did we find"
+  ],
+  "panel:stoptravel": [
+   "stop the ship",
+   "stop travelling",
+   "stop in deep space",
+   "halt"
+  ],
+  "panel:underway": [
+   "under way",
+   "how long until we arrive"
+  ],
+  "panel:villages": [
+   "village",
+   "villages",
+   "outpost",
+   "trading post"
+  ],
+  "panel:village": [
+   "visit a village"
+  ],
+  "panel:hail": [
+   "hail",
+   "hail a ship",
+   "talk to a ship",
+   "radio"
+  ],
+  "panel:nearby": [
+   "nearby ships",
+   "who is near us",
+   "ships in the system"
+  ],
+  "panel:traffic": [
+   "traffic",
+   "ships on the map"
+  ],
+  "panel:regulars": [
+   "old friends",
+   "regulars"
+  ],
+  "panel:friendsport": [
+   "friends in port",
+   "someone we know is here"
+  ],
+  "panel:relaypod": [
+   "relay pod",
+   "relay pods",
+   "make a relay",
+   "place a relay"
+  ],
+  "panel:colonyrelay": [
+   "relay at a colony",
+   "settlement relay"
+  ],
+  "panel:seedships": [
+   "seed ship",
+   "seed ships"
+  ],
+  "panel:vessels": [
+   "vessel",
+   "vessels",
+   "the other ships"
+  ],
+  "panel:stationrun": [
+   "station when i'm away",
+   "nobody at the helm"
+  ],
+  "panel:stationwatch": [
+   "station watch"
+  ],
+  "panel:hqship": [
+   "headquarters ship",
+   "hq ship"
+  ],
+  "panel:company": [
+   "company",
+   "found a company",
+   "start a company"
+  ],
+  "panel:fronts": [
+   "front",
+   "fronts",
+   "shell business"
+  ],
+  "panel:launder": [
+   "launder",
+   "dirty money",
+   "clean money"
+  ],
+  "panel:holdings": [
+   "holding",
+   "holdings",
+   "own a station"
+  ],
+  "panel:stakes": [
+   "shares",
+   "buy shares",
+   "invest",
+   "stocks"
+  ],
+  "panel:exchange": [
+   "exchange",
+   "exchanges",
+   "stock market"
+  ],
+  "space:market": [
+   "galaxy market",
+   "trade",
+   "prices",
+   "where to sell",
+   "sell stuff"
+  ],
+  "panel:market": [
+   "market",
+   "shop at a station"
+  ],
+  "panel:cargo": [
+   "cargo hold",
+   "cargo space",
+   "hold is full",
+   "more cargo"
+  ],
+  "panel:surplus": [
+   "sell the surplus",
+   "sell extra food",
+   "too much food"
+  ],
+  "panel:board": [
+   "job board",
+   "paid work",
+   "find a job for the ship",
+   "contracts"
+  ],
+  "panel:fjobs": [
+   "our jobs",
+   "jobs we took"
+  ],
+  "panel:engineer": [
+   "engineer",
+   "engineers",
+   "mod a room",
+   "special upgrades"
+  ],
+  "panel:threats": [
+   "threat",
+   "threats",
+   "someone is after us"
+  ],
+  "panel:wanted": [
+   "wanted",
+   "bounty on us",
+   "are we wanted"
+  ],
+  "panel:investigators": [
+   "investigator",
+   "investigators",
+   "police",
+   "trail",
+   "heat"
+  ],
+  "panel:shady": [
+   "smuggle",
+   "smuggling",
+   "black market",
+   "crime",
+   "steal",
+   "illegal"
+  ],
+  "panel:sysfactions": [
+   "who runs this system",
+   "who controls"
+  ],
+  "space:factions": [
+   "faction",
+   "factions",
+   "reputation",
+   "standing"
+  ],
+  "panel:politics": [
+   "politics",
+   "political party",
+   "parties"
+  ],
+  "panel:election": [
+   "election",
+   "elections",
+   "vote",
+   "campaign",
+   "run for office"
+  ],
+  "crew:council": [
+   "council",
+   "council seats",
+   "law",
+   "laws",
+   "edict"
+  ],
+  "panel:money": [
+   "money breakdown",
+   "where does the money go",
+   "losing money",
+   "income",
+   "expenses",
+   "spending too much"
+  ],
+  "crew:economy": [
+   "business",
+   "open a shop",
+   "crew business"
+  ],
+  "crew:leases": [
+   "lease",
+   "tenant",
+   "tenants",
+   "rent out a room",
+   "charter"
+  ],
+  "panel:hours": [
+   "opening hours",
+   "when does the bar open",
+   "what are the hours",
+   "why is nobody at the bar",
+   "why is the bar empty"
+  ],
+  "panel:barnight": [
+   "party",
+   "throw a party",
+   "bar night"
+  ],
+  "panel:visitor": [
+   "guest",
+   "guests",
+   "visitor",
+   "visitors"
+  ],
+  "panel:invite": [
+   "invite guests",
+   "bring people aboard"
+  ],
+  "panel:upqueue": [
+   "upgrade queue",
+   "queue upgrades",
+   "upgrade a room",
+   "upgrade rooms",
+   "level up a room",
+   "make a room better"
+  ],
+  "panel:stores": [
+   "what is it for",
+   "what are resources for",
+   "metals",
+   "crystals",
+   "what do i use",
+   "polymers"
+  ],
+  "panel:buildnow": [
+   "build faster",
+   "finish building now",
+   "speed up building",
+   "hurry construction",
+   "speed up construction",
+   "construction is slow",
+   "building takes too long"
+  ],
+  "ship:mode:hull": [
+   "bigger ship",
+   "make the ship bigger",
+   "expand the ship",
+   "grow the hull",
+   "more space"
+  ],
+  "panel:hullblocks": [
+   "hull blocks",
+   "shape the hull"
+  ],
+  "ship:mode:repair": [
+   "sealed section",
+   "sealed sections",
+   "open sealed rooms",
+   "unlock rooms",
+   "dark rooms"
+  ],
+  "ship:mode:window": [
+   "window",
+   "windows"
+  ],
+  "ship:mode:corridor": [
+   "corridor",
+   "hallway",
+   "connect rooms",
+   "room not connected",
+   "no way in"
+  ],
+  "panel:shipcond": [
+   "ship condition",
+   "rooms wearing out",
+   "maintenance",
+   "wear"
+  ],
+  "ship:ext": [
+   "exterior",
+   "outside of the ship",
+   "paint the ship",
+   "ship colors",
+   "ship colours"
+  ],
+  "panel:room": [
+   "room panel",
+   "staff a room"
+  ],
+  "panel:staffing2": [
+   "staffing board",
+   "who should work where",
+   "fill jobs",
+   "auto assign"
+  ],
+  "crew:staffing": [
+   "staffing",
+   "assign jobs",
+   "put someone to work",
+   "change someone's job"
+  ],
+  "crew:people": [
+   "list of crew",
+   "find a person",
+   "sort the crew",
+   "what are my crew thinking",
+   "whats on their mind"
+  ],
+  "crew:authority": [
+   "authority",
+   "my reputation",
+   "cases to judge",
+   "crime aboard",
+   "punish someone"
+  ],
+  "panel:picker": [
+   "pick people",
+   "picking people"
+  ],
+  "panel:swap": [
+   "swap",
+   "swap people"
+  ],
+  "panel:animals2": [
+   "animals screen",
+   "animals",
+   "look after animals",
+   "name my animals"
+  ],
+  "panel:herds": [
+   "herd",
+   "herds",
+   "breed animals",
+   "breeding",
+   "my animals won't breed"
+  ],
+  "panel:breeds": [
+   "my own breed",
+   "new breed",
+   "name a breed"
+  ],
+  "panel:breedsale": [
+   "sell a breed",
+   "sell animals"
+  ],
+  "panel:pens": [
+   "breeding pen",
+   "pens"
+  ],
+  "panel:pair": [
+   "pick a pair",
+   "choose which animals breed"
+  ],
+  "panel:spliceplan": [
+   "splice",
+   "splicing",
+   "mix two animals",
+   "combine animals",
+   "hybrid",
+   "crossbreed"
+  ],
+  "panel:labjobs": [
+   "lab job",
+   "cross in the lab"
+  ],
+  "panel:labsglance": [
+   "which lab",
+   "what does the lab do",
+   "labs"
+  ],
+  "panel:fertwork": [
+   "infertile",
+   "sterile",
+   "make it fertile"
+  ],
+  "panel:freezer": [
+   "freezer",
+   "frozen samples",
+   "store samples",
+   "gene bank",
+   "freeze samples",
+   "freeze a herd",
+   "freeze"
+  ],
+  "panel:vaultanimals": [
+   "animal sample",
+   "dna sample",
+   "samples"
+  ],
+  "panel:aviary": [
+   "aviary",
+   "birds",
+   "where do birds live"
+  ],
+  "panel:livesin": [
+   "where do animals live",
+   "habitat",
+   "pasture",
+   "barn"
+  ],
+  "panel:work": [
+   "work animals",
+   "working animals",
+   "horse work",
+   "animals that work",
+   "horses do work",
+   "put animals to work"
+  ],
+  "panel:petlife": [
+   "pet",
+   "pets",
+   "get a pet",
+   "adopt a pet"
+  ],
+  "panel:pethome": [
+   "where do pets live",
+   "pet home"
+  ],
+  "panel:parts": [
+   "wool",
+   "milk",
+   "leather",
+   "eggs",
+   "animal parts",
+   "butcher"
+  ],
+  "panel:care": [
+   "feed the animals",
+   "animal care",
+   "animals hungry",
+   "sick animal"
+  ],
+  "panel:loose": [
+   "loose animal",
+   "escaped animal",
+   "something's loose",
+   "animal escaped"
+  ],
+  "panel:crate": [
+   "animal in a crate",
+   "waiting for a home"
+  ],
+  "panel:lifesigns": [
+   "life signs",
+   "new species",
+   "unknown animal"
+  ],
+  "panel:strain": [
+   "exposure",
+   "mutation",
+   "mutations",
+   "mutant",
+   "strain",
+   "is mutation bad"
+  ],
+  "panel:chart": [
+   "mutation chart",
+   "what mutation will i get",
+   "which exposure does what"
+  ],
+  "panel:doses": [
+   "dose",
+   "doses",
+   "dose level",
+   "expose someone"
+  ],
+  "panel:trials": [
+   "volunteer trial",
+   "trial",
+   "trials",
+   "test on people"
+  ],
+  "panel:volatile": [
+   "volatile",
+   "going volatile",
+   "unstable"
+  ],
+  "panel:monsters": [
+   "monster",
+   "monsters",
+   "monster aboard",
+   "turned into a monster"
+  ],
+  "panel:protocols": [
+   "protocol",
+   "protocols"
+  ],
+  "space:codex": [
+   "codex",
+   "discoveries",
+   "catalogue"
+  ],
+  "space:peoples": [
+   "alien",
+   "aliens",
+   "peoples",
+   "meet aliens",
+   "recruit an alien"
+  ],
+  "panel:neighbours": [
+   "neighbour",
+   "neighbours",
+   "colony next door"
+  ],
+  "space:colonies": [
+   "found a colony",
+   "start a colony",
+   "settle a planet",
+   "new colony"
+  ],
+  "space:colony": [
+   "colony screen",
+   "run a colony",
+   "colony buildings",
+   "grow a colony"
+  ],
+  "log:records": [
+   "record",
+   "records",
+   "best scores",
+   "stats"
+  ],
+  "panel:fleetboard": [
+   "fleet leaderboard",
+   "leaderboard"
+  ],
+  "log:chal": [
+   "challenge",
+   "challenges",
+   "daily challenge"
+  ],
+  "panel:fleetchal": [
+   "fleet challenge",
+   "fleet challenges"
+  ],
+  "log:stories": [
+   "story",
+   "stories"
+  ],
+  "panel:storylines": [
+   "storyline",
+   "storylines"
+  ],
+  "log:paper": [
+   "newspaper",
+   "daily gale"
+  ],
+  "log:handbook": [
+   "handbook",
+   "manual"
+  ],
+  "panel:mainmenu": [
+   "main menu",
+   "title screen"
+  ],
+  "panel:slots": [
+   "save slot",
+   "save slots",
+   "load a save",
+   "another save",
+   "switch saves",
+   "where are my saves",
+   "my saves"
+  ],
+  "panel:drive": [
+   "google drive",
+   "back up my save",
+   "cloud save",
+   "fleet drive"
+  ],
+  "panel:memory": [
+   "remembered",
+   "kept things"
+  ],
+  "panel:keys": [
+   "key",
+   "keys",
+   "hotkeys",
+   "keyboard shortcuts",
+   "controls",
+   "change controls"
+  ],
+  "panel:photo": [
+   "photo mode",
+   "take a picture",
+   "screenshot"
+  ],
+  "panel:photos": [
+   "my photos",
+   "photo album",
+   "saved photos"
+  ],
+  "panel:liveview": [
+   "live view",
+   "corner picture",
+   "mini view"
+  ],
+  "panel:follow": [
+   "follow a friend",
+   "go where they go"
+  ],
+  "panel:livevoice": [
+   "voice chat",
+   "live voice",
+   "microphone",
+   "talk to friends"
+  ],
+  "panel:voice": [
+   "voice note",
+   "voice notes",
+   "record a message"
+  ],
+  "panel:galenet": [
+   "gale net",
+   "message a friend",
+   "text a friend",
+   "chat with friends"
+  ],
+  "panel:fleetgames": [
+   "play with friends",
+   "multiplayer games",
+   "games with my fleet"
+  ],
+  "panel:watchfriend": [
+   "watch a friend",
+   "see a friend's ship"
+  ],
+  "panel:barinvite": [
+   "invite friends",
+   "invite a friend to the bar"
+  ],
+  "panel:activegames": [
+   "active games",
+   "join a game"
+  ],
+  "panel:roomfleet": [
+   "friends in the game room"
+  ],
+  "space:comms": [
+   "fleet sheet",
+   "comms"
+  ],
+  "panel:shipdrop": [
+   "supplies from a station",
+   "station sent supplies"
+  ],
+  "panel:ferry": [
+   "give a ship away",
+   "send a ship to a friend",
+   "gift a craft",
+   "gift a ship",
+   "give my friend a ship",
+   "give away a ship"
+  ],
+  "panel:whatsnew": [
+   "what's new",
+   "patch notes",
+   "latest update"
+  ],
+  "panel:screens3d": [
+   "live screens"
+  ],
+  "panel:gamemenu": [
+   "menu in a room"
+  ],
+  "panel:links": [
+   "tap a name"
+  ],
+  "panel:camchat": [
+   "how do i use cam",
+   "what can cam do"
+  ],
+  "panel:inbox": [
+   "inbox",
+   "needs you"
+  ],
+  "panel:updates": [
+   "update the game",
+   "refresh",
+   "new version"
+  ],
+  "panel:tvmode": [
+   "tv only for me",
+   "just me"
+  ],
+  "panel:groundhq": [
+   "ground headquarters"
+  ],
+  "panel:comealong": [
+   "come alongside"
+  ],
+  "panel:penview": [
+   "see my animals"
+  ],
+  "panel:atglance": [
+   "what are the herds doing"
+  ],
+  "panel:protos": [
+   "try early",
+   "try something new",
+   "what can i test"
+  ],
+  "h24": [
+   "where are my ships",
+   "where are all my ships",
+   "list my craft"
+  ],
+  "g3": [
+   "what do i do now",
+   "what should i be doing",
+   "im lost"
+  ],
+  "h11": [
+   "make people happy",
+   "keep the crew happy",
+   "cheer everyone up"
+  ],
+  "g8": [
+   "where are we",
+   "what system is this"
+  ],
+  "h48": [
+   "turn off a system",
+   "switch something off"
+  ]
+ },
+ "syn": [
+  [
+   "kid",
+   "kids",
+   "child",
+   "children",
+   "youngster"
+  ],
+  [
+   "doctor",
+   "medic",
+   "physician"
+  ],
+  [
+   "ship",
+   "vessel"
+  ],
+  [
+   "cash",
+   "credits",
+   "money",
+   "coin"
+  ],
+  [
+   "shuttle",
+   "craft"
+  ],
+  [
+   "crew",
+   "crewman",
+   "crewmate",
+   "staff"
+  ],
+  [
+   "raider",
+   "raiders",
+   "pirate",
+   "pirates",
+   "bandit"
+  ],
+  [
+   "colony",
+   "settlement"
+  ],
+  [
+   "quarters",
+   "bedroom",
+   "bedrooms"
+  ],
+  [
+   "clothes",
+   "clothing",
+   "outfit",
+   "outfits"
+  ],
+  [
+   "fight",
+   "combat",
+   "battle"
+  ],
+  [
+   "robot",
+   "robots",
+   "droid",
+   "android",
+   "bot"
+  ],
+  [
+   "broken",
+   "damaged",
+   "busted"
+  ],
+  [
+   "animal",
+   "animals",
+   "critter",
+   "beast",
+   "livestock"
+  ],
+  [
+   "upgrade",
+   "improve",
+   "better"
+  ],
+  [
+   "sad",
+   "unhappy",
+   "miserable",
+   "depressed"
+  ],
+  [
+   "mad",
+   "angry",
+   "furious"
+  ],
+  [
+   "leave",
+   "left",
+   "leaving",
+   "quit"
+  ],
+  [
+   "sell",
+   "selling"
+  ],
+  [
+   "buy",
+   "purchase"
+  ],
+  [
+   "delete",
+   "remove"
+  ],
+  [
+   "picture",
+   "photo",
+   "screenshot"
+  ],
+  [
+   "friend",
+   "friends",
+   "mate",
+   "mates",
+   "buddy"
+  ],
+  [
+   "planet",
+   "world"
+  ],
+  [
+   "job",
+   "jobs",
+   "work",
+   "duty"
+  ],
+  [
+   "food",
+   "meal",
+   "meals"
+  ],
+  [
+   "eat",
+   "eating"
+  ],
+  [
+   "dead",
+   "died",
+   "death",
+   "die"
+  ],
+  [
+   "mutation",
+   "mutations",
+   "mutant",
+   "mutate"
+  ],
+  [
+   "marry",
+   "married",
+   "marriage",
+   "wedding"
+  ],
+  [
+   "pregnant",
+   "pregnancy",
+   "expecting"
+  ],
+  [
+   "drunk",
+   "drinking",
+   "alcohol",
+   "booze"
+  ],
+  [
+   "wormhole",
+   "anomaly"
+  ]
+ ],
+ "faq": [
+  {
+   "id": "q_promote",
+   "cat": "help",
+   "q": [
+    "promote",
+    "promotion",
+    "promote someone",
+    "first officer",
+    "second in command",
+    "department head",
+    "put someone in charge",
+    "make someone an officer",
+    "next captain",
+    "give someone a higher rank"
+   ],
+   "a": [
+    "Three kinds of “in charge” here. Fleet crew rise in rank with time and skill (Crew → People → Fleet). Department heads and duties are in Crew → Staffing. Council seats are won at elections (Crew → Council)."
+   ],
+   "go": "crew:people"
+  },
+  {
+   "id": "q_wake",
+   "cat": "help",
+   "q": [
+    "wake someone",
+    "wake people",
+    "wake up crew",
+    "wake a sleeper",
+    "get someone out of cryo",
+    "thaw someone"
+   ],
+   "a": [
+    "Open the Manifest, tap a sleeper and wake them. It costs 3 food and a little medicine, and takes a few days (less with a med bay). Everyone awake needs food, water and air, so wake for a reason."
+   ],
+   "go": "manifest"
+  },
+  {
+   "id": "q_wontwake",
+   "cat": "help",
+   "q": [
+    "cant wake",
+    "cannot wake",
+    "wont wake",
+    "cant wake anyone",
+    "why cant i wake"
+   ],
+   "a": [
+    "Usually food or medicine: waking costs 3 food and 2 or 3 medicine. Ask me “why can’t I wake” and their name, and I’ll look it up."
+   ],
+   "go": "manifest"
+  },
+  {
+   "id": "q_heal",
+   "cat": "help",
+   "q": [
+    "someone is hurt",
+    "heal someone",
+    "treat an injury",
+    "injured crew"
+   ],
+   "a": [
+    "Hurt people mend slowly on their own. A working med bay with someone on medical duty makes it much faster. Crew → Health shows who needs it."
+   ],
+   "go": "crew:health"
+  },
+  {
+   "id": "q_fuel",
+   "cat": "help",
+   "q": [
+    "get fuel",
+    "more fuel",
+    "find fuel",
+    "make fuel",
+    "refuel",
+    "out of fuel",
+    "where do i get fuel"
+   ],
+   "a": [
+    "Fuel comes from gas giants, ice worlds and trade (Space → Operations and Market). Someone on fuel handling can also mix it from chemicals. If we’re truly stuck, call for help on Space → Comms."
+   ],
+   "go": "missions:missions"
+  },
+  {
+   "id": "q_visitword",
+   "cat": "help",
+   "q": [
+    "visit a friends ship",
+    "visit my friend",
+    "go to a friends ship",
+    "see my friends ship",
+    "go aboard a friends ship"
+   ],
+   "a": [
+    "Space → Comms lists everyone in your fleet. Open their ship and choose Visit. They can come aboard ours the same way."
+   ],
+   "go": "missions:comms"
+  },
+  {
+   "id": "q_joinfleet",
+   "cat": "help",
+   "q": [
+    "join a fleet",
+    "set up a fleet",
+    "connect with friends",
+    "play with a friend",
+    "start a fleet",
+    "fleet link",
+    "fleet password",
+    "how do i add a friend",
+    "join my friends fleet"
+   ],
+   "a": [
+    "Space → Comms → the fleet section. One person sets up the fleet sheet, then shares the link and password with friends. Everyone on the same link is one fleet."
+   ],
+   "go": "missions:comms"
+  },
+  {
+   "id": "q_battlewhy",
+   "cat": "help",
+   "q": [
+    "why did i lose the battle",
+    "keep losing battles",
+    "losing fights",
+    "win more battles",
+    "how do i win a battle"
+   ],
+   "a": [
+    "Three things win fights: knowing what’s coming (send a scout), the right loadout before it starts, and skilled people at the helm and the guns. If the odds look bad, bring escorts or say no. That’s allowed."
+   ],
+   "go": "missions:missions"
+  },
+  {
+   "id": "q_deaths",
+   "cat": "help",
+   "q": [
+    "someone died",
+    "why did they die",
+    "who died",
+    "how did they die",
+    "memorial",
+    "crew died"
+   ],
+   "a": [
+    "Their own page says how it happened, and the Log has the day. I keep them too."
+   ],
+   "go": "log"
+  },
+  {
+   "id": "q_undo",
+   "cat": "help",
+   "q": [
+    "undo",
+    "take it back",
+    "i made a mistake",
+    "undo a room",
+    "remove a room",
+    "delete a room",
+    "demolish",
+    "tear down a room"
+   ],
+   "a": [
+    "In Ship → Build, Undo takes back your last change. To remove a room later, open its panel and choose Take it apart: you get half the materials back."
+   ],
+   "go": "ship:build"
+  },
+  {
+   "id": "q_moveroom",
+   "cat": "help",
+   "q": [
+    "move a room",
+    "rotate a room",
+    "swap two rooms",
+    "rearrange rooms"
+   ],
+   "a": [
+    "Open the room’s panel: Move is at the bottom, next to Copy."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "q_slow",
+   "cat": "help",
+   "q": [
+    "game is slow",
+    "lag",
+    "laggy",
+    "choppy",
+    "running slow",
+    "phone gets hot",
+    "battery drain",
+    "low graphics",
+    "graphics quality",
+    "frame rate"
+   ],
+   "a": [
+    "Menu → Settings → Light 3D graphics (no shadows, lower resolution) is the big one for phones. Still slow? Flat 2D graphics turns 3D off altogether. Closing the live view helps too."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "q_nosound",
+   "cat": "help",
+   "q": [
+    "no sound",
+    "cant hear anything",
+    "sound not working",
+    "no music",
+    "mute",
+    "turn off sound",
+    "turn off music",
+    "too loud",
+    "turn off the music",
+    "music off"
+   ],
+   "a": [
+    "Menu → Settings has the sound switches and volumes. On an iPhone, also check the silent switch on its side."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "q_hidecam",
+   "cat": "help",
+   "q": [
+    "hide cam",
+    "turn cam off",
+    "move cam",
+    "get rid of the cam button",
+    "cam button in the way"
+   ],
+   "a": [
+    "I drag: put me anywhere. If you’d rather not see me at all, Menu → Settings has a switch for the CAM chat pill. I’ll be fine."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "q_access",
+   "cat": "help",
+   "q": [
+    "color blind",
+    "colour blind",
+    "colorblind",
+    "bigger text",
+    "larger text",
+    "screen reader",
+    "reduce motion",
+    "motion sick",
+    "makes me dizzy",
+    "high contrast",
+    "captions",
+    "subtitles"
+   ],
+   "a": [
+    "Menu → Settings, under Seeing, hearing and controls: larger text, colours that suit your eyes, captions and reduced motion. Everything in a 3D room is also in a plain list, so nothing needs good aim."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "q_newgame",
+   "cat": "help",
+   "q": [
+    "new game",
+    "start over",
+    "restart the game",
+    "begin again",
+    "wipe my save",
+    "delete my save"
+   ],
+   "a": [
+    "Save a named copy first (Menu → Save), then start again from the main menu. Your named copies stay put."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "q_otherdevice",
+   "cat": "help",
+   "q": [
+    "play on another device",
+    "move my save to my phone",
+    "move my save to my computer",
+    "use my save on another device",
+    "transfer save",
+    "same save on phone and computer",
+    "use my save on my phone",
+    "play on my phone",
+    "play on my computer"
+   ],
+   "a": [
+    "Menu → Save: export a file and import it on the other device. If your fleet has a Drive set up, that can carry it too. Play on one at a time, or the newer copy wins."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "q_time",
+   "cat": "help",
+   "q": [
+    "how fast does time pass",
+    "does time pass when im gone",
+    "does the game run when closed",
+    "offline",
+    "while i was away",
+    "how long is a day",
+    "how fast does time go",
+    "how fast is time",
+    "real time"
+   ],
+   "a": [
+    "Time keeps going while you’re away, up to a limit, and I hold off the worst until you’re back. Life speed (real minutes per game day) is in Menu → Settings."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "q_kidjobs",
+   "cat": "help",
+   "q": [
+    "can kids work",
+    "can children work",
+    "when do kids grow up",
+    "kids growing up",
+    "how old do children have to be to work"
+   ],
+   "a": [
+    "At 14 they can start an apprenticeship: put them on Training duty. Before that it’s school. They’re grown at 18."
+   ],
+   "go": "crew:people"
+  },
+  {
+   "id": "q_pregnant",
+   "cat": "help",
+   "q": [
+    "pregnant",
+    "pregnancy",
+    "having a baby",
+    "when is the baby due",
+    "how do babies happen",
+    "childbirth"
+   ],
+   "a": [
+    "Couples decide that for themselves, though a private room and a good mood help. Their page shows when a baby is due. A Med Bay with someone on duty makes the day much safer."
+   ],
+   "go": "crew:people"
+  },
+  {
+   "id": "q_match",
+   "cat": "help",
+   "q": [
+    "match two people",
+    "get two people together",
+    "set them up",
+    "make them fall in love",
+    "matchmaker",
+    "play matchmaker"
+   ],
+   "a": [
+    "You can’t order it. You can give them the same shift, the same mess hall and time off together. Open either one’s page to see how things stand. I have no comment on who."
+   ],
+   "go": "crew:people"
+  },
+  {
+   "id": "q_bestroom",
+   "cat": "help",
+   "q": [
+    "which room should i build next",
+    "what should i build",
+    "what room do i need",
+    "what to build next",
+    "what rooms do i need"
+   ],
+   "a": [
+    "Go by what’s short: air first, then food, water and power, then beds. Once those hold steady: a med bay and a fabricator, then something fun. Ask me “why is air low” and I’ll look at the real numbers."
+   ],
+   "go": "ship:build"
+  },
+  {
+   "id": "q_research",
+   "cat": "help",
+   "q": [
+    "research",
+    "get research",
+    "research points",
+    "spend research",
+    "what is research for",
+    "unlock"
+   ],
+   "a": [
+    "A lab with people on research makes it. Upgrades, some rooms, craft parts and the odd breakthrough all cost it."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "q_expandcrew",
+   "cat": "help",
+   "q": [
+    "get more people",
+    "more crew",
+    "recruit",
+    "hire crew",
+    "find new crew",
+    "need more workers",
+    "hire someone",
+    "hire"
+   ],
+   "a": [
+    "Wake sleepers from the Manifest, rescue survivors from wrecks, recruit at stations and villages, or build an AutoMach. Temp crew covers a gap for a few days."
+   ],
+   "go": "manifest"
+  },
+  {
+   "id": "q_ship3d",
+   "cat": "help",
+   "q": [
+    "see the ship in 3d",
+    "3d view",
+    "look at the ship",
+    "walk around the ship",
+    "first person",
+    "walk around"
+   ],
+   "a": [
+    "Ship shows the deck, and the live view shows the whole ship in space. You can walk around the Bridge, your quarters, the Game Room and the Elsewhere: open the room and choose Walk in or Step inside."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "q_oddsmission",
+   "cat": "help",
+   "q": [
+    "mission odds",
+    "why did the mission fail",
+    "mission failed",
+    "missions keep failing",
+    "better odds on a mission",
+    "improve mission odds"
+   ],
+   "a": [
+    "The mission sheet lists what helps and what hurts before you send anyone. The usual fixes: people with the right skill, a healthy team, supplies packed, and knowing the place first."
+   ],
+   "go": "missions:missions"
+  },
+  {
+   "id": "q_marks",
+   "cat": "help",
+   "q": [
+    "landing stage",
+    "boarding a ship",
+    "board a ship",
+    "board an enemy ship",
+    "get boarded",
+    "raiders come aboard",
+    "boarding"
+   ],
+   "a": [
+    "Not in the real game yet. There’s a practice version of a fight on foot: Menu → Prototypes → Away team. Nothing in it touches this ship."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "q_rename",
+   "cat": "help",
+   "q": [
+    "rename",
+    "rename the ship",
+    "change the ships name",
+    "rename a craft",
+    "rename someone",
+    "change a name",
+    "nickname"
+   ],
+   "a": [
+    "Craft: on the craft’s card in Ship → Fleet. The ship itself: Ship → Exterior → Paint and name. Herds: on their card in Crew → Animals."
+   ],
+   "go": "ship:fleet"
+  },
+  {
+   "id": "q_heat",
+   "cat": "help",
+   "q": [
+    "ship is too hot",
+    "running hot",
+    "too hot",
+    "too cold",
+    "overheating",
+    "ship is overheating",
+    "cool the ship down",
+    "heat"
+   ],
+   "a": [
+    "Rooms and people make heat, and the hull sheds it. Too hot, and every room slows down. A water reservoir, cooling parts on the outside, or simply more hull all help."
+   ],
+   "go": "ship:ext"
+  },
+  {
+   "id": "q_gift",
+   "cat": "help",
+   "q": [
+    "give someone a gift",
+    "give a present",
+    "gift for a crew member",
+    "give a bonus",
+    "pay a bonus"
+   ],
+   "a": [
+    "Open their page: gifts and bonuses are with the things you can do for them. It helps a mood, and it helps what they think of you."
+   ],
+   "go": "crew:people"
+  },
+  {
+   "id": "q_sendmoney",
+   "cat": "help",
+   "q": [
+    "send money to a friend",
+    "send credits to a friend",
+    "send a gift to a friend",
+    "trade with a friend",
+    "send crew to a friend"
+   ],
+   "a": [
+    "Space → Comms: open their ship and send a gift or offer a trade. Supplies, credits and even crew can go across."
+   ],
+   "go": "missions:comms"
+  },
+  {
+   "id": "q_firejob",
+   "cat": "help",
+   "q": [
+    "fire someone",
+    "fire a crew member",
+    "take someone off a job",
+    "remove someone from their job",
+    "sack someone"
+   ],
+   "a": [
+    "Crew → Staffing: take them off the job, or give them another. To have them leave the ship altogether, use Give notice on their page."
+   ],
+   "go": "crew:staffing"
+  },
+  {
+   "id": "q_skip",
+   "cat": "help",
+   "q": [
+    "skip time",
+    "skip ahead",
+    "make time go faster",
+    "speed up time",
+    "fast forward"
+   ],
+   "a": [
+    "The speed buttons at the top go up to 8×. Life speed in Menu → Settings changes how long a day takes at 1×. There’s no skipping whole days: too much can go wrong while nobody’s looking."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "q_trophy",
+   "cat": "help",
+   "q": [
+    "trophy",
+    "trophies",
+    "get trophies",
+    "trophy shelf"
+   ],
+   "a": [
+    "Big moments earn trophies: battles won, great finds, firsts. They fill the shelves in your quarters by themselves, and you can put one in any room from its panel, under Decor."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "q_decor",
+   "cat": "help",
+   "q": [
+    "decorate",
+    "decorate a room",
+    "decor",
+    "furniture",
+    "make a room nicer",
+    "posters",
+    "plants in a room",
+    "rugs"
+   ],
+   "a": [
+    "Open a room’s panel: Decor is near the bottom. Each piece lifts whoever works or lives there. Windows and a new finish are in the same place."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "q_tired",
+   "cat": "help",
+   "q": [
+    "crew is tired",
+    "everyone is tired",
+    "exhausted",
+    "no sleep",
+    "not sleeping",
+    "overworked"
+   ],
+   "a": [
+    "Tired people need a bed of their own, shifts that leave room for sleep, and a day off. If one job has only one person on it, put a second there and they’ll take turns."
+   ],
+   "go": "crew:staffing"
+  },
+  {
+   "id": "q_winrace",
+   "cat": "help",
+   "q": [
+    "win a race",
+    "get faster in a race",
+    "race tips",
+    "how to win at hull running"
+   ],
+   "a": [
+    "Look at each way’s time and crash risk, and prefer the ones your runner opens (✓). Push on the safe stretches, never redline when you’re already hot, and use a minor move every turn."
+   ],
+   "go": "ship"
+  },
+  {
+   "id": "q_quit",
+   "cat": "help",
+   "q": [
+    "quit the game",
+    "close the game",
+    "exit the game",
+    "leave the game",
+    "stop playing"
+   ],
+   "a": [
+    "Just close it. The game saves itself, and I keep the lights on. Menu → Save first if you want to be sure."
+   ],
+   "go": "menu"
+  },
+  {
+   "id": "q_tame",
+   "cat": "help",
+   "q": [
+    "tame an animal",
+    "taming",
+    "make an animal friendly",
+    "domesticate"
+   ],
+   "a": [
+    "New animals start wild. People on taming duty and good care bring them round over time; once a herd is tame it gives eggs, milk, wool and so on."
+   ],
+   "go": "crew:animals"
+  },
+  {
+   "id": "q_medicine",
+   "cat": "help",
+   "q": [
+    "get medicine",
+    "more medicine",
+    "out of medicine",
+    "make medicine",
+    "need medicine"
+   ],
+   "a": [
+    "Someone on making medicine in the med bay produces it, and markets sell it. Waking people and treating the sick are what use it up."
+   ],
+   "go": "crew:health"
+  },
+  {
+   "id": "q_crewfight",
+   "cat": "help",
+   "q": [
+    "crew fighting",
+    "stop crew fighting",
+    "fight between crew",
+    "someone attacked someone",
+    "arrest someone",
+    "arrest",
+    "lock someone up",
+    "a fight broke out"
+   ],
+   "a": [
+    "Security on patrol stops most trouble before it starts. When something does happen, it lands in Crew → Authority as a case, and you decide what follows, the brig included. Two people who can’t stand each other do better on different shifts."
+   ],
+   "go": "crew:authority"
+  },
+  {
+   "id": "q_security",
+   "cat": "help",
+   "q": [
+    "what do security people do",
+    "security team",
+    "what is security for",
+    "do i need security"
+   ],
+   "a": [
+    "They patrol, break up fights, catch thieves and hold the brig. In a boarding or a raid they’re the ones in the way."
+   ],
+   "go": "crew:staffing"
+  },
+  {
+   "id": "q_governor",
+   "cat": "help",
+   "q": [
+    "governor",
+    "who is the governor",
+    "pick a governor",
+    "colony leader"
+   ],
+   "a": [
+    "Each colony can have a governor who runs things day to day. Space → Colonies, open the colony, and pick from the people who live there."
+   ],
+   "go": "missions:colonies"
+  },
+  {
+   "id": "q_crops",
+   "cat": "help",
+   "q": [
+    "grow crops",
+    "grow food",
+    "plant crops",
+    "gardening"
+   ],
+   "a": [
+    "Hydroponics grows food by itself, slowly. Put people on Tending crops and it makes a lot more. A fish tank helps too."
+   ],
+   "go": "crew:staffing"
+  },
+  {
+   "id": "q_galaxy",
+   "cat": "help",
+   "q": [
+    "another galaxy",
+    "get to another galaxy",
+    "other galaxies",
+    "go to a friends galaxy"
+   ],
+   "a": [
+    "By portal. When your fleet has a second galaxy, its portal shows on the star map, and once we’ve been linked it stays open."
+   ],
+   "go": "missions:map"
+  }
+ ]
+}

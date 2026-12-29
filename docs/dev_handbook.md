@@ -110,5 +110,5 @@ Before pushing, check:
   - Item use is in `goUse`, the nearest-item pick in `nearest0`, seats in `seatFree`, `seatUsed` and `standSpot`, and NPC paths in `findPath`.
   - The room TV is `tvStart`, `tvFilm` and `tvPanel`.
 - `js/films.js`: Fleet Films. The scene sets are `SETS.*` and the scripts are in `data/films.json`.
-- `js/camchat.js` + `data/cam_chat.json`: CAM chat.
+- `js/camchat.js` + `data/cam_chat.json` + `data/cam_asks.json`: CAM chat. `js/camwhy.js`: his "why" and "how do I fix it" answers, read from the save. **When you add a feature, add a line of other ways to ask for its tip in `cam_asks.json` and a couple of real questions to `tests/cam_asks.txt`** (the browser test asks CAM every one). Mat’s 📋 list of missed questions goes in the same way.
 - `hub/Code.gs`: the fleet hub. Tell Mat before changing it.

@@ -31,7 +31,7 @@ Updated: Dec 28, 2026 (v0.346).
 - **STOP after v0.316: Mat and his partner test** (match timing, undo, the garage).
 
 ## The new look, what's left (GO Dec 28 17:38; built as v0.341 to v0.346)
-1. **STOP: Mat tests v0.341 to v0.346.** Then fixes, alien bodies, and the overnight run (CAM answers, film library, new films, trailer last).
+1. Mat’s test notes on v0.341 to v0.346, as they come. Later: alien bodies, the film library and new films (need his topic list and one approved sample), and the trailer last of all (after the Eye). CAM’s answers are done (v0.356).
 
 Later, not in this run:
 - **Pool, a second visual pass:** already 3D, but made before the current standard. Rules and feel stay the same.

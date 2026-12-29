@@ -344,6 +344,14 @@ _js = ''.join(open(os.path.join(os.path.dirname(D.rstrip('/')) or '.', 'js', f),
 _tk = _js[_js.find('const TIPKEYS = {'):]; _tk = _tk[:_tk.find('};')] if 'const TIPKEYS' in _js else ''
 for k in sorted(set(_re.findall(r"\btip\('([a-z:_]+)'", _js)) | set(_re.findall(r"'([a-z_]+:[a-z_:]+)'", _tk))):
     if k not in tids: err.append(f"tips: the game shows tip '{k}' but tips.json has no entry for it")
+# v0.356: every "other way to ask" belongs to a tip or an answer CAM has
+cc = J('cam_chat.json'); ca = J('cam_asks.json'); cids = {i['id'] for i in cc['intents']} | {i['id'] for i in ca['faq']}
+for k, v in ca['asks'].items():
+    if k not in tids and k not in cids: err.append(f"cam_asks: '{k}' is not a tip or an answer")
+    if not v or any(not x.strip() for x in v): err.append(f"cam_asks: '{k}' has an empty phrase")
+for f in ca['faq']:
+    if not f.get('q') or not f.get('a'): err.append(f"cam_asks: answer '{f.get('id')}' needs questions and an answer")
+if len(cids) != len(cc['intents']) + len(ca['faq']): err.append('cam_asks: two answers share an id')
 for k in [x for x in tj['fixes'] if not x.startswith('_')]:
     for r in tj['fixes'][k]['rooms']:
         if r not in {x['id'] for x in rooms}: err.append(f'tips: fix for {k} names unknown room {r}')
