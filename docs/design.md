@@ -826,3 +826,10 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 
 ## Animals in their homes (v0.346)
 - `js/penview.js` (`PENVIEW.view`) is the live picture at the top of the Animals tab. One view is kept and handed from redraw to redraw (`penShow` in `js/ui/animals.js`); it sleeps off screen and lets go of the graphics card a few seconds after the tab closes. Homes: `land`, `water`, `air`, matching `SIM.habitat`. It shows up to 8 animals (5 on small screens), never more than there are. Setting `penView`. It never touches the ship.
+
+## Mission intel and the first strange signs (v0.347)
+- **Engine:** `js/intel.js`, data `data/intel.json`, screen parts `js/ui/intel.js`, switch `intel`. Keys: `d:` a distress call, `h:` the danger coming at us, `j:` a bounty or defence job, `c:` raiders on the ground (contracts).
+- **Three levels:** Unknown, Rough, Clear. Sensors set the start (less for another system in range); a sweep (`scan`) raises it one level and uses the sensors, one at a time; a scout (`S.sorties` with kind `scout`: one craft, one pilot) makes it clear. Having looked adds 3 or 6 points to the odds.
+- **What the card says is what's there:** `foes(key)` turns a strength number into the same list of ships every time, and a bounty or defence battle uses that list (`setup.foes` in `js/battle.js`).
+- **Worlds, creatures and peoples** use what scans already found (`placeIntel`).
+- **Strange signs:** `js/riftmap.js` draws the edge of the cluster and the sleeping knot at Landfall; words in `data/rift.json`; switch `riftSigns`. Scenery until the Rift opens.

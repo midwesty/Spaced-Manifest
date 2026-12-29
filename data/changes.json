@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.347.0",
+   "date": "Dec 29, 2026",
+   "title": "Know before you go, and something asleep at Landfall",
+   "items": [
+    "Intel. Before you go, the game tells you what it knows about trouble: who, how many, and what shape they're in. Three levels: Unknown, Rough, Clear. It's on mission planning, calls for help, bounties, raider bases, and raiders heading for the ship.",
+    "Scan first sweeps with the ship's sensors, one thing at a time. Send a scout flies one craft and one pilot ahead to look. Having looked adds a few points to your odds.",
+    "What the card counts is what you'll meet: a bounty fight has exactly those ships.",
+    "The star map lists what's waiting in each system.",
+    "Something is asleep out past the last world at Landfall. You can listen to it once a day.",
+    "A faint, uneven edge now runs all the way round the cluster on the star map, brightest where your sensors reach."
+   ]
+  },
+  {
    "v": "v0.346.0",
    "date": "Dec 28, 2026",
    "title": "animals in their homes",

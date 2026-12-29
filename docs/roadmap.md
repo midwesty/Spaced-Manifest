@@ -43,10 +43,10 @@ Later, not in this run:
 Leave alone: the jukebox's neon look and the Daily Gale's newspaper look (the panels and menus around them match the rest). Poojectile stays exactly as it is.
 Flat 2D mode stays as it is.
 
-## The endgame batch (scoping with Mat since Dec 29; not greenlit)
+## The endgame batch (stage A greenlit Dec 29, 10:29; stop before boarding)
 Battles in the main game, fleet craft builder, circuits, away teams, the Rift, the outer region, the ancient station and the Eye. What's settled so far is in `decisions.md` (Dec 29).
 - Mockups: `archive/mockups/endgame/` (pictures and their source).
-- **Proposed order, not greenlit.** A, daytime: intel (with the Landfall tease), Take Command for the Gale's own fights, captures, saved teams with On call and Temp crew, away-team prototype, Mat tests. A, overnight: ship models, refit screen, parts in use (and Take Command for fights with only fleet ships), the Elsewhere. B: boarding both ways, stakes. C: the anomaly and relics, Rift Drive, the barrier and Shallows, four pockets, STOP. D: the station, the Ark wreck, sections and Echoes, grafting at home, the Deep Reach, STOP. E: the Eye, deep runs. Then alien bodies, CAM answers, films, circuits.
+- **Order.** A, building now: Take Command for the Gale's own fights, captures, saved teams with On call and Temp crew, away-team prototype, ship models, refit screen, parts in use (and Take Command for fights with only fleet ships), the Elsewhere. B: boarding both ways, stakes. C: the anomaly and relics, Rift Drive, the barrier and Shallows, four pockets, STOP. D: the station, the Ark wreck, sections and Echoes, grafting at home, the Deep Reach, STOP. E: the Eye, deep runs. Then alien bodies, CAM answers, films, circuits.
 
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
 For a night when Mat can't test or scope: many small versions in a row, each tested. Two bodies of work:

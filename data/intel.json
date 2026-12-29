@@ -1,0 +1,15 @@
+{
+ "_about": "v0.347: mission intel. levels: how much sensor strength gives a rough or clear picture (far = taken off for another system in range). points: how much of a group's strength one ship of a class is worth. bonus: points on the odds after a scan or scout (unknown, rough, clear). ground: people met on contract missions.",
+ "levels": { "rough": 12, "clear": 35, "far": 10 },
+ "points": { "skiff": 5, "jammer": 6, "mender": 6, "gunship": 9, "brute": 9, "frigate": 11, "carrier": 13 },
+ "jobStrength": [16, 26, 38],
+ "maxShips": 6,
+ "bonus": [0, 3, 6],
+ "scan": { "hours": [0.5, 3], "perSensor": 0.05 },
+ "groundOdds": [4, 0, -4],
+ "ground": {
+  "track_raiders": { "who": "Raiders on the run", "n": [3, 7] },
+  "raider_base": { "who": "Raiders at home", "n": [6, 14] },
+  "breakout": { "who": "Prison guards", "n": [4, 9] }
+ }
+}

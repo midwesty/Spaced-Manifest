@@ -2218,6 +2218,20 @@
    "title": "Staffing board",
    "text": "Everyone and every department in one place. Now shows their duty and whether it has work: ● work waiting, ○ nothing to do right now, ▲ more work than hands. Give someone a backup duty and they move to it whenever their own job runs dry (a surgeon with no patients helps with construction), then go back when work comes in; leave it empty and they stay at their post. Tap a square to pick a duty in that department. Filter by department or who has nothing to do, or switch to the list on a phone. Managers fold away at the top.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:intel",
+   "cat": "space",
+   "title": "What we know before we go",
+   "text": "Intel has three levels. Unknown (an empty circle): something is there. Rough (half full): who they are and roughly how many. Clear (full): exactly what, and what shape they're in. Better sensors start you higher. Scan first sweeps with the ship's sensors, one thing at a time; a scout is one craft and one pilot who fly ahead and look. Either way, having looked adds a few points to your odds.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:asleep",
+   "cat": "space",
+   "title": "Something asleep",
+   "text": "There's something out past the last world at Landfall. It isn't doing anything. You can listen to it once a day.",
+   "_placeholder": true
   }
  ],
  "fixes": {

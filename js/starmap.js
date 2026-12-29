@@ -39,9 +39,10 @@ function systemView(container, SIM, opts) {
   const tObjs = new Map(), sObjs = new Map(); let tList = [], tAt = -1;
   const clGroup = new T.Group(); scene.add(clGroup); let sweep = null, clKey = '', clStars = {}, shipC = null, selRing = null, hereRing = null, rangeRing = null, tripLine = null;
   { const gx = SP.galaxy(); clGroup.add(gx); clGroup.userData.gx = gx; }
+  const signs = (S, D) => !!(root.RIFTMAP && D && D.rift && (((S.cfg || {}).switches || {}).riftSigns !== false)); let rim = null, knot = null;   // v0.347
   function buildCluster(S, D) {
-    const M = S.map, W = D.cluster.size[0], H = D.cluster.size[1], BR = opts.branch ? opts.branch() : '', SHOW = x => !SIM.inBranch || SIM.inBranch(x, BR), k = BR + M.systems.map(x => SIM.chartLevel(x)).join('') + M.here + (M.trip ? M.trip.to + (M.trip.via ? 'v' : '') : '') + SIM.sensorRange() + '|' + (SIM.knownVillages ? SIM.knownVillages().length : 0) + '|' + Object.keys(SIM.relayPoints ? SIM.relayPoints() : {}).join(); if (k === clKey) return; clKey = k;
-    for (const o of [...clGroup.children]) if (o.userData.cl) clGroup.remove(o); clStars = {}; 
+    const M = S.map, W = D.cluster.size[0], H = D.cluster.size[1], BR = opts.branch ? opts.branch() : '', SHOW = x => !SIM.inBranch || SIM.inBranch(x, BR), k = BR + M.systems.map(x => SIM.chartLevel(x)).join('') + M.here + (M.trip ? M.trip.to + (M.trip.via ? 'v' : '') : '') + SIM.sensorRange() + '|' + (SIM.knownVillages ? SIM.knownVillages().length : 0) + '|' + Object.keys(SIM.relayPoints ? SIM.relayPoints() : {}).join() + (signs(S, D) ? 'e' : ''); if (k === clKey) return; clKey = k;
+    for (const o of [...clGroup.children]) if (o.userData.cl) { clGroup.remove(o); if (o.userData.dispose) o.userData.dispose(); } clStars = {}; rim = null;
     const at = (x, y) => new T.Vector3((x - W / 2) * 1.6, 0, (y - H / 2) * 1.6);
     for (const sy of M.systems) { if (!SHOW(sy)) continue; const lv = SIM.chartLevel(sy), st = D.cluster.starTypes.find(t => t.id === sy.star), p = at(sy.x, sy.y), m = new T.Group(); m.position.copy(p); m.userData.cl = true; clGroup.add(m);
       if (lv) { const rr = sy.star === 'blue' ? 2.6 : sy.star === 'red' || sy.star === 'remnant' ? 1.6 : 2, b = SP.star(st, rr); m.add(b); m.userData.body = b;
@@ -52,6 +53,7 @@ function systemView(container, SIM, opts) {
     const mk = (r1, r2, c, op) => { const g = new T.Mesh(new T.RingGeometry(r1, r2, 64), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide, transparent: true, opacity: op, toneMapped: false })); g.rotation.x = -Math.PI / 2; g.userData.cl = true; clGroup.add(g); return g; };
     const hs = M.systems.find(x => x.id === M.here); rangeRing = mk(SIM.sensorRange() * 1.6 - 0.25, SIM.sensorRange() * 1.6, 0x4fc2b2, 0.6); rangeRing.position.copy(at(hs.x, hs.y));
     { const fl = new T.Mesh(new T.CircleGeometry(SIM.sensorRange() * 1.6, 72), new T.MeshBasicMaterial({ color: 0x4fc2b2, transparent: true, opacity: 0.07, depthWrite: false, side: T.DoubleSide, toneMapped: false })); fl.rotation.x = -Math.PI / 2; fl.position.copy(at(hs.x, hs.y)); fl.userData.cl = true; clGroup.add(fl); sweep = mk(0.985, 1, 0x4fc2b2, 0.5); sweep.position.copy(fl.position); }
+    if (signs(S, D)) { rim = root.RIFTMAP.barrier({ pts: M.systems.filter(SHOW).map(q => at(q.x, q.y)), seed: [...BR].reduce((a, c) => a + c.charCodeAt(0), 1), here: at(hs.x, hs.y), range: SIM.sensorRange() * 1.6, cfg: D.rift.barrier }); rim.userData.cl = true; clGroup.add(rim); }
     hereRing = mk(3.8, 4.4, 0xf0a63a, 1); hereRing.position.copy(at(hs.x, hs.y)); selRing = mk(4.8, 5.2, 0xf1e6d0, 0.8);
     if (M.trip) { const a = M.trip.via || M.systems.find(x => x.id === M.trip.from), b = M.systems.find(x => x.id === M.trip.to); tripLine = new T.Line(new T.BufferGeometry().setFromPoints([at(a.x, a.y), at(b.x, b.y)]), new T.LineDashedMaterial({ color: 0xf0a63a, dashSize: 1.5, gapSize: 1 })); tripLine.computeLineDistances(); tripLine.userData.cl = true; clGroup.add(tripLine); }
     if (!shipC) { shipC = makeShip(); shipC.scale.setScalar(1.9); } dressShip(shipC, S, D); shipC.userData.cl = true; clGroup.add(shipC); clGroup.userData.at = at;
@@ -62,7 +64,7 @@ function systemView(container, SIM, opts) {
   }
   function build(S, D) {
     buildCluster(S, D);
-    sys = S.map.systems.find(x => x.id === S.map.here); const k = sys ? sys.id + sys.planets.map(p => p.scan).join('') : ''; if (k === key) return; key = k;
+    sys = S.map.systems.find(x => x.id === S.map.here); const k = sys ? sys.id + sys.planets.map(p => p.scan).join('') + (signs(S, D) ? 'k' : '') : ''; if (k === key) return; key = k;
     for (const o of [...scene.children]) if (o.userData.sys) scene.remove(o); worlds = {}; orbits = {}; tags.length = 0; clKey = ''; buildCluster(S, D); for (const id in sstations) { scene.remove(sstations[id]); scene.remove(sorbits[id]); delete sstations[id]; delete sorbits[id]; }
     if (!sys) return; const st = D.cluster.starTypes.find(t => t.id === sys.star), sc = new T.Color(st ? st.hex : '#ffd27a');
     star = SP.star(st, 3.2); star.userData.sys = true; scene.add(star); { const du = SP.dust(900, 5, 49); du.userData.sys = true; scene.add(du); } void sc;
@@ -75,12 +77,13 @@ function systemView(container, SIM, opts) {
       m.userData.lb = tag(m, rad + 0.7, p.name, known ? String(p.biome).replace(/_/g, ' ') : 'not scanned', { size: 0.17 });
       worlds[p.id] = m;
     });
+    knot = null; if (signs(S, D) && sys.id === D.rift.asleep.system) { knot = root.RIFTMAP.knot(true); knot.userData.sys = true; const a = 4.1, q = orbitR(sys.planets.length) + 9; knot.position.set(Math.cos(a) * q, 1.5, Math.sin(a) * q); knot.userData.lb = tag(knot, 2.6, D.rift.asleep.label, '', { size: 0.17 }); scene.add(knot); }
     if (!ship) ship = makeShip(); dressShip(ship, opts.state ? opts.state() : null, D); ship.userData.sys = true; scene.add(ship);
     if (!ring) { ring = new T.Mesh(new T.RingGeometry(1, 1.07, 72), new T.MeshBasicMaterial({ color: 0xf0b44c, side: T.DoubleSide, transparent: true, opacity: 0.9, toneMapped: false })); ring.rotation.x = -Math.PI / 2; } ring.userData.sys = true; scene.add(ring);
   }
   const ptrs = new Map(); let pinch = null, tapAt = null;
   const ray = new T.Raycaster(), v2 = new T.Vector2();
-  function pick(e) { const b = cv.getBoundingClientRect(); v2.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v2, cam); { const pool = [...(mode() === 'cluster' ? tObjs : sObjs).values()].filter(o => o.visible), hs = ray.intersectObjects(pool, true); if (hs.length && opts.onTapShip && hs[0].object.userData.ship) { opts.onTapShip(hs[0].object.userData.ship); return; } } if (mode() === 'cluster') { const hits = ray.intersectObjects(Object.values(clStars), false); if (hits.length && opts.onTapSys) opts.onTapSys(hits[0].object.userData.sys); return; } const sh = ray.intersectObjects(Object.values(sstations).filter(o => o.visible), true); if (sh.length && opts.onTapStation) { let o = sh[0].object; while (o && !o.userData.stid) o = o.parent; if (o) return opts.onTapStation(o.userData.stid); } const hits = ray.intersectObjects(Object.values(worlds).map(w => w.userData.hit), false); if (hits.length && opts.onTap) opts.onTap(hits[0].object.userData.pid); }
+  function pick(e) { const b = cv.getBoundingClientRect(); v2.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(v2, cam); { const pool = [...(mode() === 'cluster' ? tObjs : sObjs).values()].filter(o => o.visible), hs = ray.intersectObjects(pool, true); if (hs.length && opts.onTapShip && hs[0].object.userData.ship) { opts.onTapShip(hs[0].object.userData.ship); return; } } if (mode() === 'cluster') { const hits = ray.intersectObjects(Object.values(clStars), false); if (hits.length && opts.onTapSys) opts.onTapSys(hits[0].object.userData.sys); return; } const sh = ray.intersectObjects(Object.values(sstations).filter(o => o.visible), true); if (sh.length && opts.onTapStation) { let o = sh[0].object; while (o && !o.userData.stid) o = o.parent; if (o) return opts.onTapStation(o.userData.stid); } if (knot && opts.onTapKnot && ray.intersectObject(knot.userData.hit, false).length) return opts.onTapKnot(); const hits = ray.intersectObjects(Object.values(worlds).map(w => w.userData.hit), false); if (hits.length && opts.onTap) opts.onTap(hits[0].object.userData.pid); }
   const pan = new T.Vector3();   // two fingers (or right-drag / shift-drag) slide the view around
   const panBy = (dx, dy) => { const k = dist / 260, s = Math.sin(yaw), c = Math.cos(yaw); pan.x -= (dx * c - dy * s) * k * (mode() === 'cluster' ? 2.6 : 1); pan.z -= (-dx * s - dy * c) * k * (mode() === 'cluster' ? 2.6 : 1); };
   cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -155,6 +158,7 @@ function systemView(container, SIM, opts) {
     if (mode() === 'cluster' || !sys) { for (const id in fships) fships[id].visible = false; for (const id in sstations) { sstations[id].visible = false; sorbits[id].visible = false; } }
     const S = opts.state(), t = (performance.now() - t0) / 1000; if (!S.map) { r.render(scene, cam); return; }
     const md = mode(), inCl = md === 'cluster'; clGroup.visible = inCl; SUNL.visible = !inCl; KEY.intensity = inCl ? 1.6 : 0.3; FILL.intensity = inCl ? 0.6 : 0.3; for (const o of scene.children) if (o.userData.sys) o.visible = !inCl; if (ship) ship.visible = !inCl && !!sys;
+    if (inCl && rim) rim.userData.tick(t, calm()); if (!inCl && knot) knot.userData.tick(t, calm());
     if (inCl && clGroup.userData.at) { const M = S.map, at = clGroup.userData.at, hs = M.systems.find(x => x.id === M.here), sel = M.systems.find(x => x.id === (opts.selected ? opts.selected() : M.here)) || hs;
       if (!calm()) { clGroup.userData.gx.rotation.y = t * 0.002; const k = (t * 0.22) % 1; if (sweep) { sweep.scale.setScalar(Math.max(0.01, SIM.sensorRange() * 1.6 * k)); sweep.material.opacity = 0.5 * (1 - k); } } else if (sweep) sweep.visible = false;
       let sp; if (M.trip) { const a = M.trip.via || M.systems.find(x => x.id === M.trip.from), b = M.systems.find(x => x.id === M.trip.to), k = Math.min(1, Math.max(0, (S.t - M.trip.start) / Math.max(1, M.trip.end - M.trip.start))); sp = at(a.x, a.y).lerp(at(b.x, b.y), k); shipC.lookAt(at(b.x, b.y)); shipC.rotateY(-Math.PI / 2); hereRing.visible = false; }

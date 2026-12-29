@@ -1,5 +1,13 @@
 # Build log
 
+## v0.347.0 — Know before you go, and something asleep at Landfall (Dec 29, 2026)
+- **Intel.** Before you go, the game tells you what it knows about trouble: who, how many, and what shape they're in. Three levels: Unknown, Rough, Clear. It's on mission planning, calls for help, bounties, raider bases, and raiders heading for the ship.
+- **Scan first** sweeps with the ship's sensors, one thing at a time. **Send a scout** flies one craft and one pilot ahead to look. Having looked adds a few points to your odds.
+- What the card counts is what you'll meet: a bounty fight has exactly those ships.
+- The star map lists what's waiting in each system.
+- Something is asleep out past the last world at Landfall. You can listen to it once a day.
+- A faint, uneven edge now runs all the way round the cluster on the star map, brightest where your sensors reach.
+
 ## v0.346.0 — animals in their homes (Dec 28, 2026)
 - **Your animals, live, where they live.** Pick a herd, a breeding pair or a stabled pet on the Animals tab and you see them moving in their real home: the husbandry pens with hay and a trough, the aquaculture tank with weed and bubbles, or the aviary with trees and perches.
 - They walk, graze, swim, fly and perch. Youngsters are smaller, and a mutated or spliced herd looks the way it really looks.

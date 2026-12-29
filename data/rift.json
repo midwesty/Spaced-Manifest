@@ -1,0 +1,28 @@
+{
+ "_about": "v0.347: the edge of the endgame. asleep: the thing in Landfall that isn't awake yet. barrier: the glowing edge round every cluster (shape and color for the 3D map). Everything here is scenery until the Rift opens. All text is Mat's to rewrite.",
+ "_placeholder": true,
+ "asleep": {
+  "system": "landfall",
+  "label": "Something asleep",
+  "short": "a knot in space, far out from the sun",
+  "unseen": "Our sensors keep reporting a smudge out here, and then changing their mind.",
+  "about": "Far out past the last world there is a place where starlight bends the wrong way. It has no mass, no heat and no name. CAM has checked the instruments twice. They are fine.",
+  "listen": [
+   "Nothing. Then, for about a second, something that might have been breathing.",
+   "CAM recorded eleven seconds of silence. Played back, it lasts nine.",
+   "A single low note. The hull answered it.",
+   "The signal is older than the sun it orbits. CAM asked us not to round that down.",
+   "It was quiet today. The crew on watch said it was the kind of quiet that listens back."
+  ],
+  "again": "It has nothing more to say today."
+ },
+ "barrier": {
+  "label": "The edge of the cluster",
+  "color": "#62f0ea",
+  "height": 7.5,
+  "base": 0.1,
+  "near": 0.9,
+  "about": "Past the last charted stars, our longest scans come back wrong. There is something out there, all the way round: thin, uneven, faintly lit. Ships that fly at it report arriving where they left.",
+  "far": "We can only see the stretch nearest us. Better sensors show more of it."
+ }
+}
