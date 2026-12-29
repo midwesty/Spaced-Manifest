@@ -3208,8 +3208,8 @@ function startBattle(o, saved, seed) {
   UI.inBattle = true; closeSheet(true); AUDIO.play('klaxon');
   BVIEW.open({ B, D, S: HOME.S, settings: UI.settings, sound: id => AUDIO.play(id), music: id => AUDIO.music(id), announce, toast, tutorial: !UI.settings.battleTutDone, tutorialDone: () => { UI.settings.battleTutDone = true; applySettings(); },
     save: x => { try { HOME.S.battleNow = JSON.stringify(x); } catch (e) {} },
-    done: R => { delete HOME.S.battleNow; const res = HOME.battleFinish(R); save().catch(() => {}); return res; },
-    closed: () => { UI.inBattle = false; delete HOME.S.battleNow; try { HOME.advance((D.battle.rules.hourOnReturn) || 60); } catch (e) { console.warn(e); } AUDIO.music('ship'); renderAll(); } });
+    done: R => { delete HOME.S.battleNow; const res = HOME.battleFinish(R); save().catch(() => {}); return res; }, watch: true,
+    closed: q => { if (q && q.watch) setTimeout(() => { const r0 = (HOME.S.battleReplays || [])[0]; if (r0) watchBattle(r0.id); }, 300); UI.inBattle = false; delete HOME.S.battleNow; try { HOME.advance((D.battle.rules.hourOnReturn) || 60); } catch (e) { console.warn(e); } AUDIO.music('ship'); renderAll(); } });
 }
 /* ---------- v0.135: fleet battles. The station keeper's idea of a referee, done with check-ins and a little mail (js/mpbattle.js) ---------- */
 function mpMe() { const F = HOME.S.fh; return { id: F.id, name: HOME.bareShip(HOME.S.shipName) }; }

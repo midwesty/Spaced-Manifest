@@ -1,5 +1,13 @@
 # Build log
 
+## v0.343.0 — ship battles, the new look (Dec 28, 2026)
+- **Ship battles have a new look.** Your real ship fights in front of the world you're actually at. Hits leave scorch marks, shields flash where they're struck, and every weapon has its own effect.
+- **Camera work:** the two sides are introduced, missiles are followed in, big hits get a close-up, and a knocked-out ship gets a slow-motion instant replay. Tap or press any key to skip a shot. There's a Replays switch on screen, and reduced motion leaves them out.
+- **Your turn is now two clear steps.** 1, Quick moves: extras that don't end your turn. 2, Your order: choose one, from Attack, Defend, Move or Trick. Cards show the chance to hit and the likely damage, and the main button says what it will do and that it ends your turn.
+- If a quick move is still ready, it reminds you before you finish. CAM's first-battle walkthrough teaches the same two steps.
+- **The results screen** shows the best shot of the fight and lets you watch the whole battle again.
+- The rules, the odds, the numbers and every button are the same as before.
+
 ## v0.342.0 — outside, and the live view (Dec 28, 2026)
 - **Everything that happens outside the ship is redone:** raids, meteor showers, solar flares, wrecks, breakdowns, visitors and the rest, with real light, fire, smoke, debris and shields that flash where they're hit. The camera steps back so you can see it all.
 - **The live view shows it too.** When something big happens outside, the corner view cuts to it from whatever you were watching, a video pauses, then everything goes back to how it was.

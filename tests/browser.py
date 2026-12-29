@@ -1364,7 +1364,7 @@ def seg_live_views(pg, name):
             pg.click('#miniopen'); pg.wait_for_function("UI_DEBUG.settings.mini.tab === 'outside'", timeout=5000); pg.click('[data-mtab="inside"]'); pg.wait_for_timeout(300)
             if pg.evaluate("UI_DEBUG.settings.mini.tab") != 'inside': errors.append(f'{name}: picking another view during an event did not stick')
         except Exception as ex: errors.append(f'{name}: the live view did not cut to an event and back: {str(ex)[:200]}')
-        pg.evaluate("UI_DEBUG.settings.miniOff = true; UI_DEBUG.renderAll()"); pg.click('[data-tab="ship"]'); pg.wait_for_timeout(200)
+        pg.evaluate("UI_DEBUG.settings.mini.open = false; UI_DEBUG.settings.miniOff = true; localStorage.setItem('spaced-manifest-settings', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('spaced-manifest-settings') || '{}'), { miniOff: true, mini: UI_DEBUG.settings.mini }))); UI_DEBUG.renderAll()"); pg.click('[data-tab="ship"]'); pg.wait_for_timeout(200)
         pg.click('[data-dk="0"]'); pg.wait_for_timeout(600)
         pg.evaluate("SIM.S.hazard = null; SIM.spawnHazard('meteor_shower', 1); SIM.S.hazard.face = 'n'; SIM.pickHazard('approach', 'hold'); SIM.advance(90)")
         pg.wait_for_timeout(2300); shot_el(pg, '#deckhost', path=f'{SHOTS}/{name}_6e_deckhit.png')
@@ -1562,7 +1562,7 @@ def seg_fleet(pg, name):
         if pg.locator('#sheetback').count() and pg.is_visible('#sheetback'):   # an area run starts from an older save, so What's new (or another notice) can be up
             pg.evaluate("document.querySelector('#sheetclose') && document.querySelector('#sheetclose').click()"); pg.wait_for_timeout(200)
         pg.click('#flnow'); pg.wait_for_function("SIM.S.log.some(l => /sent us a photo/.test(l.text))", timeout=8000)
-        pg.click('[data-tab="menu"]'); pg.wait_for_timeout(200); pg.click('#sslots'); pg.wait_for_selector('#dvsave', timeout=8000); pg.click('#dvsave'); pg.wait_for_timeout(1500); pg.wait_for_selector('[data-dvload]', timeout=8000)
+        pg.click('[data-tab="menu"]'); pg.wait_for_timeout(200); pg.click('#sslots'); pg.wait_for_selector('#dvsave', timeout=8000); pg.locator('#dvsave').dispatch_event('click'); pg.wait_for_timeout(1500); pg.wait_for_selector('[data-dvload]', timeout=8000)
         shot_el(pg, '.sheet', path=f'{SHOTS}/{name}_13d_drive.png'); pg.click('#sheetclose'); pg.wait_for_timeout(150)
         pg.click('#sphotos'); pg.wait_for_selector('[data-phtab="shared"]', timeout=8000); pg.click('[data-phtab="shared"]'); pg.wait_for_selector('#phbody img[data-phid]', timeout=8000)
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
@@ -2474,6 +2474,15 @@ def seg_happenings(pg, name):
 
 
 
+def border(pg, mid):   # v0.343: find an order in whichever group holds it (Attack, Defend, Move, Trick) and tap it; True if it could be tapped
+    for g in [None] + pg.evaluate("[...document.querySelectorAll('[data-bgrp]')].map(b => b.dataset.bgrp)"):
+        if g and pg.locator(f'[data-bgrp="{g}"]').count(): pg.locator(f'[data-bgrp="{g}"]').click(); pg.wait_for_timeout(120)
+        if pg.locator(f'.borders [data-bo="{mid}"]').count():
+            b = pg.locator(f'.borders [data-bo="{mid}"]').first
+            if b.is_visible() and b.get_attribute('aria-disabled') != 'true': b.click(); pg.wait_for_timeout(120); return True
+            return False
+    return False
+
 def seg_battles(pg, name):
     # v0.125: a battle, start to finish: the Battle stations card, orders, a helm move, the summary, back to the ship
     if pg.locator('#helmbar').count(): pg.click('#helmback'); pg.wait_for_timeout(1500)
@@ -2501,9 +2510,19 @@ def seg_battles(pg, name):
         if pg.locator('#battle .blab').count() < 2: errors.append(f'{name}: no ship labels over the 3D battle')
         if pg.locator('#battle .btut').count() < 1: errors.append(f'{name}: CAM did not walk us through the first battle')
         if pg.locator('[data-bo="lance"]').count() < 1: errors.append(f'{name}: the Keel Lance hull part gave no battle move')
+        # v0.343: the new layout keeps every control the old one had, and says which moves end your turn
+        for q, w in [('[data-bh]', 'quick moves'), ('[data-bgrp]', 'groups of orders'), ('[data-bspd]', 'speed buttons'), ('[data-bcam]', 'camera buttons'), ('[data-bsel]', 'the list of ships'), ('[data-blf]', 'log filters'), ('#breps', 'the replay switch'), ('.bmore', 'power and facing')]:
+            if pg.locator('#battle ' + q).count() < 1: errors.append(f'{name}: the battle screen has no {w}')
+        have = pg.evaluate("(() => { const S = new Set(); for (const g of [...document.querySelectorAll('[data-bgrp]')].map(b => b.dataset.bgrp)) { document.querySelector(`[data-bgrp=\"${g}\"]`).click(); document.querySelectorAll('.borders [data-bo]').forEach(b => S.add(b.dataset.bo)); } document.querySelector('[data-bgrp]').click(); return [...S].sort().join(); })()"); want = pg.evaluate("BATTLE.movesOf(BVIEW.now.B, BVIEW.now.B.ships.find(s => s.id === 'gale'), BVIEW.now.D).map(m => m.id).sort().join()")
+        if have != want: errors.append(f'{name}: the four groups do not hold every order ({have} | {want})')
+        wide = pg.evaluate("(() => { const W = innerWidth; return [...document.querySelectorAll('#battle button')].filter(b => { const r = b.getBoundingClientRect(); return r.width && b.offsetParent && !b.closest('.border,.blabels') && (r.right > W + 2 || r.left < -2); }).map(b => b.textContent.trim().slice(0, 24)).join(', '); })()")
+        if wide: errors.append(f'{name}: battle buttons run off the screen: {wide}')
+        try: pg.wait_for_function("document.querySelector('#battle .bnow') && !document.querySelector('#battle.film')", timeout=60000); pg.screenshot(path=f'{SHOTS}/{name}_60a_battle_turn.png')   # v0.343: past the opening shots, to our first turn
+        except Exception: errors.append(f'{name}: our first turn never came')
         # v0.133: Burn: pick a berth (list or tap), it's highlighted, then Confirm
-        if pg.locator('#battle .bnow').count() and pg.locator('[data-bo="burn"]').count():
-            pg.locator('[data-bo="burn"]').click(); pg.wait_for_timeout(300)
+        if not border(pg, 'burn'): errors.append(f'{name}: Burn could not be picked on our first turn')
+        else:
+            pg.wait_for_timeout(300)
             if pg.locator('[data-bb]').count() < 1: errors.append(f'{name}: Burn shows no berths to pick')
             else:
                 pg.locator('[data-bb]').first.click(); pg.wait_for_timeout(300)
@@ -2511,14 +2530,22 @@ def seg_battles(pg, name):
                 else:
                     shot_loc(pg, pg.locator('#battle .bpanel'), f'{SHOTS}/{name}_60b_burn_confirm.png'); pg.click('#bconfirm'); pg.wait_for_timeout(400)
                     if pg.locator('[data-bb]').count(): errors.append(f'{name}: Confirm did not give the Burn order')
+        # an order with no target (Brace) has to register too, not only the ones you aim
         pg.locator('[data-bspd="0"]').click(); pg.wait_for_timeout(200)
+        try:
+            pg.wait_for_function("document.querySelector('#battle .bnow') || document.querySelector('#battle .bsum')", timeout=30000)
+            if pg.locator('#battle .bnow').count() and border(pg, 'brace'):
+                a0 = pg.evaluate("BVIEW.now.B.acts"); pg.click('#bconfirm'); pg.wait_for_function("a => BVIEW.now.B.acts > a || document.querySelector('#battle .bsum')", arg=a0, timeout=15000)
+        except Exception: errors.append(f'{name}: Brace did not register')
         for k in range(120):
             if pg.locator('#battle .bsum').count(): break
             if k == 3:
                 if pg.locator('[data-bh="vent"]').count(): pg.locator('[data-bh="vent"]').click(); pg.wait_for_timeout(150)
             if pg.locator('#battle .bnow').count():
-                pg.locator('[data-bo="point_guns"]').click(); pg.wait_for_timeout(100)
-                if pg.locator('[data-bt]').count(): pg.locator('[data-bt]').first.click(); pg.wait_for_timeout(100); pg.locator('#bconfirm').count() and pg.click('#bconfirm')
+                if border(pg, 'point_guns'):
+                    if k == 0 and 'ends your turn' not in pg.inner_text('#bconfirm'): errors.append(f'{name}: the order button does not say it ends the turn')
+                    if pg.locator('#bconfirm:not([disabled])').count(): pg.click('#bconfirm')
+                elif border(pg, 'brace') and pg.locator('#bconfirm:not([disabled])').count(): pg.click('#bconfirm')
             pg.wait_for_timeout(250)
         if pg.locator('#battle .bsum').count() < 1: errors.append(f'{name}: the battle never reached its summary')
         else:
@@ -2555,7 +2582,7 @@ def seg_battles(pg, name):
                     pg.locator('[data-bspd="0"]').click()
                     for k in range(160):
                         if pg.locator('#battle .bsum').count(): break
-                        if pg.locator('#battle .bnow').count() and pg.locator('[data-bo="brace"]').count(): pg.locator('[data-bo="brace"]').click()
+                        if pg.locator('#battle .bnow').count() and border(pg, 'brace') and pg.locator('#bconfirm:not([disabled])').count(): pg.click('#bconfirm')
                         pg.wait_for_timeout(250)
                     if pg.locator('#battle .bsum').count() < 1: errors.append(f'{name}: the fleet battle never finished')
                     else: pg.click('#bback'); pg.wait_for_timeout(600)

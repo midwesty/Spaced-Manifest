@@ -1354,12 +1354,12 @@
    },
    {
     "id": "order",
-    "text": "Your turn. Pick an Order, like Point Guns, then tap a target. You can queue your next order while the others act.",
+    "text": "Your turn. Choose one order. Attack, Defend, Move and Trick are only groups: it’s one from any of them, and using it ends your turn. You can queue your next one while the others act.",
     "until": "ordered"
    },
    {
     "id": "helm",
-    "text": "The Helm bar fills over time. Spend a charge whenever you like, even on their turn: Vent heat, Come About, Angle Shields.",
+    "text": "Quick moves, from the Helm, are extras. They fill up over time and never end your turn: Vent heat, Come About, Angle Shields. Use one whenever you like, even on their turn.",
     "until": "helm"
    },
    {

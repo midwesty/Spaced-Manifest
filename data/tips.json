@@ -833,7 +833,7 @@
    "id": "panel:battles",
    "cat": "battle",
    "title": "Battle stations",
-   "text": "Space → Missions → Seek a fight. You command the ship turn by turn inside a 3D sphere of berths. Orders (attacks, repairs, moving, scans) wait for your place in the turn list at the top; pick one ahead and it runs when your turn comes. Helm moves (vent heat, turn your bow, angle shields, reroute power, a picket drone) use the Helm bar and work any time you have a charge. The bow is your toughest side, the stern the weakest; shields are full toward one ship and half elsewhere. What you’ve built decides your moves: gun pods, a drone bay, a hangar for a wingmate. Tap any ship for its card; better sensors show more, including what an enemy means to do next. Your ship is never destroyed: beaten, CAM pulls you out. The rest of the ship waits while you fight, and an hour passes aboard.",
+   "text": "Space → Missions → Seek a fight. You command the ship turn by turn inside a 3D sphere of berths. Your turn has two parts. 1, Quick moves, from the Helm (vent heat, turn your bow, angle shields, reroute power, a picket drone): extras that fill up over time, work any time you have one ready, and never end your turn. 2, Your order: choose one from Attack, Defend, Move or Trick, then press the big button. That ends your turn. You can queue your next order while the others act. The bow is your toughest side, the stern the weakest; shields are full toward one ship and half elsewhere. What you’ve built decides your moves: gun pods, a drone bay, a hangar for a wingmate. Tap any ship for its card; better sensors show more, including what an enemy means to do next. Your ship is never destroyed: beaten, CAM pulls you out. The rest of the ship waits while you fight, and an hour passes aboard.",
    "go": {
     "tab": "missions",
     "sub": "missions"
@@ -993,7 +993,7 @@
    "id": "panel:battlereplay",
    "cat": "battle",
    "title": "Watching a fight again",
-   "text": "Battle stations keeps your last 5 fights under Watch again. A replay plays the fight out exactly as it went, with the same moves, hits and camera cuts. You can change the speed, move the camera or stop it, but you can't give orders. Nothing in it changes your ship.",
+   "text": "Battle stations keeps your last 5 fights under Watch again. A replay plays the fight out exactly as it went, with the same moves, hits and camera cuts. You can change the speed, move the camera or stop it, but you can't give orders. Nothing in it changes your ship. Watch the battle, on the results screen, plays the fight you just had. During a fight, Replays turns the instant replays on or off, and a tap skips any camera shot.",
    "go": {
     "tab": "missions",
     "sub": "missions"

@@ -149,6 +149,13 @@ function hitOne(B, a, t, base, o) {   // one shot: aim, shields, facing, brace; 
   if (t.hull <= 0 && !t.down) down(B, t, a);
   return rec;
 }
+/* v0.343: what a shot looks like before you take it, for the screen: chance to hit, and damage if everything lands. Reads the fight, never changes it (no dice) */
+function odds(B, sid, moveId, tid) { const s = shipById(B, sid), t = shipById(B, tid), m = B.D.battle.orders.find(x => x.id === moveId); if (!s || !t || !m || !['attack', 'lance'].includes(m.kind)) return null; const R = B.R, P = R.pip, sa = shellOf(B, s), st = shellOf(B, t);
+  const acc = m.kind === 'lance' ? 1 : Math.max(0, Math.min(1, R.baseAcc * s.acc * sa.acc * (1 + P.accPer * ((s.pips.n || 1) - 1)) * (s.effects.jammed > 0 ? 0.75 : 1) - Math.min(R.dodgeCap, P.dodgePer * ((t.pips.e || 1) - 1) + (t.cls === 'skiff' ? 0.06 : 0))));
+  let shots = m.shots || 1, base = s.guns * (m.power || 1); if (m.perRoom) { const rs = ((s.rooms || {})[m.perRoom] || []).filter(r => r.crew); shots = Math.max(1, rs.length); base = rs.reduce((a, r) => a + r.out, 0) * s.guns * (m.power || 1) / shots; }
+  const f = t.effects.exposed > 0 && t.shieldTo !== s.id ? 0 : t.shieldTo == null ? 0.75 : t.shieldTo === s.id ? 1 : R.shieldOff, one = base * (P.dmgBase + P.dmgPer * (s.pips.w || 1)) * ((sa.range + st.range) / 2) * (t.effects.marked > 0 ? R.marked : 1); let sh = t.sh, tot = 0;
+  for (let k = 0; k < shots; k++) { const abs = Math.min(sh, one * f); sh -= abs; tot += abs + (one - abs) * facingMul(B, t, s) * (t.braced ? R.brace : 1); }
+  const bl = m.missile || m.kind === 'lance' ? null : blocker(B, s, t); return { hit: acc, shots, dmg: Math.round(tot), blocked: bl ? { name: bl.name, ours: bl.side === s.side } : null, lance: m.kind === 'lance' }; }
 function down(B, t, by) {
   if (t.boss && (t.resolve || 0) > 0) { const BO = B.D.battle.bosses, ph = BO.phases[Math.min(t.phase, BO.phases.length - 1)]; t.resolve--; t.phase++; t.hull = t.hullMax; t.sh = t.shMax; t.guns = t.gunsBase * (ph.guns || 1); t.helmEvery = ph.helmEvery || 0; t.bossTurns = 0; for (const k in t.effects) t.effects[k] = 0;
     log(B, t, '♛ ' + ph.say.replace('{name}', cap(t.name)) + ' ' + ph.label + '.', 'bad', { fx: 'heal', target: t.id, crit: true });
@@ -367,6 +374,6 @@ function feed(B) {   // apply every recorded input due at this moment; returns f
   return !(B.waiting && !B.queued[B.waiting] && B.si >= (B.script || []).length); }
 function revive(B, D) { Object.defineProperty(B, 'D', { value: D, enumerable: false, writable: true }); return B; }   // after loading a saved battle
 
-const API = { players, replay, feed, _hitOne: hitOne, fieldBerths, start, revive, step, order, canOrder, helm, helmWhy, helmTick, turnOrder, current, card, reach, hopsOf, movesOf, targetsFor, result, shipById, alive, foes, friends, berths, tierFor, speedOf };
+const API = { players, replay, feed, _hitOne: hitOne, fieldBerths, start, revive, step, order, canOrder, helm, helmWhy, helmTick, turnOrder, current, card, reach, hopsOf, movesOf, odds, targetsFor, result, shipById, alive, foes, friends, berths, tierFor, speedOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.BATTLE = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.343.0",
+   "date": "Dec 28, 2026",
+   "title": "ship battles, the new look",
+   "items": [
+    "Ship battles have a new look. Your real ship fights in front of the world you're actually at. Hits leave scorch marks, shields flash where they're struck, and every weapon has its own effect.",
+    "Camera work: the two sides are introduced, missiles are followed in, big hits get a close-up, and a knocked-out ship gets a slow-motion instant replay. Tap or press any key to skip a shot. There's a Replays switch on screen, and reduced motion leaves them out.",
+    "Your turn is now two clear steps. 1, Quick moves: extras that don't end your turn. 2, Your order: choose one, from Attack, Defend, Move or Trick. Cards show the chance to hit and the likely damage, and the main button says what it will do and that it ends your turn.",
+    "If a quick move is still ready, it reminds you before you finish. CAM's first-battle walkthrough teaches the same two steps.",
+    "The results screen shows the best shot of the fight and lets you watch the whole battle again.",
+    "The rules, the odds, the numbers and every button are the same as before."
+   ]
+  },
+  {
    "v": "v0.342.0",
    "date": "Dec 28, 2026",
    "title": "outside, and the live view",

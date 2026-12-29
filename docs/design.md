@@ -804,3 +804,10 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - `playHazard` (ui.js) also calls `liveEvent` (`js/ui/livecut.js`). The corner view cuts to the outside, whatever it was showing, plays the same event, then goes back; a video pauses and picks up. Closed, it stays closed and its button names the event for 15 seconds. No cut when the big outside view is up, in a 3D room or in a battle. Setting `miniEvents`. Reduced motion shows a still and the caption.
 - The corner view also shows docked ships and a seed ship alongside: `dockGuest`, `seedAlongView` and `helmGuests` take the view and where to remember it.
 - Planets behind the ship get a finer painting (`fine` in `spacelook.js`: 1536 wide, 1024 on phones, Full graphics only), painted a few rows at a time.
+
+## Ship battles, the new look (v0.343)
+- **Rules unchanged:** `js/battle.js` only gained `odds()`, which reads the chance to hit and the likely damage for the order cards. The Pit's fallback robot fights keep the old panel (`o.pit`).
+- `js/battlescene.js` (`BSCENE.create`) is the fight in 3D: the world we're at, real ship models, scorch marks that match the hull lost, shields that flash where they're hit, the missile camera, slow motion and an instant replay when a ship is knocked out. `fit()` works out the camera so both sides sit in the part of the screen the controls leave free. `clear()` keeps a camera out of ships. Camera shots play at 1× only, any tap or key skips them, and reduced motion leaves them out.
+- `js/battleview.js` `drawNew` lays out the panel in two steps: **1 Quick moves** (the old Helm bar) and **2 Your order: choose one** (the same orders in four groups: Attack, Defend, Move, Trick), then one button that says what it does and "ends your turn". Everything the old panel had is still there. Styles are in `css/battle.css`, all under `#battle.bnew`.
+- `js/icons.js` (`GICON(name, size)`) is the drawn icon set. Fonts are in `assets/fonts/` (Open Font License): Michroma for titles, Barlow for reading.
+- The results screen shows the shot of the fight and **Watch the battle** (the same replay as Watch again).
