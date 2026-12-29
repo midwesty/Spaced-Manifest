@@ -112,6 +112,11 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 07:01 (v0.341 to v0.346 live, Mat testing; HOLDING, scoping only)
+- **The overnight run (CAM answers, film library, new films, trailer) is aimed at tonight,** after a last scoping.
+- **Endgame batch brought over from the scope chat, not final:** battles in the main game, fleet craft builder, battle circuits, away teams, the Rift, the Outer Rim, the ancient station. To be refined together; anything in it can change.
+- **Captures must not be limited to fights you command yourself.** Mat likes how capturing works now; commanding could give better odds or a better catch instead.
+
 ### Dec 28, 2026, evening (Claude's calls during the run; Mat can change any)
 - **Icons are a font** that draws the emoji already in the text, instead of editing about 2,000 labels. *Why:* nothing can go missing, and drop-downs get them too. Coloured dots stay coloured.
 - **On a phone, the live view waits behind a pop-up.** *Why:* it covered buttons. On computers it still floats on top.
