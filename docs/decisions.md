@@ -112,6 +112,14 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 09:41 (endgame scoping, round nine; still HOLDING)
+- **The station's split is approved:** First Ark half for ordinary living, Hollow half for the strange rooms. **The Ark must look centuries old, be far bigger than the Gale, and be wrecked when found,** so players clear and prepare it. Same rooms in different, older colors is enough. Fleet ships are seen docked at the station.
+- **Temp crew:** when the person they cover comes back, temps go to basic rooms as extra hands until needed again. Away-team members can be taken off duty.
+- **No drop-downs in battles or anywhere they'd creep back in;** turn-based screens use buttons like ship battles, the Pit and racing. In refit, the installed-parts list is only for removing parts: a Remove button, then the parts as things to tap, highlighted on the ship.
+- **More ship designs for everyone else in space: yes.**
+- **People taken from our ship are held as long as people taken from settlements** (30 game days, `colonies.json` raids.holdDays).
+- *Open:* one shared Hollow or one per galaxy.
+
 ### Dec 29, 2026, 09:20 (endgame scoping, round eight; first mockups seen; still HOLDING)
 - **Approved looks:** the ancient station outside and inside (walking on walls and ceilings), the away-team board, the refit screen. Refit opens from Ship → Fleet → Refit; a fold shows the installed parts as a list.
 - **Every other ship in space gets proper models too** (traders, Poignant, shuttles, raiders, tenants), in the same style as the Gale and stations.
