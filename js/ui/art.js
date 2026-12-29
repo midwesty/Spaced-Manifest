@@ -1,6 +1,6 @@
 /* SPACED: Manifest — pictures drawn in code: portraits, body pictures, icons, and the exposure chips. */
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
-import { D, esc, tip } from '../ui.js';
+import { D, esc, pic, tip } from '../ui.js';
 import { lineName, quirkLine } from './animals.js';
 export { TABICON, bodySVG, expChip, expoEffects, genomeLine, icon, mutMap, portrait, strainChip };
 /* ---------- art: portraits and icons ---------- */
@@ -96,7 +96,7 @@ function bodyDraw(p, size) {
 /* v0.320: photos of the 3D figure, with these drawings standing in until one is ready (and on a device with no 3D) */
 const alt = s => esc(String(s));
 function portrait(look, size, dead, mz, mood) { return window.FACES ? window.FACES.html('face', look, mz, { size: size || 64, dead, mood, ML: D.mutationLooks, svg: () => portraitSVG(look, size, dead, mz) }) : portraitSVG(look, size, dead, mz); }
-function bodySVG(p, size) { const mz = mutMap(p), n = Object.keys(mz).length; return window.FACES ? window.FACES.html('body', p.look, mz, { size: size || 120, mood: p.look && p.look.monster ? 'angry' : SIM.S && p.id && SIM.faceOf ? SIM.faceOf(p) : 'content', ML: D.mutationLooks, label: (p.look && p.look.monster ? 'Monster. ' : '') + 'Full body of ' + alt(p.name ? p.name.first : 'this person') + (n ? ', with the changes listed beside it' : ''), svg: () => bodyDraw(p, size) }) : bodyDraw(p, size); }
+function bodySVG(p, size) { if (p.species && SIM.isAlien(p) && !SIM.humanBody(p)) return pic(p, size || 120, undefined, true); const mz = mutMap(p), n = Object.keys(mz).length; return window.FACES ? window.FACES.html('body', p.look, mz, { size: size || 120, mood: p.look && p.look.monster ? 'angry' : SIM.S && p.id && SIM.faceOf ? SIM.faceOf(p) : 'content', ML: D.mutationLooks, label: (p.look && p.look.monster ? 'Monster. ' : '') + 'Full body of ' + alt(p.name ? p.name.first : 'this person') + (n ? ', with the changes listed beside it' : ''), svg: () => bodyDraw(p, size) }) : bodyDraw(p, size); }
 function portraitSVG(look, size, dead, mz) {
   look = look || {}; const s = size || 64, hc = esc(look.hair || '#1c1a17');
   const capS = '<path d="M16 30 Q14 10 32 9 Q50 10 48 30 Q44 18 32 18 Q20 18 16 30Z"/>';

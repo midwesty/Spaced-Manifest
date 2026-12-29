@@ -1103,3 +1103,4 @@ button.chip { color: var(--ink); font: inherit; font-size: .85rem; cursor: point
 ul.annum li > .linkish { justify-self: start; text-align: left; }
 /* v0.339: animal parts */
 .partrow { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; } .partchip { display: inline-block; padding: 1px 8px; border: 1px solid var(--line); border-radius: 5px; font-size: .82rem; background: #ffffff0a; white-space: nowrap; } .partchip.added { border-color: var(--amber); border-style: dashed; }
+.mulist .chrow > span:first-child { min-width: 44px; }

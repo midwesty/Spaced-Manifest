@@ -76,7 +76,7 @@ Mat likes: plain words, short phone-sized answers, options with a recommendation
 
 Keep this section current at the end of each batch.
 
-- **Version:** v0.356, Dec 29, 2026: endgame stage A. v0.347 mission intel and the sleeping wormhole, v0.348 Take Command, v0.349 captures, v0.350 saved teams, On call, Temp crew, v0.351 away-team prototype (Menu, Prototypes), v0.352 ship models and real pictures, v0.353 refit screen, v0.354 craft in battles and parts in use, v0.355 the Elsewhere, v0.356 CAM’s answers. Restore point from before it: branch `restore-v0.346`.
+- **Version:** v0.357, Dec 29, 2026: endgame stage A. v0.347 mission intel and the sleeping wormhole, v0.348 Take Command, v0.349 captures, v0.350 saved teams, On call, Temp crew, v0.351 away-team prototype (Menu, Prototypes), v0.352 ship models and real pictures, v0.353 refit screen, v0.354 craft in battles and parts in use, v0.355 the Elsewhere, v0.356 CAM’s answers, v0.357 alien trials and monsters. Restore point from before it: branch `restore-v0.346`.
 - **Mat is testing:** v0.347 to v0.356, above all the away-team prototype. Before that and still open: v0.341 to v0.346, v0.329 to v0.340 on the phone, v0.317 to v0.328, v0.315 to v0.316 with his partner, v0.296 to v0.314.
 - **Next:** STOP before boarding (stage B) until he's played the prototype. Then stages B to E in `docs/roadmap.md`. The trailer is made last; films need his topic list and one approved sample.
 - **Main chat:** a new main chat took over on Dec 22, 2026 after v0.290. It's the only one that pushes.

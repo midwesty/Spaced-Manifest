@@ -897,3 +897,10 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **Why answers** read the same numbers the screens show: resources (`SIM.flows` and its hints), craft (`craftReady`), people (needs, moodlets, why they left: `p.leftWhy`), colonies, rooms, travel. Each remembers its subject, so “how do I fix that?” and “why?” follow on.
 - **Unsure:** CAM offers up to three things he might have meant instead of guessing. Those questions, and ones where the player pressed “Not what I’m looking for”, are kept on the device (settings `camMissed`, up to 80, never sent anywhere) and copied out with 📋.
 - No outside AI, by Mat’s decision.
+
+
+## Every people can turn (v0.357)
+- `C.body` in `js/trials.js` and `js/monsters.js` now says yes to every people; children, robots and guests are still out. Same doses, odds, perks, strain and recovery as humans. A people's home exposure still doesn't count as strain, and `alienExpo()` leaves it out of what they add to the ship's food, air and water.
+- **Monsters:** `p.look.monster` (the size) goes through `outfitOf` into `look.alien.monster`, and `pieces()` in `js/aliens.js` adds parts by body part, so a mixed body is a mixed monster: Cindrak torso = split shell and club tail, head = great horns; Thallin torso = thorned branches, head = a mouth in the bark; Lumari torso = long arms out of the mantle, head = a lure and teeth. Colors come from what changed them.
+- `bodySVG(p)` hands anyone with a non-human shape to `pic(…, whole)`, so every body picture is right.
+- Older saves: `S.volOk` 1 → 2 asks once about aliens who were already past the edge.

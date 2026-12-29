@@ -1,5 +1,13 @@
 # Build log
 
+## v0.357.0 — Every people can turn (Dec 29, 2026)
+- **Thallin, Cindrak and Lumari can join the volunteer trials,** go Volatile, and turn, with the same rules, warnings and odds as humans. They can be treated, held and helped back the same way.
+- **Their monsters grow from their own shape.** A Cindrak becomes a hill of split, burning shell with a club tail. A Thallin sprouts thorned branches and a mouth in the bark. A Lumari’s mantle opens into long grasping arms, with a glowing lure over the teeth. Mixed bodies become mixed monsters.
+- What they picked up now counts toward the ship’s food, air and water like anyone’s changes. What they were born to at home still costs nothing.
+- If one of your alien crew is already past the edge, you’re asked once what to do, like before. Children never turn.
+- Forcing a dose on one of our own alien crew upsets their people.
+- Fix: faces in the Changed crew list are no longer stretched wide.
+
 ## v0.356.0 — CAM’s answers (Dec 29, 2026)
 - **CAM understands a lot more.** Ask in your own words, typos and all. He now knows the whole Handbook, every craft part, and everything added lately: refits, Take Command, saved teams, the Elsewhere, wards, promotions, outfits, habits and more.
 - **Ask him why.** Why is food low? Why can’t this craft fly? Why is she unhappy? Why did he leave? Why is the colony hungry? He looks at the real numbers and says what would help. Then “how do I fix that?” carries on from there.

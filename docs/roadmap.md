@@ -19,7 +19,7 @@ Updated: Dec 28, 2026 (v0.346).
 3. Tuning after Mat's test: volunteer pay and trust, perk sizes, a herd dose at 1 exotic per 10, the pen's 8 places, 20% for a level 4, monster odds and recovery time.
 
 ## After v0.311–v0.314 (built Dec 27; what's left)
-1. **Alien-shaped bodies, next step** (Mat, Dec 27: yes, later): volunteer trials, going Volatile and monsters for them; clothes altered to fit other body shapes. One job.
+1. **Alien-shaped bodies, second half** (GO Dec 29, 16:39): the wardrobe, earned marks, space suits, moving well in away-team fights (v0.358). The first half, trials, going Volatile and monsters, is v0.357.
 2. **Tuning after Mat's test:** courier price (50 plus 5 a light-year), how often donors say yes, upright's extra cost and odds.
 3. Repeating supply runs out of a station, like the settlements' freight schedules (Claude's idea, not asked for).
 

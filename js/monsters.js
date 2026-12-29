@@ -20,7 +20,7 @@ function make(C) {
 
   /* ---------- saves from before this: ask once ---------- */
   function check() {   // on load
-    const S = C.S; if (!on() || S.volOk) return; const L = all().filter(p => can(p) && volatile(p)), near = all().filter(p => can(p) && !volatile(p) && C.strain(p) >= 4).sort((a, b) => C.strain(b) - C.strain(a)).slice(0, 3); S.volOk = 1; S.volAsk = { ids: L.map(p => p.id), near: near.map(p => p.id), done: false }; }
+    const S = C.S; if (!on() || S.volOk >= 2) return; const nw = S.volOk ? p => !C.own(p) : () => true, L = all().filter(p => can(p) && volatile(p) && nw(p)); if (S.volOk && !L.length) { S.volOk = 2; return; } const near = all().filter(p => can(p) && !volatile(p) && C.strain(p) >= 4 && nw(p)).sort((a, b) => C.strain(b) - C.strain(a)).slice(0, 3); S.volOk = 2; S.volAsk = { ids: L.map(p => p.id), near: near.map(p => p.id), done: false }; }
   const asking = () => (on() && C.S.volAsk && !C.S.volAsk.done ? { people: C.S.volAsk.ids.map(per).filter(p => can(p) && volatile(p) && !p.vol), near: C.S.volAsk.near.map(per).filter(Boolean) } : null);
   function answer(id, yes) { const p = per(id), A = C.S.volAsk; if (!p || !A) return 'Nothing to answer.'; if (yes) warn(p); else { settle(p, C.strain(p) - (X().at - 1)); C.log('✸ ' + full(p) + ' was pulled back from the edge. Every mutation still counts, and one more new exposure would do it.', 'info'); } A.ids = A.ids.filter(x => x !== id); if (!A.ids.length) A.done = true; return ''; }
   function dismiss() { if (C.S.volAsk) C.S.volAsk.done = true; }

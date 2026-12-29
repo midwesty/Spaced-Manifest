@@ -5547,6 +5547,23 @@ SIM.advance(1440 * 2); sane(SIM.S);
     ok(A.squad.tryWhy(a) === '' && A.squad.trySetup(a).practice, 'practice can start'); }
   console.log('291 craft fights ok');
 }
+// ---- 292. v0.357: the Thallin, Cindrak and Lumari in trials, going Volatile, and monsters of their own shape ----
+{
+  const A = freshSim(); A.newGame(12); A.createCaptain({ first: 'T', last: 'C', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } }); const S = A.S, M = A.monsters, T = A.trials; S.cfg.switches.incidents = false;
+  for (const r of S.rooms) { r.built = true; r.cond = 100; } A.relink(); for (const k in S.res) S.res[k] = 1e4; if (S.econ) S.econ.treasury = 1e5; if (S.council) S.council.influence = 60;
+  const kinds = ['thallin', 'cindrak', 'lumari'], up = Object.values(S.people).filter(p => p.state === 'asleep').slice(0, 4).map((p, i) => { p.state = 'active'; p.reviveLeft = 0; p.exposure = {}; p.ageAtSleep = 30; if (i < 3) { p.species = kinds[i]; delete p.look; } if (!S.order.includes(p.id)) S.order.push(p.id); return p; });
+  S.rooms.filter(r => A.isLinked(r) && !['bridge', 'reactor', 'cryo_bay', 'quarters'].includes(r.type)).pop().type = 'mutation_lab'; ok(T.set('on', true) === '', 'trials on');
+  const five = ['volcanic', 'magnetic', 'fungal', 'corrosive', 'bioelectric', 'crystal', 'abyssal'];
+  for (const p of up.slice(0, 3)) {
+    ok(!A.humanBody(p) && T.st(), p.species + ' has its own body'); T.st().list.push({ id: p.id, at: 0 }); ok(T.volunteers().includes(p), p.species + ' can volunteer'); ok(T.dose(p.id, 'magnetic', 'arms') === '', p.species + ' takes a dose: ' + T.why(p.id, 'magnetic', 'arms')); ok(A.tiersOfPerson(p).magnetic === 1, 'and it takes');
+    p.exposure = {}; for (const [i, z] of ['head', 'torso', 'arms', 'legs'].entries()) A.dose(p, five[i], z, 100 * 6); delete p._xfx; ok(A.personStrain(p) >= 8 && T.perks(p).list.length >= 3, p.species + ' changed: strain ' + A.personStrain(p)); M.monDay(); ok(p.vol, p.species + ' is warned like anyone');
+    M.turn(p); ok(p.state === 'monster' && p.look.monster >= 1.35, p.species + ' turned'); const L = A.outfitOf(p).look; ok(L.alien && L.alien.torso === p.species && L.alien.monster === p.look.monster, 'a monster grown from its own shape'); ok(M.loose().includes(p) || M.held().includes(p), 'and it’s a monster like any other');
+    p.monster.st = 'loose'; M.act(p.id, 'seal'); p.monster.st = 'held'; p.monster.place = 'hold'; ok(M.decide(p.id, 'help') === '', 'helped'); p.monster.rec = 99.9; for (let i = 0; i < 60 && p.monster.st !== 'back'; i++) { p.monster.st = p.monster.st === 'loose' ? 'held' : p.monster.st; p.monster.rec = 99.9; p.monster.help = 1; S.t += 1440; M.monDay(); } ok(p.state === 'active' && !M.can(p), p.species + ' came back, and can’t turn twice'); }
+  const J = JSON.parse(JSON.stringify(S)), q = J.people[up[0].id]; q.monster = undefined; q.look = undefined; q.settled = 0; J.volOk = 1; delete J.volAsk; const B = freshSim(); B.load(JSON.parse(JSON.stringify(J))); ok(B.monsters.asking() && B.monsters.asking().people.length === 1 && B.monsters.asking().people[0].species === 'thallin', 'an older save is asked about its Volatile aliens once'); B.monsters.answer(q.id, false); ok(!B.monsters.volatile(B.S.people[q.id]), 'and can pull them back');
+  // home: what they were born to costs nothing
+  const c = up[1], h = A.homeType ? A.homeType(c) : null; if (h) { c.exposure = { [h]: { torso: 100 } }; ok(A.personStrain(c) === 0, 'their own kind of exposure is no strain'); }
+  console.log('292 alien monsters ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

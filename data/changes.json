@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.357.0",
+   "date": "Dec 29, 2026",
+   "title": "Every people can turn",
+   "items": [
+    "Thallin, Cindrak and Lumari can join the volunteer trials, go Volatile, and turn, with the same rules, warnings and odds as humans. They can be treated, held and helped back the same way.",
+    "Their monsters grow from their own shape. A Cindrak becomes a hill of split, burning shell with a club tail. A Thallin sprouts thorned branches and a mouth in the bark. A Lumari’s mantle opens into long grasping arms, with a glowing lure over the teeth. Mixed bodies become mixed monsters.",
+    "What they picked up now counts toward the ship’s food, air and water like anyone’s changes. What they were born to at home still costs nothing.",
+    "If one of your alien crew is already past the edge, you’re asked once what to do, like before. Children never turn.",
+    "Forcing a dose on one of our own alien crew upsets their people.",
+    "Fix: faces in the Changed crew list are no longer stretched wide."
+   ]
+  },
+  {
    "v": "v0.356.0",
    "date": "Dec 29, 2026",
    "title": "CAM’s answers",

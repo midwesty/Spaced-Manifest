@@ -117,7 +117,8 @@ How to keep it:
 - He suggested a few colors or designs of armor per people, shaped to their body. Details still being scoped.
 - **Liked:** the station is found, never moves; its six sections are a mix (about three away-team fights, two without fighting, one mostly an Echo, one ship battle to get in), not six fights.
 - **14:20: mixed bodies must be able to dress too:** clothes fit everybody in some way, part by part. He can always overrule what an alien chose; a few grumble, no penalty. **Earned marks: yes, if it isn't much extra work,** quiet enough that players may not notice at first.
-- *Proposed, not answered:* natural covers only the non-human parts of a mixed body; human parts stay dressed, and children always do.
+- **Agreed (16:39, by going ahead):** natural covers only the non-human parts of a mixed body; human parts stay dressed, and children stay dressed in the parts that are human.
+- **GO, 16:39: both alien pushes in order (v0.357 trials, Volatile, monsters; v0.358 wardrobe, marks, suits, fight movement), each live once it passes the full test. Stop before boarding,** or for anything that needs him.
 - **Alien bodies can be built while he tests,** once scoped and he says go; not put live until he says so.
 
 ### Dec 29, 2026, 10:29 (GO: endgame stage A, nine steps, no stop until boarding)
