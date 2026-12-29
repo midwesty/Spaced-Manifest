@@ -379,7 +379,7 @@ function hullView(container, SIM, opts) {
       const k = perBerth[c.berth] = (perBerth[c.berth] || 0) + 1, cl = D.craft.classes.find(q => q.id === c.cls), n = new T.Vector3(...NRM[bp.face]);
       const g3 = new T.Group(), L = cl.w * 0.45, Wd = cl.h * 0.32;
       if (c.built) {
-        g3.add(SL.craft(cl, c.paint && c.paint.c0 || MAIN.clone().multiplyScalar(1.1).getHex(), c.paint && c.paint.c1 || TRIM.getHex(), { mods: c.cells }));
+        g3.add(SL.craft(cl, (c.paint && (pm.main.find(q => q.id === c.paint.main) || {}).hex) || MAIN.clone().multiplyScalar(1.1).getHex(), (c.paint && (pm.trim.find(q => q.id === c.paint.trim) || {}).hex) || TRIM.getHex(), { mods: c.cells }));
       } else g3.add(new T.LineSegments(new T.EdgesGeometry(box(L, 0.32, Wd)), new T.LineBasicMaterial({ color: 0xf0a63a })));
       g3.traverse(o => { o.userData.vessel = { kind: 'craft', id: c.id }; });   // v0.159: tap for its card
       g3.position.copy(anchor(S, bp.deck, bp.x, bp.y, bp.face)).add(n.clone().multiplyScalar(0.9 + k * 0.9));

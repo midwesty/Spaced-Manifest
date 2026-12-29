@@ -5495,6 +5495,25 @@ SIM.advance(1440 * 2); sane(SIM.S);
   A.assign(f.id, 'temp_crew'); g.duty = null; e.duty = null; e.state = 'mission'; e.prevDuty = du; T.step(); ok(!f.temp.cover, 'no officer, no cover'); T.remove(o.id); ok(!T.list().length, 'gone');
   console.log('289 teams ok');
 }
+// ---- 290. refitting small craft (v0.353)
+{
+  const A = freshSim(); A.newGame(29); A.createCaptain({ first: 'Yard', last: 'Two', background: 'engineer', stats: { might: 3, agility: 3, wit: 3, grit: 3, tech: 3, presence: 3 } }); const S = A.S, D = A.D, Y = A.yard; for (const [x, y] of [[22, 8], [22, 9]]) A.setCorridor(x, y, true, 0); const dk = S.decks[0]; let ny = 99; for (let y = 0; y < dk.h; y++) if (dk.hull[y * dk.w + 22]) { ny = y; break; }
+  S.res.metals = 5000; S.res.parts = 1500; A.placeThrough('docking_bay', 0, 22, ny, 'n'); S.rooms.forEach(r => { r.built = true; }); A.relink();
+  for (const t of D.craft.templates) { const c = { cls: t.class, cells: t.cells }; ok(A.craftStats(c).mass <= Y.limit(c), t.id + ' is within its weight (' + A.craftStats(c).mass + ' of ' + Y.limit(c) + ')'); }
+  const d = Y.draft('courier'), m0 = S.res.metals; ok(d && d.draft && !S.fleet.length && S.res.metals === m0, 'looking at a new craft costs nothing');
+  ok(Y.crowded(d, 'missile') && Y.fitWhy(d, 'missile') !== '', 'a full craft asks for a swap'); const g = d.cells.indexOf('cargo'); d.cells = Y.without(d, g); d.cells = Y.put(d, 'missile'); ok(d.cells.includes('missile') && d.cells.filter(Boolean).length === 6, 'a part finds the empty slot');
+  d.paint = { main: 'teal', trim: 'red' }; d.name = 'Test Finch'; d.named = true; const want = Y.draftCost(d).cost.metals; ok(Y.start(d) === '' && S.res.metals === m0 - want && S.fleet[0].name === 'Test Finch' && S.fleet[0].paint.main === 'teal', 'work starts with its parts, paint and name, for the price shown');
+  const c = S.fleet[0]; c.built = true; c.status = 'docked';
+  ok(/slot is full/.test(Y.addWhy(c, 'gun')) && Y.off(c.id, c.cells.indexOf('medbed')) === '' && S.modStore.medbed === 1, 'taken off, it goes to the store'); const p0 = S.res.parts; ok(Y.add(c.id, 'medbed') === '' && S.res.parts === p0 && !S.modStore.medbed, 'and back on for free');
+  ok(/One is all/.test(Y.addWhy({ ...c, cells: ['engine', null, 'cockpit', 'engine', null, null] }, 'cockpit')), 'one cockpit is enough');
+  { const k = { cls: 'shuttle', cells: ['gun', 'engine', 'cockpit', null, null, null].map((x, i) => (i === 1 ? null : x)) }; const q = Y.put({ cls: 'shuttle', cells: ['gun', null, 'cockpit', 'engine', null, null] }, 'engine'); ok(q[0] === 'engine' && q.includes('gun'), 'an engine takes the stern and moves the gun along'); void k; }
+  ok(/Too heavy/.test(Y.fitWhy({ cls: 'shuttle', cells: ['engine', 'missile', 'cockpit', 'engine', 'missile', null] }, 'ram')), 'weight is a limit too');
+  ok(Y.saveBuild(c, 'Biter') === '' && Y.builds('shuttle').some(b => b.name === 'Biter' && b.paint.main === 'teal'), 'a build is saved'); const i = c.cells.indexOf('missile'), e0 = Y.swap(c.id, i, 'gun'); ok(e0 === '' && c.cells.includes('gun') && S.modStore.missile === 1, 'swap one part for another (' + e0 + ')');
+  const bid = Y.builds('shuttle').find(b => b.name === 'Biter').id, r0 = S.res.metals; ok(Y.useBuild(c.id, bid) === '' && c.cells.includes('missile') && S.res.metals === r0 && S.modStore.gun === 1, 'back to the saved build, with parts from the store');
+  ok(/like that already/.test(Y.useWhy(c, Y.builds().find(b => b.id === bid))) && /freighter|shuttle/.test(Y.useWhy(c, Y.builds('freighter')[0])), 'builds say why not'); Y.paint(c); ok(!c.paint && Y.colors(c)[0] === D.hullParts.paint.main.find(x => x.id === S.paint.main).hex, 'paint can go back to the ship’s'); c.status = 'away'; ok(/comes home/.test(Y.addWhy(c, 'gun')), 'away craft wait'); c.status = 'docked';
+  const pack = A.craftPack ? A.craftPack(c) : null; void pack; const sv = JSON.parse(JSON.stringify(S)); ok(sv.craftBuilds.length === 1, 'builds are in the save');
+  console.log('290 refit ok');
+}
 setTimeout(() => {   // (v0.225: lets the live-voice handshake check finish first)
 console.log((fails ? fails + ' FAILED' : 'ALL PASSED') + ' in ' + (Date.now() - t0) + ' ms');
 process.exit(fails ? 1 : 0); }, 500);

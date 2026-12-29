@@ -13,7 +13,8 @@
         "parts": 10
       },
       "names": "shuttle",
-      "about": "Small and quick. Two to four people and a little cargo."
+      "about": "Small and quick. Two to four people and a little cargo.",
+      "weight": 14
     },
     {
       "id": "gunship",
@@ -27,7 +28,8 @@
         "parts": 20
       },
       "names": "warship",
-      "about": "An escort with room for guns and armor. Raids and dangerous runs."
+      "about": "An escort with room for guns and armor. Raids and dangerous runs.",
+      "weight": 20
     },
     {
       "id": "freighter",
@@ -41,7 +43,8 @@
         "parts": 25
       },
       "names": "freighter",
-      "about": "A hauler. Needs a big berth: a hangar, or a docking bay of its own."
+      "about": "A hauler. Needs a big berth: a hangar, or a docking bay of its own.",
+      "weight": 36
     }
   ],
   "modules": [
@@ -58,7 +61,11 @@
         "seats": 1,
         "sensors": 2
       },
-      "note": "Every craft needs one, in the nose column."
+      "note": "Every craft needs one, in the nose column.",
+      "cat": "inside",
+      "battle": "Steers the ship",
+      "mission": "Flies the mission",
+      "max": 1
     },
     {
       "id": "cabin",
@@ -70,7 +77,10 @@
       "stats": {
         "seats": 2
       },
-      "note": "Two more seats."
+      "note": "Two more seats.",
+      "cat": "inside",
+      "battle": "",
+      "mission": "Two more seats"
     },
     {
       "id": "cargo",
@@ -82,7 +92,10 @@
       "stats": {
         "cargo": 30
       },
-      "note": "Brings more back from salvage."
+      "note": "Brings more back from salvage.",
+      "cat": "inside",
+      "battle": "",
+      "mission": "Brings more back"
     },
     {
       "id": "engine",
@@ -96,7 +109,10 @@
       "stats": {
         "thrust": 30
       },
-      "note": "Faster trips. Stern column only."
+      "note": "Faster trips. Stern column only.",
+      "cat": "travel",
+      "battle": "Moves before the slow ones",
+      "mission": "Faster trips"
     },
     {
       "id": "tank",
@@ -108,7 +124,10 @@
       "stats": {
         "economy": 15
       },
-      "note": "Burns 15% less of the ship's fuel per trip."
+      "note": "Burns 15% less of the ship's fuel per trip.",
+      "cat": "travel",
+      "battle": "",
+      "mission": "Burns less fuel"
     },
     {
       "id": "armor",
@@ -120,7 +139,10 @@
       "stats": {
         "armor": 4
       },
-      "note": "Better odds of everyone coming home."
+      "note": "Better odds of everyone coming home.",
+      "cat": "defense",
+      "battle": "Takes the hit",
+      "mission": "Everyone comes home"
     },
     {
       "id": "gun",
@@ -133,7 +155,10 @@
       "stats": {
         "defense": 6
       },
-      "note": "Better odds on dangerous runs; used in raids later."
+      "note": "Better odds on dangerous runs; used in raids later.",
+      "cat": "battle",
+      "battle": "Steady fire",
+      "mission": "Better odds"
     },
     {
       "id": "sensor",
@@ -146,7 +171,10 @@
       "stats": {
         "sensors": 6
       },
-      "note": "Better scans and finds."
+      "note": "Better scans and finds.",
+      "cat": "travel",
+      "battle": "Aims better",
+      "mission": "Better scans and finds"
     },
     {
       "id": "medbed",
@@ -159,7 +187,10 @@
       "stats": {
         "care": 1
       },
-      "note": "If someone is hurt, they're less likely to die on the way home."
+      "note": "If someone is hurt, they're less likely to die on the way home.",
+      "cat": "inside",
+      "battle": "",
+      "mission": "The hurt make it home"
     },
     {
       "id": "jump",
@@ -176,7 +207,175 @@
       "stats": {
         "jump": 1
       },
-      "note": "Lets a freighter or gunship cross between star systems on its own: supply runs and routes to your colonies."
+      "note": "Lets a freighter or gunship cross between star systems on its own: supply runs and routes to your colonies.",
+      "cat": "travel",
+      "battle": "",
+      "mission": "Crosses between stars",
+      "max": 1
+    },
+    {
+      "id": "missile",
+      "label": "Missile rack",
+      "cat": "battle",
+      "cost": {
+        "metals": 40,
+        "parts": 25
+      },
+      "mass": 2,
+      "stats": {
+        "defense": 10
+      },
+      "max": 2,
+      "battle": "A swarm of seekers",
+      "mission": "Safer escorts",
+      "note": "Two box launchers on top. In battle: Seeker Swarm, on every fighter and small ship near one target.",
+      "_placeholder": true
+    },
+    {
+      "id": "dronebay",
+      "label": "Drone bay",
+      "cat": "battle",
+      "cost": {
+        "metals": 30,
+        "parts": 25
+      },
+      "mass": 2,
+      "stats": {
+        "mend": 1
+      },
+      "max": 2,
+      "battle": "Repairs a ship",
+      "mission": "Mends itself on the way",
+      "note": "Little drones that patch hulls. In battle: Patch Drones. Away from home, the craft repairs itself a little every day.",
+      "_placeholder": true
+    },
+    {
+      "id": "tractor",
+      "label": "Tractor beam",
+      "cat": "battle",
+      "cost": {
+        "metals": 30,
+        "parts": 20
+      },
+      "mass": 2,
+      "stats": {
+        "haul": 1
+      },
+      "max": 1,
+      "battle": "Grabs a ship and drags it",
+      "mission": "More salvage",
+      "note": "Pulls things about. In battle: Haul In. On salvage jobs it brings back a quarter more.",
+      "_placeholder": true
+    },
+    {
+      "id": "harpoon",
+      "label": "Harpoon",
+      "cat": "battle",
+      "cost": {
+        "metals": 20,
+        "parts": 10
+      },
+      "mass": 1,
+      "stats": {
+        "catch": 1,
+        "defense": 2
+      },
+      "max": 1,
+      "battle": "Holds one ship still",
+      "mission": "Catches big animals",
+      "note": "A cable and a very big hook. In battle: Harpoon. On expeditions, large animals are easier to bring home.",
+      "_placeholder": true
+    },
+    {
+      "id": "ecm",
+      "label": "ECM",
+      "cat": "battle",
+      "cost": {
+        "metals": 15,
+        "parts": 20
+      },
+      "mass": 1,
+      "stats": {
+        "stealth": 1
+      },
+      "max": 2,
+      "battle": "False signals",
+      "mission": "Raiders miss us",
+      "note": "Noise makers and false echoes. In battle: Ghost Signals. On runs between stars, raiders find it less often.",
+      "_placeholder": true
+    },
+    {
+      "id": "ram",
+      "label": "Ram prow",
+      "cat": "battle",
+      "cost": {
+        "metals": 35,
+        "parts": 5
+      },
+      "mass": 2,
+      "stats": {
+        "armor": 2,
+        "defense": 4
+      },
+      "max": 1,
+      "battle": "Hits them head on",
+      "mission": "Breaks into wrecks",
+      "note": "A lot of metal at the front. In battle: Ram. It opens wrecks other craft can't.",
+      "_placeholder": true
+    },
+    {
+      "id": "clamp",
+      "label": "Boarding clamp",
+      "cat": "battle",
+      "cost": {
+        "metals": 30,
+        "parts": 15
+      },
+      "mass": 2,
+      "stats": {
+        "board": 1
+      },
+      "max": 1,
+      "battle": "Locks on, ready to board",
+      "mission": "Safer boarding",
+      "note": "Grips another hull and seals to it. In battle: Lock On. Boarding missions are safer with it.",
+      "_placeholder": true
+    },
+    {
+      "id": "shield",
+      "label": "Shield",
+      "cat": "defense",
+      "cost": {
+        "metals": 30,
+        "parts": 25
+      },
+      "mass": 2,
+      "stats": {
+        "shield": 8
+      },
+      "max": 2,
+      "battle": "Stops shots",
+      "mission": "Safer trips",
+      "note": "A bubble that soaks up fire. In battle: more shield, and Raise Shield.",
+      "_placeholder": true
+    },
+    {
+      "id": "booster",
+      "label": "Boosters",
+      "cat": "travel",
+      "cost": {
+        "metals": 20,
+        "parts": 10
+      },
+      "mass": 1,
+      "stats": {
+        "thrust": 15
+      },
+      "max": 2,
+      "battle": "Dash across the fight",
+      "mission": "Faster trips",
+      "note": "Two strap-on rockets. In battle: Dash. Everywhere else, a little quicker.",
+      "_placeholder": true
     }
   ],
   "templates": [
@@ -271,7 +470,16 @@
     "docking_bay": 2
   },
   "rules": {
-    "defend": { "_about": "v0.273: armed craft at home help defend the ship in raids and interdictions (Settings switch craftDefend). Bonus = (defense + armor/2) summed over craft with someone to fly them, times share, up to cap. Each can come back hurt.", "share": 0.6, "cap": 60, "hurtChance": 0.35, "hurt": [6, 20] },
+    "defend": {
+      "_about": "v0.273: armed craft at home help defend the ship in raids and interdictions (Settings switch craftDefend). Bonus = (defense + armor/2) summed over craft with someone to fly them, times share, up to cap. Each can come back hurt.",
+      "share": 0.6,
+      "cap": 60,
+      "hurtChance": 0.35,
+      "hurt": [
+        6,
+        20
+      ]
+    },
     "speedFactor": 10,
     "speedBase": 25,
     "buildPerCell": 2,

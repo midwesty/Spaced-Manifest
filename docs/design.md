@@ -867,3 +867,9 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **Light:** each design is drawn once, joined by finish (about 6 to 20 meshes, under 20,000 triangles) and shared by every copy.
 - **Parts** (`fit`) find their place by feeling for the hull (rays), so one set works on every hull. `spec.mods` lists them; `spec.only: 'missile#0'` gives just that part in the same place, for highlighting. Battle classes wear parts that say what they do (`GEAR`).
 - Switch `shipModels` goes back to the old shapes and drawn icons.
+
+## Refit (v0.353)
+- **Files:** rules `js/yard.js` (`SIM.yard`), screen `js/ui/refit.js` + `css/refit.css`, 3D bay `js/craftview.js` (draws only when something changes), parts and weights `data/craft.json` (`cat`, `battle`, `mission`, `max`, class `weight`).
+- A craft's `cells` are unchanged, so old saves carry on. `spot` finds a part's place: middle first, stern for engines, nose for cockpits, moving something along if it must. A craft already over its weight keeps flying; it just can't add more.
+- A draft (`yard.draft`) is a craft that doesn't exist yet: parts and paint are free to try, and nothing is paid until Start building. `S.craftBuilds` holds up to 12 saved builds. `c.paint` = { main, trim } from the ship's own paints.
+- Switch `refit3d` brings back the old grid.

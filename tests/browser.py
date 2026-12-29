@@ -273,12 +273,17 @@ def seg_build(pg, name):
     pg.keyboard.press('Escape')
     # fleet: build a courier, finish it, refit a cell, see it on a mission
     pg.click('[data-fleet]'); pg.wait_for_selector('[data-cb="courier"]')
-    pg.click('[data-cb="courier"]')
+    pg.click('[data-cb="courier"]'); pg.wait_for_selector('.rfview')   # v0.353: the refit screen first
+    if pg.evaluate("SIM.S.fleet.length") != 0: errors.append(f'{name}: looking at a build started it')
+    pg.click('[data-rfs="4"]'); pg.wait_for_timeout(150); pg.locator('#rftake:visible, #rftake2:visible').first.click(); pg.click('[data-rfp="missile"]'); pg.wait_for_timeout(900); pg.screenshot(path=f'{SHOTS}/{name}_3h_refit.png')
+    if pg.evaluate("!!(window.SHIPS && !SHIPS.off && V3D.ok) && !(CRAFTVIEW.now() && CRAFTVIEW.now().now().ghost === 'missile')"): errors.append(f'{name}: the part being tried is not shown on the craft')
+    pg.locator('#rfadd:visible, #rfadd2:visible').first.click(); no_overflow(pg, name, 'refit'); pg.click('#rfstart')
     if pg.evaluate("SIM.S.fleet.length") != 1: errors.append(f'{name}: craft not started: ' + pg.inner_text('main')[:300])
     pg.evaluate("SIM.S.fleet.forEach(c => { c.built = true; c.status = 'docked'; })"); pg.click('[data-fleet]')
     cid = pg.evaluate("SIM.S.fleet[0].id")
-    pg.click(f'[data-cr="{cid}"]'); pg.click('[data-rm="gun"]'); pg.click('[data-rc="4"]')
-    if pg.evaluate("SIM.S.fleet[0].cells[4]") != 'gun': errors.append(f'{name}: refit failed')
+    pg.click(f'[data-cr="{cid}"]'); pg.wait_for_selector('.rfview'); pg.click('[data-rfp="gun"]'); pg.click('[data-rfs="5"]'); pg.wait_for_timeout(150); pg.locator('#rfadd:visible, #rfadd2:visible').first.click()
+    if not pg.evaluate("SIM.S.fleet[0].cells.includes('gun') && SIM.S.fleet[0].cells.includes('missile')"): errors.append(f'{name}: refit failed: ' + str(pg.evaluate("SIM.S.fleet[0].cells")))
+    pg.click('#rfback')
     no_overflow(pg, name, 'fleet')
     if pg.locator('.ygrid .ycard').count() < 2: errors.append(f'{name}: the shipyard and craft grids are missing')   # v0.160
     pg.select_option('#flsort', 'name'); pg.wait_for_timeout(200); pg.click('[data-flf="away"]'); pg.wait_for_timeout(200)

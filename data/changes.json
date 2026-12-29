@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.353.0",
+   "date": "Dec 29, 2026",
+   "title": "The refit screen, and nine new parts",
+   "items": [
+    "The refit screen (Ship, Fleet, Refit): your real craft in the bay, in 3D. Pick a part and it shows where it goes and what it changes; add it and it finds its own place.",
+    "Nine new parts: missile rack, drone bay, tractor beam, harpoon, ECM, ram prow, boarding clamp, shield and boosters.",
+    "Slots and weight are the limits. If it's full, pick a part and tap the one to swap it for.",
+    "Tap a fitted part (on the list or on the craft) to take it off. It goes to the store, free to fit again.",
+    "Paint each craft its own colors, save builds you like, or use a ready one. Saved builds show in the shipyard too.",
+    "Building a new craft starts on the same screen, before any work or cost."
+   ]
+  },
+  {
    "v": "v0.352.0",
    "date": "Dec 29, 2026",
    "title": "New ships everywhere, and real pictures of them",

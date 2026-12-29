@@ -1,5 +1,13 @@
 # Build log
 
+## v0.353.0 — The refit screen, and nine new parts (Dec 29, 2026)
+- **The refit screen** (Ship, Fleet, Refit): your real craft in the bay, in 3D. Pick a part and it shows where it goes and what it changes; add it and it finds its own place.
+- **Nine new parts:** missile rack, drone bay, tractor beam, harpoon, ECM, ram prow, boarding clamp, shield and boosters.
+- Slots and **weight** are the limits. If it's full, pick a part and tap the one to swap it for.
+- Tap a fitted part (on the list or on the craft) to take it off. It goes to the store, free to fit again.
+- **Paint** each craft its own colors, **save builds** you like, or use a ready one. Saved builds show in the shipyard too.
+- Building a new craft starts on the same screen, before any work or cost.
+
 ## v0.352.0 — New ships everywhere, and real pictures of them (Dec 29, 2026)
 - **New ships everywhere.** Our shuttle, gunship and freighter are redrawn, and eight new kinds fly for everyone else: traders, Poignance descendants, station shuttles, tenants, raiders, Thallin, Cindrak and Lumari. You'll see them docked, on the star map, in battles and in films.
 - **Real pictures.** Every craft card shows a photo of that craft, in your ship's paint, with its parts on it: shipyard, fleet, plans, comms, prizes.
