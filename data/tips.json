@@ -2246,6 +2246,13 @@
    "title": "Saved teams, On call and Temp crew",
    "text": "Save up to eight teams of up to five people and send them on any mission with one tap. If someone can't go, you're told why and who could stand in. On call takes a team off shift: they rest, practise a little every day (more with a working training sim), and go first when a stand-in is needed. Temp crew is a job: give it to someone on the Crew screen, and your personnel officer sends them to cover people who are away. When that person is back, the temp goes back to helping in the basic rooms.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:away",
+   "cat": "battle",
+   "title": "Away teams (prototype)",
+   "text": "A fight on foot, on a real deck. Each turn you see what every raider means to do. Give each of your people a small move (it happens at once) and a big move (they all play out together), then press Go. Cover works from one side only: stay behind it. An engineer who takes a terminal can run the doors, lights, air and gravity around it. Try it from Menu, Prototypes. Nothing here touches your save.",
+   "_placeholder": true
   }
  ],
  "fixes": {

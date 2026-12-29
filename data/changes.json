@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.351.0",
+   "date": "Dec 29, 2026",
+   "title": "Away teams, a prototype",
+   "items": [
+    "New prototype: Away team (Menu, Prototypes). Fight on foot, turn by turn, on your own deck or aboard a raider freighter.",
+    "You see what every raider means to do. Give each of your people a small move that happens at once and a big move, then press Go and watch them all play out.",
+    "Cover works from one side only. Smoke and dark hide people. Traps, crates, and one room you can blow out into space.",
+    "An engineer at a terminal runs the doors, lights, air, gravity and a ceiling gun around it.",
+    "Raiders have goals: some load up your supplies, some drag people off, some just charge. Frightened ones run or give up.",
+    "Suggest, Suggest the rest and Move together for quick turns. Works with your saved teams. Nothing touches your save."
+   ]
+  },
+  {
    "v": "v0.350.0",
    "date": "Dec 29, 2026",
    "title": "Saved teams, On call and Temp crew",

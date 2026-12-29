@@ -1,5 +1,13 @@
 # Build log
 
+## v0.351.0 — Away teams, a prototype (Dec 29, 2026)
+- **New prototype: Away team** (Menu, Prototypes). Fight on foot, turn by turn, on your own deck or aboard a raider freighter.
+- You see what every raider means to do. Give each of your people a **small move** that happens at once and a **big move**, then press Go and watch them all play out.
+- Cover works from one side only. Smoke and dark hide people. Traps, crates, and one room you can blow out into space.
+- An engineer at a terminal runs the doors, lights, air, gravity and a ceiling gun around it.
+- Raiders have goals: some load up your supplies, some drag people off, some just charge. Frightened ones run or give up.
+- **Suggest**, **Suggest the rest** and **Move together** for quick turns. Works with your saved teams. Nothing touches your save.
+
 ## v0.350.0 — Saved teams, On call and Temp crew (Dec 29, 2026)
 - **Saved teams.** Space, Missions, Teams: name a team of up to five and send it on any mission or call for help with one tap. If someone can't go, you see why and who could stand in.
 - **On call.** Take a team off shift. They rest, practise a little every day, and go first when a stand-in is needed. Stand them down and they go back to their own jobs.

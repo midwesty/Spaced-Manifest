@@ -1,0 +1,38 @@
+{
+ "_about": "v0.351 (prototype): away teams. rules: everything the fight counts with. foes: who comes, and what they want. maps: decks to fight on when there's no ship of your own. Numbers are first guesses.",
+ "_placeholder": true,
+ "rules": {
+  "move": 5, "turns": 10, "attackTurns": 13, "zone": 6, "loot": 3, "loadTurns": 2, "smoke": 3, "sysTurns": 3, "darkSee": 3, "drift": 3, "trap": 28, "terminals": 3,
+  "items": { "smoke": 1, "trap": 1, "wall": 1 },
+  "hit": { "base": 58, "perAim": 3, "half": 20, "full": 38, "open": 8, "far": 6, "perFar": 4, "close": 10, "shaken": 12, "steady": 15, "prone": 15, "thin": 12, "watch": 8 },
+  "dmg": { "base": 28, "spread": 14, "crit": 0.25, "stun": 0.9 },
+  "rush": { "hit": 62, "dmg": 22 },
+  "turret": { "hit": 55, "dmg": 18 },
+  "nerve": { "back": 6, "perHit": 0.55, "friend": 14, "near": 5 }
+ },
+ "terminalRooms": ["bridge", "reactor", "ai_core", "comms", "medbay", "workshop", "cargo_hold", "galley", "quarters"],
+ "lootRooms": ["strongroom", "cargo_hold", "quartermaster", "commissary", "warehouse", "hangar", "docking_bay", "workshop"],
+ "goalRooms": ["bridge", "brig", "reactor"],
+ "foes": [
+  { "id": "raider", "label": "Raider", "hp": 85, "nerve": 80, "style": "shooter", "sk": { "aim": 2, "melee": 2 }, "about": "Shoots from cover." },
+  { "id": "thief", "label": "Thief", "hp": 75, "nerve": 70, "style": "shooter", "want": "loot", "sk": { "aim": 1, "melee": 1, "move": 1 }, "about": "Here for the supplies. Takes two turns to load up, then runs." },
+  { "id": "snatcher", "label": "Snatcher", "hp": 85, "nerve": 80, "style": "shooter", "want": "people", "sk": { "aim": 1, "melee": 3 }, "about": "Here for people. Drags them at half speed." },
+  { "id": "brute", "label": "Cindrak brute", "hp": 130, "nerve": 100, "steel": true, "style": "brute", "suit": true, "alien": "cindrak", "sk": { "aim": 0, "melee": 5 }, "about": "Charges. Never breaks." },
+  { "id": "guard", "label": "Guard", "hp": 90, "nerve": 85, "style": "shooter", "sk": { "aim": 3, "melee": 2 }, "about": "Stays put and watches." }
+ ],
+ "names": ["Sorrel", "Pike", "Dunmore", "Vetch", "Odile", "Rusk", "Marrow", "Teague", "Fenn", "Quill", "Harrow", "Bex", "Locke", "Sable Jo"],
+ "team": [
+  { "id": "p1", "name": "Osei", "job": "Security", "sk": { "aim": 5, "melee": 4, "eva": 2, "med": 0, "tech": 0 } },
+  { "id": "p2", "name": "Amira", "job": "Engineer", "sk": { "aim": 2, "melee": 1, "eva": 3, "med": 0, "tech": 5 } },
+  { "id": "p3", "name": "Claudia", "job": "Medic", "sk": { "aim": 2, "melee": 1, "eva": 1, "med": 5, "tech": 0 } },
+  { "id": "p4", "name": "Haruto", "job": "Scout", "sk": { "aim": 4, "melee": 2, "eva": 4, "med": 1, "tech": 1, "move": 1 } },
+  { "id": "p5", "name": "Thaís", "job": "Security", "sk": { "aim": 4, "melee": 5, "eva": 1, "med": 0, "tech": 0 } }
+ ],
+ "bystanders": [{ "id": "c1", "name": "Dale" }, { "id": "c2", "name": "Mina" }],
+ "maps": [
+  { "id": "gale", "label": "A sample ship", "seed": 3, "legend": { "A": "bridge", "B": "comms", "C": "quarters", "D": "quarters", "E": "medbay", "F": "galley", "G": "reactor", "H": "cargo_hold", "I": "workshop", "J": "hydroponics", "K": "lab", "L": "quartermaster", "M": "commons", "N": "docking_bay" },
+   "rows": ["....GGGIII#CCCDDD.....", "....GGGIII#CCCDDDBB...", "HHH#GGGIII#######BBAA.", "HHH###########JJJ##AAA", "HHH#LLL#MMMM##JJJ##AAA", "HHH#LLL#MMMM########AA", "NNN####EEE#FFFF#KKK...", "NNNN...EEE#FFFF#KKK..."] },
+  { "id": "raider", "label": "A raider freighter", "seed": 8, "legend": { "A": "bridge", "B": "brig", "C": "quarters", "D": "cargo_hold", "E": "cargo_hold", "F": "reactor", "G": "galley", "H": "gun_pod", "I": "workshop" },
+   "rows": ["...HH....HH.......", "FFF#DDDD#CCC#BB...", "FFF#DDDD#CCC#BBAA.", "FFF###########AAAA", "###########III#AAA", "FFF#EEEE#G#III#AA.", "...#EEEE#GG#......", ".....HH..GG......."] }
+ ]
+}

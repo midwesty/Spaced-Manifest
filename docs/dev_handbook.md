@@ -33,6 +33,7 @@ Big new features start in their own file: screens in `js/ui/<part>.js`, engines 
 | Data | `python3 tools/validate.py data` | seconds | prints OK |
 | Simulation | `node tests/sim_test.js` | about 5 min | ALL PASSED |
 | Battles | `node tests/battle_test.js` | under a minute | all pass (about 89) |
+| Away teams | `node tests/away_test.js` | seconds | ALL PASSED, and a table of who wins |
 | Multiplayer | `node tests/mp_test.js` | under a minute | all pass (about 46) |
 | Fleet games | `node tests/mp_games_test.js` | seconds | ALL PASSED (about 48) |
 | Two players | `python3 -u tests/mp_browser.py` | about 3 min | TWO PLAYERS OK |

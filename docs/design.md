@@ -851,3 +851,12 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **`ready(id, type)`** says who can go, who can't and why, and suggests a stand-in for each (people on call first; people in another team last).
 - **On call** is a duty (`on_call`): off shift, a little practice each day in one of the team skills, doubled with a working training sim. `p.callFrom` remembers the job to go back to. Managers never move someone on call.
 - **Temp crew** is a duty (`temp_crew`) that sets `p.temp`; their real `p.duty` is whatever they're covering or helping with. Hourly, with a personnel officer, free temps cover people who are away (mission, leave, garrison), most important department first. When the person is back they go to a basic job (`temp.basic`).
+
+## Away teams, the prototype (v0.351)
+- **Files:** rules `js/away.js` (no page code, seeded, same choices = same fight), the 3D board `js/awayscene.js`, the screen `js/awayview.js` + `css/away.css`, the sign-up `js/ui/away.js`, numbers, foes and sample decks `data/away.json`, tests `tests/away_test.js` (prints who wins).
+- **The deck:** squares are the deck's own cells. Walls stop shots and movement; a door is wherever a room meets a corridor. Half cover (crates, counters) sits on the edges between squares and is always drawn. `coverAt` is front-facing only.
+- **A turn:** foes' intents are set at the start and shown; each of ours gets one small move (two in a team of three or fewer) and one big move; `resolve` plays the big moves in initiative order and returns events for the view.
+- **Systems:** each terminal runs the part of the deck nearest it: doors, lights, air, gravity, ceiling gun. One heavy charge blows a hull-side room out a turn after it's set; clipped people hold on; drifters can be hauled back for 3 turns.
+- **Nerve:** Steady, Shaken, Breaking; some never break. Foes run or give up; ours duck for cover.
+- **Raiders' goals:** thieves load for 2 turns and run for the breach; snatchers drag people at half speed.
+- **Not in the prototype:** fleet play, real consequences, boarding from a real fight. Those are stage B, after Mat's verdict.

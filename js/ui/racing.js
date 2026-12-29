@@ -2,10 +2,11 @@
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
 import { D, HOME, S, UI, announce, closeSheet, esc, fleetLive, focusSel, isWide, mainMenu, mpLeave, mpMail, mpMe, mpPoke, openSheet, openVenue, renderAll, save, tip, toast } from '../ui.js';
 import { amBuildOf, amColors, amLook, amSVG } from './automachs.js';
+import { openAway } from './away.js';
 import { openFleetGames } from './fleetgames.js';
 import { pitBench, pitBotName, pitBring, protoPitBuild, wirePitBench } from './pitlocker.js';
 import { runnerBench, runnerRacer, wireRunnerBench } from './runnerbuild.js';
-export { hrCourses, hrRivalBuild, openHullRun, openProtoPit, openProtos, openScrapPit, pitPartLabel, rndBot, robotShot, runProtoPit, runProtoRace };
+export { hrCourses, hrFigure, hrRivalBuild, openHullRun, openProtoPit, openProtos, openScrapPit, pitPartLabel, protoRun, rndBot, robotShot, runProtoPit, runProtoRace };
 /* ---------- v0.257: the Scrap Pit (the bar's back room): AutoMach fights on the battle engine, with data/pit.json ---------- */
 function pitRobotOpts(s, Dp) { const look = s.side === 'us' ? s.robotBuild : ((Dp.battle.classes.find(c => c.id === s.cls) || {}).look); if (!look) return { shape: 'box', height: 1.2, legs: 'legs', arms: 'claws', head: 'dome', colors: s.colors };
   return Object.assign(amLook(look, 2.2), s.side === 'us' ? {} : { colors: s.colors || ['#5a5f58', '#ff6a5a'] }); }
@@ -110,9 +111,10 @@ function openProtos() {   // the Prototypes list: from the main menu and from Me
   openSheet(`<h2>🧪 Prototypes</h2><p class="muted" style="font-size:.88rem;margin:0 0 8px">Early versions of games in the works. Try them any time: nothing here touches your save (no credits, prizes, wear, records or time).</p>
     <div class="hrpicks">${hr ? '<button class="btn hrpick" id="prhr"><strong>🏁 Hull Running</strong><br><span class="small">Build a runner from parts and race it over real ships’ hulls: any course, any conditions.</span></button>' : ''}
     ${pit ? '<button class="btn hrpick" id="prpit"><strong>🥊 The Scrap Pit</strong><br><span class="small">AutoMachs fight in the dome, a foundry or a trash compactor: build any robot, pick the arena, the mode and the rivals.</span></button>' : ''}
+    ${window.AWAY && window.AWAYVIEW && D.away ? '<button class="btn hrpick" id="praw"><strong>🔫 Away team</strong><br><span class="small">New. Fight on foot, turn by turn, on your own deck or theirs: cover, traps, smoke, doors, and a room to blow into space.</span></button>' : ''}
     ${pit && hr && window.MPG ? '<button class="btn hrpick" id="prmp"><strong>🎮 Play with your fleet</strong><br><span class="small">Fight or race against fleetmates, or with them: everyone plans at once, then you watch it together.</span></button>' : ''}
     <a class="btn hrpick" href="proto/deck.html"><strong>🏙 Ship-city deck builder</strong><br><span class="small">An early idea for building much bigger ships.</span></a></div>`, sh => { tip('panel:protos');
-    const a = sh.querySelector('#prhr'); if (a) a.onclick = () => { closeSheet(true); openHullRun(true); }; const b = sh.querySelector('#prpit'); if (b) b.onclick = () => { closeSheet(true); openProtoPit(); }; const g = sh.querySelector('#prmp'); if (g) g.onclick = () => { closeSheet(true); openFleetGames(); }; }); }
+    const w = sh.querySelector('#praw'); if (w) w.onclick = () => { closeSheet(true); openAway(); }; const a = sh.querySelector('#prhr'); if (a) a.onclick = () => { closeSheet(true); openHullRun(true); }; const b = sh.querySelector('#prpit'); if (b) b.onclick = () => { closeSheet(true); openProtoPit(); }; const g = sh.querySelector('#prmp'); if (g) g.onclick = () => { closeSheet(true); openFleetGames(); }; }); }
 const pitPartLabel = id => (D.automachs.parts.find(p => p.id === id) || {}).label || id, pitPartOk = proto => id => { const x = D.automachs.parts.find(p => p.id === id); return !!x && (proto || !x.proto); };   // v0.293
 function pitCrowd(k, cheer) {   // v0.295: who's in the front row: our own crew first, then people who look like anyone off the docks
   if (!window.V3D || !V3D.person) return null; const L = S && S.order ? S.order.map(id => S.people[id]).filter(p => p && p.state === 'active' && !p.robot && p.look && !p.isCaptain) : [], p = L[k]; const f = hrFigure(p ? { id: p.id, look: { person: p.id } } : { id: 'fan' + k * 7 }); if (f) try { V3D.pose(f, 'stand', cheer ? 0.95 : 0.3 + k, {}, cheer ? { anim: 'cheer' } : {}); } catch (e) {} return f; }

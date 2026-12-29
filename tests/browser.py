@@ -361,6 +361,23 @@ def seg_crewview(pg, name):
         pg.click('[data-csub="people"]'); pg.wait_for_timeout(200)
     else: errors.append(f'{name}: no AutoMachs tab under Crew')
 
+def away_check(pg, name):   # v0.351: the away team prototype, start to finish at skip speed; the save must not change
+    try:
+        pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#praw', timeout=8000); before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res, SIM.S.order.map(i => SIM.S.people[i].health)])"); pg.click('#praw'); pg.wait_for_selector('#awstart', timeout=8000)
+        pg.click('[data-aws="foes:4"]'); pg.wait_for_timeout(200); pg.click('#awstart'); pg.wait_for_selector('#away #awgo', timeout=12000); pg.wait_for_timeout(1200)
+        if not pg.evaluate("!!(UI_DEBUG.awNow && UI_DEBUG.awNow.V)"): errors.append(f'{name}: the away team board has no 3D view')
+        pg.screenshot(path=f'{SHOTS}/{name}_80_away_place.png'); pg.evaluate("UI_DEBUG.awNow.st.speed = 0"); pg.click('#awgo'); pg.wait_for_selector('[data-aw="move"]', timeout=8000)
+        pg.click('[data-aw="move"]'); pg.wait_for_selector('.awopts [data-pc]', timeout=8000); pg.locator('.awopts [data-pc]').first.click(); pg.wait_for_timeout(200)
+        if pg.evaluate("UI_DEBUG.awNow.B.units.filter(u => u.side === 'us' && u.plan).length") != 1: errors.append(f'{name}: picking a place to run to did not plan it')
+        pg.screenshot(path=f'{SHOTS}/{name}_81_away_plan.png')
+        for _ in range(16):
+            if pg.locator('#awend').count(): break
+            pg.click('#awsugall'); pg.click('#awgo'); pg.wait_for_function("() => document.querySelector('#awend') || !UI_DEBUG.awNow.st.busy", timeout=20000)
+        if not pg.locator('#awend').count(): errors.append(f'{name}: the away fight never ended')
+        pg.screenshot(path=f'{SHOTS}/{name}_82_away_end.png'); pg.click('#awclose'); pg.wait_for_timeout(500)
+        if pg.locator('#away').count(): errors.append(f'{name}: the away team screen did not close')
+        if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res, SIM.S.order.map(i => SIM.S.people[i].health)])") != before: errors.append(f'{name}: the away team prototype changed the save')
+    except Exception as e: errors.append(f'{name}: away teams broke: {str(e)[:300]}')
 def seg_arcade(pg, name):
     pg.evaluate("UI_DEBUG.openScrapPit()"); pg.wait_for_timeout(300)   # v0.257: the Scrap Pit screen opens
     if 'Scrap Pit' not in pg.inner_text('.sheet'): errors.append(f'{name}: the Scrap Pit screen did not open')
@@ -2504,6 +2521,7 @@ def border(pg, mid):   # v0.343: find an order in whichever group holds it (Atta
     return False
 
 def seg_battles(pg, name):
+    pg.evaluate('UI_DEBUG.paused = true'); away_check(pg, name)
     # v0.347 and v0.348: raiders reach us; intel on the card; the clock waits; take command, back out of the prep, then let the crew handle it
     try:
         pg.evaluate("() => { const S = SIM.S; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; S.cfg.switches.events = true; S.hazard = null; SIM.spawnHazard('raiders', 1); UI_DEBUG.hazSeen = S.hazard.uid; S.hazard.picks = { posture: 'fight' }; SIM.advance(120); }")
