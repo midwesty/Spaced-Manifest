@@ -379,3 +379,7 @@ can i play this offline | q_time
 is anyone in love | h64
 why is nobody at the bar | panel:hours
 what do security people do | q_security
+can I put a lab coat on my alien | panel:wardrobe
+do aliens wear clothes | panel:wardrobe
+how do I put a hat on someone | panel:wardrobe,panel:lookedit
+what are the marks on his shell | q_marks2

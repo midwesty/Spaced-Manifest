@@ -725,7 +725,7 @@ function hold(f, id) {   // put a thing in someone's hands (or take it away with
   const R = f && f.userData && f.userData.rig; if (!R) return; if ((R.held && R.held.userData.id) === (id || '')) return;
   if (R.held) { R.held.parent.remove(R.held); R.held = null; } if (!id || !PROPS[id]) return;
   const g = new T.Group(); g.userData.id = id; PROPS[id](g); g.two = TWO.has(id);
-  if (g.two) { g.position.set(0, 0.25, 0.27); R.torso.add(g); } else { g.position.set(0, -0.055, 0.03); R.haR.add(g); } R.held = g; }
+  if (g.two) { const A = R.alien && R.alien.torso; if (A === 'cindrak' && id === 'rifle') { g.userData.back = 1; g.position.set(0, 0.4, 0.04); } else if (A) g.position.set(0, ...({ cindrak: [-0.02, 0.6], lumari: [0.02, 0.33], thallin: [0.36, 0.25] }[A] || [0.25, 0.27])); else g.position.set(0, 0.25, 0.27); R.torso.add(g); } else { g.position.set(0, -0.055, 0.03); R.haR.add(g); } R.held = g; }
 /* ---------- creatures in 3D, from the same body plan as the Codex pictures ---------- */
 const creature = (look, hues, size, cls) => root.CREATURES.make(look, hues, size, cls);   // v0.326: js/creatures.js
 

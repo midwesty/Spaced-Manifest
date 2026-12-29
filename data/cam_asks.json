@@ -1422,6 +1422,21 @@
   "h48": [
    "turn off a system",
    "switch something off"
+  ],
+  "panel:wardrobe": [
+   "wardrobe",
+   "dress an alien",
+   "dress up my crew",
+   "alien clothes",
+   "clothes for an alien",
+   "lab coat",
+   "party hat",
+   "put a hat on",
+   "do aliens wear clothes",
+   "make an alien wear something",
+   "naked alien",
+   "why is my alien naked",
+   "take their clothes off"
   ]
  },
  "syn": [
@@ -2332,6 +2347,22 @@
     "By portal. When your fleet has a second galaxy, its portal shows on the star map, and once we’ve been linked it stays open."
    ],
    "go": "missions:map"
+  },
+  {
+   "id": "q_marks2",
+   "cat": "help",
+   "q": [
+    "marks on the shell",
+    "marks on a cindrak",
+    "flowers in their leaves",
+    "why does he have flowers",
+    "lights on a lumari",
+    "what are the marks on the shell"
+   ],
+   "a": [
+    "They earned those. I’d rather not explain it: ask the one wearing them, and count."
+   ],
+   "go": "crew:people"
   }
  ]
 }

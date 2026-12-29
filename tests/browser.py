@@ -403,6 +403,18 @@ def elsewhere_check(pg, name):   # v0.355: every place opens, everything in it d
             if pg.locator('.groom').count(): errors.append(f'{name}: {sc} did not close')
     except Exception as e: errors.append(f'{name}: the Elsewhere broke: {str(e)[:300]}')
 
+def wardrobe_check(pg, name):   # v0.358: dress an alien from the wardrobe, undo, save; every piece builds on every shape
+    try:
+        bad = pg.evaluate("""() => { const H = { thallin: 1, cindrak: 1, lumari: 1 }, out = [], D = SIM.D.wardrobe, one = (l, k) => { try { const f = PEOPLE.person(k, {}, null, { q: 0 }); let n = 0; f.traverse(m => { if (m.isMesh && m.geometry.attributes.position) { n += m.geometry.attributes.position.count; const p = m.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 97) if (!isFinite(p[i])) { n = -1e9; break; } } }); return n; } catch (e) { out.push(l + ': ' + e.message); return 0; } };
+          for (const s of ['human', 'mix', ...Object.keys(H)]) { const mk = w => s === 'human' ? { style: 'street', wear: w } : s === 'mix' ? { style: 'street', wear: w, mix: { head: 'thallin', torso: 'cindrak', arms: 'human', legs: 'lumari', hue: {} } } : { alien: { head: s, torso: s, arms: s, legs: s, skin: s, hue: ['#5a7a3a', '#d8e86a'], own: s, seed: 1, wear: w } }, n0 = one(s, mk(null)); for (const i of D.items) { if (!DRESS.pieces[i.slot].includes(i.id)) { out.push('no drawing for ' + i.id); continue; } const n = one(s + ' ' + i.id, mk({ [i.slot]: [i.id, i.color] })); if (n <= n0) out.push(s + ' ' + i.id + ' shows nothing (' + n + '/' + n0 + ')'); } if (s !== 'human' && one(s + ' suit', mk({ suit: true })) <= n0 && s !== 'mix') out.push(s + ' has no space suit'); } return out.slice(0, 8); }""")
+        if bad: errors.append(f'{name}: wardrobe: {bad}')
+        pg.evaluate("() => { const p = SIM.awake().find(p => !p.isCaptain && !p.robot && SIM.ageOf(p) >= 18), keep = JSON.stringify([p.species || null, p.look || null]); window.__wd = { p, keep }; p.species = 'lumari'; delete p.look; const b = document.createElement('button'); b.id = 'wdopen'; b.dataset.lookedit = p.id; document.body.appendChild(b); b.click(); }")
+        pg.wait_for_selector('[data-wslot="torso"]', timeout=8000); pg.click('[data-wpick="lab_coat"]'); pg.click('[data-wslot="head"]'); pg.click('[data-wpick="party_hat"]'); pg.click('[data-wcol="#6f9a44"]'); pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_83_wardrobe.png')
+        pg.click('[data-lundo]'); pg.click('#lesave'); pg.wait_for_timeout(300)
+        got = pg.evaluate("[__wd.p.look.wear.torso, __wd.p.look.wear.head, __wd.p.look.wear.c.head || '', SIM.outfitOf(__wd.p).look.alien.wear.torso[0]].join()")
+        if got != 'lab_coat,party_hat,,lab_coat': errors.append(f'{name}: the wardrobe saved {got}')
+        pg.evaluate("() => { const [s, l] = JSON.parse(__wd.keep), p = __wd.p; if (s) p.species = s; else delete p.species; if (l) p.look = l; else delete p.look; document.querySelector('#wdopen').remove(); UI_DEBUG.renderAll(); }")
+    except Exception as e: errors.append(f'{name}: the wardrobe broke: {str(e)[:300]}')
 def away_check(pg, name):   # v0.351: the away team prototype, start to finish at skip speed; the save must not change
     try:
         pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#praw', timeout=8000); before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res, SIM.S.order.map(i => SIM.S.people[i].health)])"); pg.click('#praw'); pg.wait_for_selector('#awstart', timeout=8000)
@@ -2572,7 +2584,7 @@ def border(pg, mid):   # v0.343: find an order in whichever group holds it (Atta
     return False
 
 def seg_battles(pg, name):
-    pg.evaluate('UI_DEBUG.paused = true'); ships_check(pg, name); craft_check(pg, name); elsewhere_check(pg, name); away_check(pg, name)
+    pg.evaluate('UI_DEBUG.paused = true'); ships_check(pg, name); craft_check(pg, name); elsewhere_check(pg, name); wardrobe_check(pg, name); away_check(pg, name)
     # v0.347 and v0.348: raiders reach us; intel on the card; the clock waits; take command, back out of the prep, then let the crew handle it
     try:
         pg.evaluate("() => { window.NO_COMMAND = false; const S = SIM.S; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; S.cfg.switches.events = true; S.hazard = null; SIM.spawnHazard('raiders', 1); UI_DEBUG.hazSeen = S.hazard.uid; S.hazard.picks = { posture: 'fight' }; SIM.advance(120); }")

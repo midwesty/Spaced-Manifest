@@ -19,7 +19,6 @@ Updated: Dec 28, 2026 (v0.346).
 3. Tuning after Mat's test: volunteer pay and trust, perk sizes, a herd dose at 1 exotic per 10, the pen's 8 places, 20% for a level 4, monster odds and recovery time.
 
 ## After v0.311–v0.314 (built Dec 27; what's left)
-1. **Alien-shaped bodies, second half** (GO Dec 29, 16:39): the wardrobe, earned marks, space suits, moving well in away-team fights (v0.358). The first half, trials, going Volatile and monsters, is v0.357.
 2. **Tuning after Mat's test:** courier price (50 plus 5 a light-year), how often donors say yes, upright's extra cost and odds.
 3. Repeating supply runs out of a station, like the settlements' freight schedules (Claude's idea, not asked for).
 
@@ -31,7 +30,7 @@ Updated: Dec 28, 2026 (v0.346).
 - **STOP after v0.316: Mat and his partner test** (match timing, undo, the garage).
 
 ## The new look, what's left (GO Dec 28 17:38; built as v0.341 to v0.346)
-1. Mat’s test notes on v0.341 to v0.346, as they come. Later: alien bodies, the film library and new films (need his topic list and one approved sample), and the trailer last of all (after the Eye). CAM’s answers are done (v0.356).
+1. Mat’s test notes on v0.341 to v0.346, as they come. Later: the film library and new films (need his topic list and one approved sample), and the trailer last of all (after the Eye). CAM’s answers (v0.356) and alien bodies (v0.357, v0.358) are done.
 
 Later, not in this run:
 - **Pool, a second visual pass:** already 3D, but made before the current standard. Rules and feel stay the same.
@@ -46,7 +45,7 @@ Flat 2D mode stays as it is.
 ## The endgame batch (stage A greenlit Dec 29, 10:29; stop before boarding)
 Battles in the main game, fleet craft builder, circuits, away teams, the Rift, the outer region, the ancient station and the Eye. What's settled so far is in `decisions.md` (Dec 29).
 - Mockups: `archive/mockups/endgame/` (pictures and their source).
-- **Order.** A is built (v0.347 to v0.355) and waits for Mat's verdict on the away-team prototype. B, next, after that verdict: boarding both ways, stakes. C: the anomaly and relics, Rift Drive, the barrier and Shallows, four pockets, STOP. D: the station, the Ark wreck, sections and Echoes, grafting at home, the Deep Reach, STOP. E: the Eye, deep runs. Then alien bodies, CAM answers, films, circuits.
+- **Order.** A is built (v0.347 to v0.355) and waits for Mat's verdict on the away-team prototype. B, next, after that verdict: boarding both ways, stakes. C: the anomaly and relics, Rift Drive, the barrier and Shallows, four pockets, STOP. D: the station, the Ark wreck, sections and Echoes, grafting at home, the Deep Reach, STOP. E: the Eye, deep runs. Then films, circuits.
 
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
 For a night when Mat can't test or scope: many small versions in a row, each tested. Two bodies of work:

@@ -1,5 +1,14 @@
 # Build log
 
+## v0.358.0 — The wardrobe (Dec 29, 2026)
+- **The wardrobe.** Open anyone’s page → Edit appearance → Wardrobe. Pick a part of the body, a piece, and a color. There are 40 pieces: Thallin vines, bark and moss, Cindrak bands, plates and clan cloth, Lumari veils, beads and nets, and our own lab coats, aprons, captain’s coats, hats, glasses, trousers, boots and stripy socks.
+- **Everything fits everybody.** People, Thallin, Cindrak, Lumari, and anyone in between, because each piece takes the shape of the body part it’s on. A plant person with tentacles can wear a flower crown, a lab coat and trousers.
+- **Nobody makes alien crew dress.** Most Thallin and Lumari come with little or nothing on, and most Cindrak wear something of their own. You can change anyone, or choose Go natural. The work sash has its own switch.
+- A few of them have opinions about our clothes. It costs you nothing.
+- **Proper space suits** for all three shapes, and for mixed arms and legs.
+- **Better in away-team fights** (Menu → Prototypes): they crouch properly behind cover with their feet on the floor, a Cindrak carries its rifle on its back and runs on its knuckles, and each goes down in its own way.
+- And something small to notice by yourself.
+
 ## v0.357.0 — Every people can turn (Dec 29, 2026)
 - **Thallin, Cindrak and Lumari can join the volunteer trials,** go Volatile, and turn, with the same rules, warnings and odds as humans. They can be treated, held and helped back the same way.
 - **Their monsters grow from their own shape.** A Cindrak becomes a hill of split, burning shell with a club tail. A Thallin sprouts thorned branches and a mouth in the bark. A Lumari’s mantle opens into long grasping arms, with a glowing lure over the teeth. Mixed bodies become mixed monsters.

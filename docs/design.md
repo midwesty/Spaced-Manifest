@@ -904,3 +904,12 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **Monsters:** `p.look.monster` (the size) goes through `outfitOf` into `look.alien.monster`, and `pieces()` in `js/aliens.js` adds parts by body part, so a mixed body is a mixed monster: Cindrak torso = split shell and club tail, head = great horns; Thallin torso = thorned branches, head = a mouth in the bark; Lumari torso = long arms out of the mantle, head = a lure and teeth. Colors come from what changed them.
 - `bodySVG(p)` hands anyone with a non-human shape to `pic(…, whole)`, so every body picture is right.
 - Older saves: `S.volOk` 1 → 2 asks once about aliens who were already past the edge.
+
+
+## The wardrobe (v0.358)
+- **Data:** `data/wardrobe.json` (pieces with slot, owner, color, text; newcomers' chances; grumbles; marks). **Rules:** `js/wardrobe.js` (`SIM.wardrobe`). **Shapes:** `js/dress.js` (`DRESS.put`). **Screen:** `js/ui/wardrobe.js`, a step in `lookStudio` for humans and mixed bodies, and the whole studio for non-human shapes. Switch `wardrobe`.
+- **One drawing per piece.** `DRESS` gets a description of the body: where the head, chest, arms and legs hang and how thick they are. `js/aliens.js` and `js/people.js` each build one, so a new body shape only needs a description and every piece fits it. A new piece needs a drawing there and an entry in the data under the same id.
+- **Saved** as `p.look.wear = { head, torso, arms, legs: id or '', c: { slot: color }, sash: 0 }`. No `wear` on someone from another people means they picked for themselves (`own()`, the same every time from their id). `outfitOf` turns it into the drawn form `{ slot: [id, color], marks }`; `DRESS.fix` does the same for pictures drawn straight from `p.look`.
+- **When it shows:** non-human shapes always, except in a space suit or as a loose monster. On human parts, off shift only. Human parts keep their own clothes underneath; children too.
+- **Marks, never announced (no tip, no log):** `p.fights` (battles they were in, counted from this version) on a Cindrak shell, up to 12; years aboard as blooms on a Thallin, up to 8; close friends as light on a Lumari, up to 8. By body part, so a mixed person can have more than one kind. One quiet line on their page for screen readers.
+- **Fights on foot:** `ALIENS.fall` is how each body goes down. Low poses use a two-bone solve so feet stay on the floor. `V3D.hold` puts two-handed things where each body can hold them.

@@ -2,6 +2,20 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.358.0",
+   "date": "Dec 29, 2026",
+   "title": "The wardrobe",
+   "items": [
+    "The wardrobe. Open anyone’s page → Edit appearance → Wardrobe. Pick a part of the body, a piece, and a color. There are 40 pieces: Thallin vines, bark and moss, Cindrak bands, plates and clan cloth, Lumari veils, beads and nets, and our own lab coats, aprons, captain’s coats, hats, glasses, trousers, boots and stripy socks.",
+    "Everything fits everybody. People, Thallin, Cindrak, Lumari, and anyone in between, because each piece takes the shape of the body part it’s on. A plant person with tentacles can wear a flower crown, a lab coat and trousers.",
+    "Nobody makes alien crew dress. Most Thallin and Lumari come with little or nothing on, and most Cindrak wear something of their own. You can change anyone, or choose Go natural. The work sash has its own switch.",
+    "A few of them have opinions about our clothes. It costs you nothing.",
+    "Proper space suits for all three shapes, and for mixed arms and legs.",
+    "Better in away-team fights (Menu → Prototypes): they crouch properly behind cover with their feet on the floor, a Cindrak carries its rifle on its back and runs on its knuckles, and each goes down in its own way.",
+    "And something small to notice by yourself."
+   ]
+  },
+  {
    "v": "v0.357.0",
    "date": "Dec 29, 2026",
    "title": "Every people can turn",

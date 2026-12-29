@@ -1680,6 +1680,7 @@
    "text": "An adult with 8 strain or more can turn into a monster, your captain included. You get about two weeks. Treat them in the med bay to bring the strain down, or put them in a cell so nobody gets hurt if it happens. Nothing they’ve gained is lost in treatment. Children never turn. Every people can turn, each into a monster of its own shape.",
    "_placeholder": true
   },
+  {"id": "panel:wardrobe", "cat": "crew", "title": "The wardrobe", "text": "Pick a part of the body, then something to wear there, then a color. Everything fits everybody: people, Thallin, Cindrak, Lumari, and anyone in between. Crew from other peoples don’t need clothes, and many arrive in nothing, or in something of their own. Go natural takes it all off. It’s only for looks.", "_placeholder": true},
   {
    "id": "panel:monsters",
    "cat": "crew",
