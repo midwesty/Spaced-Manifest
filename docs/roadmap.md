@@ -43,6 +43,10 @@ Later, not in this run:
 Leave alone: the jukebox's neon look and the Daily Gale's newspaper look (the panels and menus around them match the rest). Poojectile stays exactly as it is.
 Flat 2D mode stays as it is.
 
+## The endgame batch (scoping with Mat since Dec 29; not greenlit)
+Battles in the main game, fleet craft builder, circuits, away teams, the Rift, the outer region, the ancient station and the Eye. What's settled so far is in `decisions.md` (Dec 29).
+- **After the scoping and before any building: mockups** (the ancient station from outside, one away-team board), then stop for Mat.
+
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
 For a night when Mat can't test or scope: many small versions in a row, each tested. Two bodies of work:
 1. **Training films catalog**, real tutorials beside the joke films: running the ship, crew, colonies, stations, supplies, flying, money, labs. Replaces the narrower "Training films" item above. Tone (Mat, Dec 27): straightforward, a little goofy so they aren't a trudge. Needs from Mat first: the topic list and one approved sample film. Each film links to its Handbook page and a Take me there button.
