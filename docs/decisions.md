@@ -112,6 +112,12 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 09:56 (endgame scoping, round ten; still HOLDING)
+- **Scale:** the spiral is the giant, the First Ark is the smaller ship stuck in it, in every view. The spiral doesn't need more decks; the Ark has several and can also grow outward. Deck view redrawn with dozens of chambers.
+- **Story text goes in as flagged placeholders Mat rewrites in his Builder,** even if art has to follow later. The Elsewhere's scenes should be editable by him too.
+- Loved: ships held at the station by living branches; the wrecked Ark being restored.
+- *Mockups to approve:* eight ships for everyone else, our three ships redrawn, the new deck view. *Open:* the cold trail, shared Hollow, the build order.
+
 ### Dec 29, 2026, 09:41 (endgame scoping, round nine; still HOLDING)
 - **The station's split is approved:** First Ark half for ordinary living, Hollow half for the strange rooms. **The Ark must look centuries old, be far bigger than the Gale, and be wrecked when found,** so players clear and prepare it. Same rooms in different, older colors is enough. Fleet ships are seen docked at the station.
 - **Temp crew:** when the person they cover comes back, temps go to basic rooms as extra hands until needed again. Away-team members can be taken off duty.
