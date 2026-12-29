@@ -112,6 +112,13 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 07:28 (endgame scoping, round two; still HOLDING)
+- **Agreed direction, details still open:** four Rift pockets; away teams get their own prototype first, like battles, the Pit and racing; fights can happen on the player's real ship layout; most boarding is on other ships (generated layouts, the big story ones made by hand).
+- **Take command is chosen while planning a mission;** pop-ups only for attacks the player didn't plan, with settings to quiet them.
+- **Resonance pressure may rise per round.** Minor moves should be their own small game while waiting, as in the other turn-based games.
+- **The ancient station:** win it back section by section; it should feel alien and give new kinds of abilities, not stronger versions of old ones, and not faster travel anywhere; the shared side matters most.
+- *Undecided:* crew dying on away missions (Mat leans no, but says almost nobody ever dies); a push to make the game more challenging and consequential; a holodeck room (cozy scenes with friends, training, reliving the Ark's past).
+
 ### Dec 29, 2026, 07:01 (v0.341 to v0.346 live, Mat testing; HOLDING, scoping only)
 - **The overnight run (CAM answers, film library, new films, trailer) is aimed at tonight,** after a last scoping.
 - **Endgame batch brought over from the scope chat, not final:** battles in the main game, fleet craft builder, battle circuits, away teams, the Rift, the Outer Rim, the ancient station. To be refined together; anything in it can change.
