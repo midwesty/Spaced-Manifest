@@ -112,6 +112,17 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 22:55 (away teams, round five; everything below agreed, HOLDING for his final go)
+- **Friendly fire:** fire, blasts and thrown crates hurt our own people on Standard and Hard, not on Cozy. The game always shows who's in the danger area before you confirm.
+- **A stun never costs a whole turn:** movement or the action, as in the Pit.
+- **Roles come from each person's best skill;** someone good at two chooses before the fight.
+- **The game pauses before an enemy only if you have a small move to use,** with a setting to turn that off.
+- **Flash Doses are free in the prototype;** making them in the labs comes with the real game.
+- **AutoMachs and pets sit this version out** (on the roadmap for later).
+- **This version is solo and still a prototype;** built ready for friends, who arrive with boarding. Nothing touches the save.
+- *For the boarding stage:* damage to our own ship gets repaired by the crew afterward, kept cheap (Claude's suggestion; he agreed to the list without changes).
+- **Trailer and tutorial films wait** until the things they show have settled. He asked what else could be added overnight after the three pushes.
+
 ### Dec 29, 2026, 22:48 (away teams, round four; plan agreed, still HOLDING for his go)
 - **The turn system is agreed:** one person at a time in a visible order; movement and one action in any order, happening at once; small moves anytime, even between turns; enemy places fixed, we pick who fills ours; friends whose turns are side by side play together.
 - **If a friend's move spoils yours, you pick again and lose nothing, and the game says plainly what happened.**

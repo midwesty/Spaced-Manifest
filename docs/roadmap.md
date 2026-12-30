@@ -46,6 +46,7 @@ Flat 2D mode stays as it is.
 Battles in the main game, fleet craft builder, circuits, away teams, the Rift, the outer region, the ancient station and the Eye. What's settled so far is in `decisions.md` (Dec 29).
 - Mockups: `archive/mockups/endgame/` (pictures and their source).
 - **Away teams, second version (scoped Dec 29, waits for GO; before boarding):** the three pushes and rules in `decisions.md` (Dec 29, 22:15 to 22:48).
+- Later: AutoMachs and pets on away teams.
 - **Order.** A is built (v0.347 to v0.355) and waits for Mat's verdict on the away-team prototype. B, next, after that verdict: boarding both ways, stakes. C: the anomaly and relics, Rift Drive, the barrier and Shallows, four pockets, STOP. D: the station, the Ark wreck, sections and Echoes, grafting at home, the Deep Reach, STOP. E: the Eye, deep runs. Then films, circuits.
 
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
