@@ -55,7 +55,7 @@
   "vents": 1.4,
   "things": 5,
   "section": 96,
-  "keep": 155,
+  "keep": 180,
   "slam": 8,
   "waveOn": 3,
   "gun": {
@@ -520,33 +520,38 @@
   "shoot": {
    "kind": "act",
    "name": "Shoot",
-   "about": "",
+   "about": "Best chance shown here",
+   "more": "Fire at anyone in sight, or at something that goes off: a fuel tank, a power panel, a steam pipe or a window. Cover, distance and nerves change the odds. The game shows them before you confirm.",
    "icon": "shoot",
    "pick": "Pick who to shoot."
   },
   "sprint": {
    "kind": "act",
    "name": "Sprint",
-   "about": "Run twice as far this turn",
+   "about": "Run twice as far",
+   "more": "Uses the action to move twice as far this turn. No shooting afterward.",
    "icon": "sprint"
   },
   "watch": {
    "kind": "act",
    "name": "Watch",
-   "about": "Fires at the first of them to move",
+   "about": "Fire at the first to move",
+   "more": "Hold still and wait. The first raider to move where they can see them gets shot at, even on the raiders’ turn.",
    "icon": "watch"
   },
   "rush": {
    "kind": "act",
    "name": "Rush",
-   "about": "Run in and knock them down",
+   "about": "Run in and floor them",
+   "more": "Run up to a raider and knock them down. Fists decide who wins. Someone on the floor is easier to hit and spends movement getting up.",
    "icon": "rush",
    "pick": "Pick who to knock down."
   },
   "pin": {
    "kind": "act",
    "name": "Pin them down",
-   "about": "Fires across a wide patch: half speed and poor aim for whoever’s in it",
+   "about": "Half speed, poor aim",
+   "more": "Fires across a wide patch. Everyone caught in it is Pinned for a round: half speed and poor aim. It frightens them too.",
    "icon": "pin",
    "role": "security",
    "shape": "cone",
@@ -570,7 +575,8 @@
   "cuff": {
    "kind": "act",
    "name": "Cuff",
-   "about": "Someone on the floor, stunned or breaking beside you: caught alive",
+   "about": "Catch someone alive",
+   "more": "For someone beside you who’s on the floor, stunned or breaking. They’re out of the fight, and caught alive.",
    "icon": "cuff",
    "role": "security",
    "when": "can",
@@ -579,7 +585,8 @@
   "drag": {
    "kind": "act",
    "name": "Grab and drag",
-   "about": "Get hold of a raider and take them with you",
+   "about": "Take a raider with you",
+   "more": "Grab hold of a raider and pull them along when you move, like into a fire or out of a doorway. They struggle.",
    "icon": "drag",
    "role": "security",
    "pick": "Pick who to grab."
@@ -587,7 +594,8 @@
   "dart": {
    "kind": "act",
    "name": "Revive dart",
-   "about": "Gets someone back up from across the room",
+   "about": "Revive from a distance",
+   "more": "Gets one of ours back on their feet from up to 7 squares away. You need to see them.",
    "icon": "dart",
    "role": "medic",
    "on": "fallen",
@@ -603,7 +611,8 @@
   "adrenaline": {
    "kind": "act",
    "name": "Adrenaline",
-   "about": "Someone who has gone gets another turn",
+   "about": "Someone goes again",
+   "more": "One of ours nearby who has already gone gets another turn, and a little health.",
    "icon": "bolt",
    "role": "medic",
    "on": "friend",
@@ -620,7 +629,8 @@
   "gun": {
    "kind": "act",
    "name": "Set up a gun",
-   "about": "Fires at the end of every round, for 4 rounds",
+   "about": "Fires for 4 rounds",
+   "more": "Sets up a small gun on a square near you. It fires at the nearest raider at the end of every round, for 4 rounds.",
    "icon": "turret",
    "role": "engineer",
    "uses": 1,
@@ -629,7 +639,8 @@
   "overload": {
    "kind": "act",
    "name": "Overload",
-   "about": "Makes everything electrical around a spot blow: Shorted",
+   "about": "Shorts out what’s near",
+   "more": "Makes everything electrical around a spot blow. Anyone there is hurt and Shorted: they lose their action.",
    "icon": "bolt",
    "role": "engineer",
    "on": "cell",
@@ -650,7 +661,8 @@
   "remote": {
    "kind": "small",
    "name": "Reach a terminal",
-   "about": "Take one you can see, from up to 7 squares",
+   "about": "Take one you can see",
+   "more": "Takes over a terminal from up to 7 squares away, without walking to it.",
    "icon": "hack",
    "role": "engineer",
    "uses": 1,
@@ -660,7 +672,8 @@
   "grapple": {
    "kind": "act",
    "name": "Grapple",
-   "about": "Hooks a raider and hauls them over, onto the floor",
+   "about": "Pull a raider over",
+   "more": "Hooks a raider up to 7 squares away and hauls them 4 squares toward you, onto the floor.",
    "icon": "hook",
    "role": "spacewalker",
    "on": "foe",
@@ -680,14 +693,16 @@
   "dash": {
    "kind": "small",
    "name": "Dash",
-   "about": "4 more squares this turn",
+   "about": "4 more squares",
+   "more": "Four more squares of movement this turn, and the action is still free.",
    "icon": "sprint",
    "role": "spacewalker"
   },
   "rally": {
    "kind": "act",
    "name": "Rally",
-   "about": "Steadies everyone within 5 squares, and clears their heads",
+   "about": "Steady everyone near",
+   "more": "Everyone of ours within 5 squares gets their nerve back, and stops being Pinned, Blinded or Spored.",
    "icon": "flag",
    "role": "captain",
    "on": "self",
@@ -706,7 +721,8 @@
   "again": {
    "kind": "act",
    "name": "Go again",
-   "about": "Someone who has gone gets another turn",
+   "about": "Someone goes again",
+   "more": "Someone of ours in sight who has already gone gets a whole other turn.",
    "icon": "again",
    "role": "captain",
    "on": "friend",
@@ -722,7 +738,8 @@
   "magma": {
    "kind": "act",
    "name": "Magma throw",
-   "about": "Molten rock: burns them and the floor",
+   "about": "Burns them and the floor",
+   "more": "A fistful of molten rock at one raider. They’re Burning, and so is the floor where they stand.",
    "icon": "fire",
    "power": "volcanic",
    "on": "foe",
@@ -743,7 +760,8 @@
   "lava": {
    "kind": "act",
    "name": "Wall of heat",
-   "about": "Sets everything in front of them alight",
+   "about": "Sets all in front alight",
+   "more": "A wave of heat in front of them, 4 squares deep. Everyone in it burns, and the floor stays on fire for 2 rounds.",
    "icon": "fire",
    "power": "volcanic",
    "on": "cell",
@@ -770,7 +788,8 @@
   "hurl": {
    "kind": "act",
    "name": "Hurl a crate",
-   "about": "Picks metal up without touching it. Knocks them back and down",
+   "about": "Throw a crate at them",
+   "more": "Picks metal up without touching it and throws it across the room. Knocks a raider back 2 squares and down.",
    "icon": "hurl",
    "power": "magnetic",
    "on": "foe",
@@ -790,7 +809,8 @@
   "yank": {
    "kind": "small",
    "name": "Yank their gun",
-   "about": "They’re disarmed for a round",
+   "about": "Disarm for a round",
+   "more": "Pulls the gun out of a raider’s hands from across the room. It never misses. They can’t shoot for a round.",
    "icon": "magnet",
    "power": "magnetic",
    "on": "foe",
@@ -807,7 +827,8 @@
   "arc": {
    "kind": "act",
    "name": "Arc",
-   "about": "Stuns by touch, and jumps to two more nearby",
+   "about": "Stun by touch, and jump",
+   "more": "Shocks someone within 2 squares, then jumps to two more nearby. Shorted: they lose their action.",
    "icon": "bolt",
    "power": "bioelectric",
    "on": "foe",
@@ -830,7 +851,8 @@
   "melt": {
    "kind": "act",
    "name": "Melt through",
-   "about": "Opens a wall or a sealed door beside them",
+   "about": "Open a wall beside them",
+   "more": "Burns a hole through a wall or a sealed door. Everyone can use it, raiders too.",
    "icon": "drop2",
    "power": "corrosive",
    "on": "wall",
@@ -845,7 +867,8 @@
   "spit": {
    "kind": "act",
    "name": "Acid spray",
-   "about": "Eats their armor: easier to hit",
+   "about": "Makes them easier to hit",
+   "more": "Eats through a raider’s armor for 3 rounds. Everyone finds them easier to hit.",
    "icon": "acid",
    "power": "corrosive",
    "on": "foe",
@@ -866,7 +889,8 @@
   "ice": {
    "kind": "act",
    "name": "Ice the floor",
-   "about": "Freezes them, and whoever crosses it slips",
+   "about": "Freeze, and slip",
+   "more": "Freezes a patch of floor for 3 rounds. Anyone on it is Frosted, and whoever crosses it can slip.",
    "icon": "ice",
    "power": "cryonic",
    "on": "cell",
@@ -891,7 +915,8 @@
   "spores": {
    "kind": "act",
    "name": "Calming spores",
-   "about": "A cloud that takes the fight out of them",
+   "about": "Takes the fight out of them",
+   "more": "A cloud that calms people. Raiders in it lose their nerve quickly, and many give up.",
    "icon": "spores",
    "power": "fungal",
    "on": "cell",
@@ -913,7 +938,8 @@
   "tentacle": {
    "kind": "act",
    "name": "Tentacle grab",
-   "about": "Reaches out, hauls them in and holds on",
+   "about": "Haul them in and hold",
+   "more": "Reaches up to 5 squares, drags a raider in and holds on. They’re Stuck.",
    "icon": "tentacle",
    "power": "abyssal",
    "on": "foe",
@@ -936,7 +962,8 @@
   "fade": {
    "kind": "small",
    "name": "Go quiet",
-   "about": "Raiders lose them until they attack, or for 2 rounds",
+   "about": "Raiders lose them",
+   "more": "Raiders can’t find them for 2 rounds, or until they attack.",
    "icon": "fade",
    "power": "hollow",
    "on": "self",
@@ -952,7 +979,8 @@
   "hush": {
    "kind": "act",
    "name": "The quiet",
-   "about": "Everyone near them feels the dark between the stars",
+   "about": "Frightens all nearby",
+   "more": "Everyone within 3 squares feels the dark between the stars. It breaks their nerve more than it hurts them.",
    "icon": "fade",
    "power": "hollow",
    "on": "self",
@@ -970,7 +998,8 @@
   "ring": {
    "kind": "act",
    "name": "Ring",
-   "about": "One struck note: shatters every crate, counter and window near them",
+   "about": "Shatter everything near",
+   "more": "One struck note. Every crate, counter and window within 3 squares shatters, and raiders there are hurt. A broken window blows its room out into space.",
    "icon": "ring",
    "power": "glassform",
    "on": "self",
@@ -989,7 +1018,8 @@
   "prism": {
    "kind": "act",
    "name": "Prism shot",
-   "about": "One shot, split between up to three of them",
+   "about": "One shot, up to 3 hit",
+   "more": "Fires through their own hand. The shot splits between up to three raiders near each other.",
    "icon": "prism",
    "power": "glassform",
    "on": "foe",
@@ -1008,7 +1038,8 @@
   "wheel": {
    "kind": "act",
    "name": "Take the wheel",
-   "about": "The symbiote runs a raider for their next turn",
+   "about": "Run a raider for a turn",
+   "more": "The symbiote takes over a raider’s next turn and uses it against the others.",
    "icon": "wheel",
    "power": "parasitic",
    "on": "foe",
@@ -1026,7 +1057,8 @@
   "feed": {
    "kind": "act",
    "name": "Feed",
-   "about": "Hurts someone close, and heals them",
+   "about": "Hurt them, heal yourself",
+   "more": "Bites a raider beside them, and heals by most of what it takes.",
    "icon": "feed",
    "power": "parasitic",
    "on": "foe",
@@ -1046,7 +1078,8 @@
   "dose": {
    "kind": "small",
    "name": "Flash Dose",
-   "about": "A mutation for the rest of this fight",
+   "about": "A mutation for this fight",
+   "more": "Changes their body until the fight is over and gives them its powers. It leaves strain afterward. A second dose is random and might send them Volatile.",
    "icon": "dose",
    "item": "dose",
    "noAi": true
@@ -1054,7 +1087,8 @@
   "flash": {
    "kind": "act",
    "name": "Flash charge",
-   "about": "Blinds everyone near where it lands",
+   "about": "Blinds everyone near",
+   "more": "Throw it up to 6 squares. Everyone on the square it lands on and beside it is Blinded for 2 rounds: their aim is ruined.",
    "icon": "flash",
    "item": "flash",
    "on": "cell",
@@ -1071,7 +1105,8 @@
   "shock": {
    "kind": "act",
    "name": "Shock charge",
-   "about": "Shorts out everyone near it: they lose their action",
+   "about": "They lose their action",
+   "more": "Throw it up to 5 squares. Everyone on that square and beside it is hurt a little and Shorted: no action on their next turn, only movement.",
    "icon": "bolt",
    "item": "shock",
    "on": "cell",
@@ -1091,7 +1126,8 @@
   "ember": {
    "kind": "act",
    "name": "Ember jar",
-   "about": "Volcanic embers: burns, and keeps burning",
+   "about": "Burns, and keeps burning",
+   "more": "Volcanic embers in a jar. Throw it up to 5 squares. Everyone near is Burning, and the floor stays on fire for 3 rounds.",
    "icon": "fire",
    "item": "ember",
    "on": "cell",
@@ -1115,7 +1151,8 @@
   "foam": {
    "kind": "act",
    "name": "Grip foam",
-   "about": "Sticky floor for 3 rounds: hard to get out of",
+   "about": "Sticky floor, 3 rounds",
+   "more": "Throw it up to 5 squares. Everyone near is Stuck, and the floor stays sticky and slow for 3 rounds.",
    "icon": "foam",
    "item": "foam",
    "on": "cell",
@@ -1135,7 +1172,8 @@
   "heal": {
    "kind": "act",
    "name": "Treat",
-   "about": "Heal, or get someone back up",
+   "about": "Heal, or get them up",
+   "more": "Heals someone beside them, or gets one of ours who’s down back on their feet.",
    "icon": "heal",
    "pick": "Pick who to treat.",
    "need": "med"
@@ -1143,22 +1181,26 @@
   "hack": {
    "kind": "act",
    "name": "Take the terminal",
-   "about": "Doors, lights, air, gravity, guns",
+   "about": "Take it for our side",
+   "more": "Whoever holds it can use the small moves for this part of the ship: doors, lights, air, gravity and the ceiling gun.",
    "icon": "hack",
    "when": "can"
   },
   "charge": {
    "kind": "act",
    "name": "Blow the room out",
-   "about": "Goes off at the end of next round",
+   "about": "Goes off next round",
+   "more": "Sets the team’s one heavy charge in the room you’re standing in. At the end of next round the whole room blows out into space, with everyone in it who isn’t clipped on. It needs a room against the hull, not a hall.",
    "icon": "charge",
    "team": 1,
-   "when": "can"
+   "when": "can",
+   "pick": "Blow this room out?"
   },
   "line": {
    "kind": "act",
    "name": "Throw a line",
-   "about": "Haul someone back in from space",
+   "about": "Pull someone back in",
+   "more": "Hauls in one of ours who’s been pulled out into space, from up to 6 squares.",
    "icon": "line",
    "range": 6,
    "when": "drift",
@@ -1168,6 +1210,7 @@
    "kind": "act",
    "name": "Take it",
    "about": "This wins it",
+   "more": "It’s what we came for. Take it and the fight is won.",
    "icon": "goal",
    "when": "can"
   },
@@ -1175,6 +1218,7 @@
    "kind": "act",
    "name": "Pick up",
    "about": "Carry someone who’s down",
+   "more": "Pick up someone who’s down and take them with you.",
    "icon": "carry",
    "when": "can",
    "pick": "Pick who to carry."
@@ -1182,7 +1226,8 @@
   "drop": {
    "kind": "act",
    "name": "Let go",
-   "about": "Put down who you’re holding",
+   "about": "Put them down",
+   "more": "Puts down whoever they’re holding.",
    "icon": "drop",
    "when": "can"
   },
@@ -1190,6 +1235,7 @@
    "kind": "act",
    "name": "Pull out",
    "about": "Leave the fight",
+   "more": "Goes back through the breach, with anyone they’re carrying. You need to be beside where we came in.",
    "icon": "leave",
    "when": "can"
   },
@@ -1197,19 +1243,22 @@
    "kind": "small",
    "name": "Steady aim",
    "about": "+15 to the next shot",
+   "more": "Takes a breath. Their next shot gets +15.",
    "icon": "aim"
   },
   "step": {
    "kind": "small",
    "name": "Quick step",
-   "about": "One square, even on their turn",
+   "about": "One square, any time",
+   "more": "Moves one square, even when it’s a raider’s turn next.",
    "icon": "step",
    "pick": "Quick step: pick a square."
   },
   "smoke": {
    "kind": "small",
    "name": "Throw smoke",
-   "about": "Hides people for 3 rounds",
+   "about": "Hides people, 3 rounds",
+   "more": "Throw it up to 4 squares. Nobody can see through it for 3 rounds, raiders or us.",
    "icon": "smoke",
    "range": 4,
    "pick": "Smoke: pick a square.",
@@ -1218,7 +1267,8 @@
   "wall": {
    "kind": "small",
    "name": "Shove a crate",
-   "about": "Half cover on one side",
+   "about": "Cover on one side",
+   "more": "Shoves a crate into place on one side of them. Half cover from that side.",
    "icon": "wall",
    "early": true,
    "pick": "Crate: pick which side it goes on.",
@@ -1227,7 +1277,8 @@
   "trap": {
    "kind": "small",
    "name": "Set a trap",
-   "about": "Floors the first of them to step on it",
+   "about": "Floors the first one",
+   "more": "Set it on a square beside them. The first raider to step on it is hurt and knocked down.",
    "icon": "trap",
    "early": true,
    "pick": "Trap: pick a square.",
@@ -1236,13 +1287,15 @@
   "clip": {
    "kind": "small",
    "name": "Clip on",
-   "about": "Can’t be pulled out into space",
+   "about": "Can’t be pulled into space",
+   "more": "Holds them to the ship for the whole fight if their room blows out. It doesn’t blow anything out by itself: that’s Blow the room out, or shooting a window.",
    "icon": "clip"
   },
   "patch": {
    "kind": "small",
    "name": "Quick patch",
-   "about": "A little health, for someone beside you",
+   "about": "A little health",
+   "more": "A little health for someone beside them.",
    "icon": "patch",
    "need": "med2",
    "pick": "Pick who to patch up."
@@ -1251,31 +1304,36 @@
    "kind": "small",
    "name": "Doors",
    "about": "Seal or open one",
+   "more": "Seals or opens one door in this part of the ship, for everyone.",
    "icon": "doors",
    "pick": "Doors: pick which."
   },
   "lights": {
    "kind": "small",
    "name": "Lights",
-   "about": "Off: hides everyone past 3 squares",
+   "about": "Hides all past 3 squares",
+   "more": "Lights out in this part of the ship. Nobody can see further than 3 squares, for 3 rounds.",
    "icon": "lights"
   },
   "air": {
    "kind": "small",
    "name": "Air",
-   "about": "Thin it out: spoils aim",
+   "about": "Spoils everyone’s aim",
+   "more": "Thins out the air in this part of the ship. Everyone’s aim suffers, for 3 rounds.",
    "icon": "air"
   },
   "gravity": {
    "kind": "small",
    "name": "Gravity",
-   "about": "Off: slow, no rushing",
+   "about": "Slow, and no rushing",
+   "more": "Turns off the gravity in this part of the ship for 3 rounds. Everyone is slow, and nobody can rush. Spacewalkers don’t mind.",
    "icon": "gravity"
   },
   "turret": {
    "kind": "small",
    "name": "Ceiling gun",
    "about": "Fires now",
+   "more": "The gun in the ceiling fires once at a raider in this part of the ship.",
    "icon": "turret",
    "pick": "Ceiling gun: pick a target."
   }

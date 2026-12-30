@@ -96,17 +96,18 @@ function mainMenu(saved) { UI.fromMenu = true; UI.mmSaved = saved;
     on: { cont: () => { UI.mm = null; enterGame(saved); }, newShip: () => { UI.mm = null; if (has) { enterGame(saved); setTimeout(newGameConfirm, 60); } else enterGame(null); },
       saves: () => openSlots(), protos: () => openProtos(), fleet: () => { UI.mm = null; enterGame(saved); UI.tab = 'missions'; UI.spaceSeg = 'comms'; renderGame(); }, settings: () => openMenuSettings(saved), help: () => openHowTo(saved), whatsNew: () => openWhatsNew() } });
 }
-function openMenuSettings(saved) {   // the settings that matter before you even start: motion, text, captions, sound
+function openMenuSettings(saved, inGame) {   // the settings that matter before you even start: motion, text, captions, sound
   const st = UI.settings, has = !!(S && S.captain && !S.over), V = AUDIO.settings ? AUDIO.settings() : {};
   openSheet(`<h2>⚙ Settings</h2><label class="row" style="min-height:40px"><input type="checkbox" id="mscalm"${st.calm ? ' checked' : ''} style="width:22px;height:22px"> Reduce motion</label>
     <label class="row" style="min-height:40px"><input type="checkbox" id="msbig"${st.big ? ' checked' : ''} style="width:22px;height:22px"> Larger text</label>
     <label class="row" style="min-height:40px"><input type="checkbox" id="mscap"${st.captions ? ' checked' : ''} style="width:22px;height:22px"> Captions for sounds and voices</label>
     <label class="field"><span>Music</span><input type="range" id="msvm" min="0" max="1" step="0.05" value="${V.music != null ? V.music : 0.5}"></label>
     <label class="field"><span>Sound effects</span><input type="range" id="msvs" min="0" max="1" step="0.05" value="${V.sfx != null ? V.sfx : 0.7}"></label>
-    ${has ? '<button class="btn" id="msall">All settings (aboard, in Menu)</button>' : '<p class="muted small">Every other setting is in Menu once you’re aboard.</p>'}`, sh => {
+    ${inGame ? `<label class="row" style="min-height:40px"><input type="checkbox" id="mscuts"${st.cardCuts !== false ? ' checked' : ''} style="width:22px;height:22px"> Action shots</label><button class="btn primary" id="msdone">Back to the game</button><p class="muted small">The full Menu is here when you start this from aboard your ship.</p>` : has ? '<button class="btn" id="msall">All settings (aboard, in Menu)</button>' : '<p class="muted small">Every other setting is in Menu once you’re aboard.</p>'}`, sh => {
     const keep = () => { st.audio = AUDIO.settings(); applySettings(); };
     sh.querySelector('#mscalm').onchange = e => { st.calm = e.target.checked; applySettings(); }; sh.querySelector('#msbig').onchange = e => { st.big = e.target.checked; applySettings(); }; sh.querySelector('#mscap').onchange = e => { st.captions = e.target.checked; applySettings(); };
     sh.querySelector('#msvm').oninput = e => { AUDIO.setVolume('music', +e.target.value); keep(); }; sh.querySelector('#msvs').oninput = e => { AUDIO.setVolume('sfx', +e.target.value); keep(); }; sh.querySelector('#msvs').onchange = () => AUDIO.play('confirm');
+    { const c = sh.querySelector('#mscuts'), b = sh.querySelector('#msdone'); if (c) c.onchange = e => cardCuts(e.target.checked); if (b) b.onclick = () => closeSheet(); }
     const all = sh.querySelector('#msall'); if (all) all.onclick = () => { closeSheet(true); if (UI.mm) { UI.mm.close(); UI.mm = null; } enterGame(saved); UI.tab = 'menu'; renderGame(); }; }); }
 function openHowTo(saved) {   // How to play: aboard, the Handbook; before your first ship, the basics from the tips
   if (S && S.captain && !S.over) { if (UI.mm) { UI.mm.close(); UI.mm = null; } enterGame(saved); setTimeout(() => openHandbook(''), 60); return; }
@@ -1588,7 +1589,7 @@ function tvButton(mb) {   // v0.288: the one 📺, next to ⚙ Menu in every roo
   if (mb && mb.parentNode && mb.parentNode !== document.body) { if (t.nextSibling !== mb) { t.className = 'btn small'; mb.parentNode.insertBefore(t, mb); } }
   else { const lv = document.querySelector('.groom .grtop #grleave'); if (lv && !document.querySelector('#battle')) { if (t.nextSibling !== (mb && mb.parentNode === lv.parentNode ? mb : lv)) { t.className = 'btn small'; lv.parentNode.insertBefore(t, mb && mb.parentNode === lv.parentNode ? mb : lv); } } else if (t.parentNode !== document.body) { t.className = 'gmbtn gmtv'; document.body.appendChild(t); } } }
 function openGameMenu(tab, seg) {   // v0.280: also opens any screen (Star map, Comms, Staffing...) over a 3D room, from the Bridge's consoles
-  tab = tab || 'menu'; if (GMENU.el) closeGameMenu(); const m = document.getElementById('main'); if (!m) return;
+  tab = tab || 'menu'; if (GMENU.el) closeGameMenu(); const m = document.getElementById('main'); if (!m) { if (tab === 'menu') openMenuSettings(UI.mmSaved, true); return; }   // v0.366: a prototype opened from the title screen has no ship behind it, so it gets the title's own settings
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
   GMENU.focus = document.activeElement; GMENU.prevTab = UI.tab; GMENU.home = m.parentNode; GMENU.next = m.nextSibling;
   const back = document.createElement('div'); back.className = 'gmenu-back'; back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-label', 'Menu');

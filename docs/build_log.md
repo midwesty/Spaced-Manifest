@@ -1,5 +1,13 @@
 # Build log
 
+## v0.366.0 — Clearer fights, blank floor to walk on, and the Menu button (Dec 30, 2026)
+- **The Menu button works from the title screen.** It did nothing in a prototype opened from there. It now opens sound and settings, with Back to the game. (Mat's report.)
+- **Every move can be read.** Short words that fit their button; hover for the full story, or press "What do these do?" to read them all. The full card also stays up while you pick a target.
+- **Blow the room out is always there.** When it can't be used it says why, lights the rooms that can blow and names the nearest. It asks before it's set.
+- **Blank floor can be walked on in away fights** (nowhere else), with crates to hide behind. Parts of the ship shut off by the emergency doors are drawn dark, so it's plain where nobody can go.
+- **People behind furniture show as a bright outline,** blue for ours and red for theirs, and whatever stands right in front of them thins out. Furniture never blocks a square.
+- On a phone, the moves fill the width in two columns, and picking a move shows its card first.
+
 ## v0.365.0 — The pool table, relit (Dec 30, 2026)
 - **The pool table has been rebuilt and relit.** Proper pockets with leather and brass, cushions cut back at the corners, wood grain, diamonds on the rails, a three-shade lamp over the table, and glossy balls you can read the numbers on.
 - **An action pass.** The cue draws back and strikes, the camera follows the shot in, drops to the pocket as a ball goes down, and slows for a moment as it falls. The break gets its own wide shot.

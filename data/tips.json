@@ -2252,7 +2252,7 @@
    "id": "panel:away",
    "cat": "battle",
    "title": "Away teams (prototype)",
-   "text": "A fight on foot, on a real deck. The row across the top is the turn order: raiders have fixed places, and you pick which of us fills each of ours. Whoever goes gets movement and one action, in any order. Small moves are separate and can be used any time, even just before a raider goes. Blue squares are where you can walk; pale ones need a Sprint. Cover works from one side only. Terminals glow: an engineer who takes one can run the doors, lights, air, gravity and guns around it. Tap anyone in the turn order to see them and their card. Try it from Menu, Prototypes. Nothing here touches your save.",
+   "text": "A fight on foot, on a real deck. The row across the top is the turn order: raiders have fixed places, and you pick which of us fills each of ours. Whoever goes gets movement and one action, in any order. Small moves are separate and can be used any time, even just before a raider goes. Blue squares are where you can walk; pale ones need a Sprint. Cover works from one side only. Hover over a move for what it does, or press What do these do? to read them all. Terminals glow: an engineer who takes one can run the doors, lights, air, gravity and guns around it. Tap anyone in the turn order to see them and their card. Try it from Menu, Prototypes. Nothing here touches your save.",
    "_placeholder": true
   },
   {

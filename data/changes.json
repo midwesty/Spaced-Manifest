@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.366.0",
+   "date": "Dec 30, 2026",
+   "title": "Clearer fights, blank floor to walk on, and the Menu button",
+   "items": [
+    "The Menu button works from the title screen. It did nothing in a prototype opened from there. It now opens sound and settings, with Back to the game. (Mat's report.)",
+    "Every move can be read. Short words that fit their button; hover for the full story, or press \"What do these do?\" to read them all. The full card also stays up while you pick a target.",
+    "Blow the room out is always there. When it can't be used it says why, lights the rooms that can blow and names the nearest. It asks before it's set.",
+    "Blank floor can be walked on in away fights (nowhere else), with crates to hide behind. Parts of the ship shut off by the emergency doors are drawn dark, so it's plain where nobody can go.",
+    "People behind furniture show as a bright outline, blue for ours and red for theirs, and whatever stands right in front of them thins out. Furniture never blocks a square.",
+    "On a phone, the moves fill the width in two columns, and picking a move shows its card first."
+   ]
+  },
+  {
    "v": "v0.365.0",
    "date": "Dec 30, 2026",
    "title": "The pool table, relit",

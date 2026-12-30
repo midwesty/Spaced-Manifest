@@ -112,6 +112,13 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 30, 2026, 10:51 to 10:54 (GO for v0.366 to v0.368, then stop before boarding)
+- **Order:** v0.366 Menu fix, readable moves, blowing out rooms, walkable blank floor, outlines; v0.367 the Ready Room and widescreen setup; v0.368 movement, then the action pass. One test list, then **STOP before boarding (stage B)**; he tests first.
+- **Boarding fights (for stage B): lead them yourself, or let the team handle it,** or hand over the rest partway. The simulated fight is the real one, played by the game with the same people, gear and odds, with a report, and can be watched.
+- **Playing pays more, from what you do** (more caught alive, side goals, more salvage, more experience), not a flat bonus. The main result is the same either way. *Why:* nobody who can't or doesn't want to play these fights should lose anything important.
+- **Everything that moves is animated:** breaking in and climbing through, leaving with what they took, the rescue line, picking up and carrying, charges, doors, being cuffed and led off. *Why (his words):* "animations for people coming and going or whatever we would need."
+- The Menu bug was from the title screen, as found.
+
 ### Dec 30, 2026, 10:12 to 10:36 (away teams after v0.365; HOLDING, scoping)
 - **Verdict on v0.359 to v0.365:** away teams are "an improvement" and fun; the card games, Hot Dose, pool and their action shots are "really amazing". Keep that approach.
 - **Moves must be fully readable:** shorter wording on the buttons, and a full card while picking a target.

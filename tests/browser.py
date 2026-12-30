@@ -415,6 +415,13 @@ def wardrobe_check(pg, name):   # v0.358: dress an alien from the wardrobe, undo
         if got != 'lab_coat,party_hat,,lab_coat': errors.append(f'{name}: the wardrobe saved {got}')
         pg.evaluate("() => { const [s, l] = JSON.parse(__wd.keep), p = __wd.p; if (s) p.species = s; else delete p.species; if (l) p.look = l; else delete p.look; document.querySelector('#wdopen').remove(); UI_DEBUG.renderAll(); }")
     except Exception as e: errors.append(f'{name}: the wardrobe broke: {str(e)[:300]}')
+def title_menu(pg, name):   # v0.366: Menu works on the title screen's prototypes, where the ship isn't loaded
+    try:
+        pg.evaluate("(() => { const m = document.querySelector('#main'); m.id = 'main_off'; UI_DEBUG.openGameMenu(); })()"); pg.wait_for_selector('#msdone', timeout=5000)
+        if 'Back to the game' not in pg.inner_text('#msdone'): errors.append(f'{name}: the Menu from the title screen has no way back')
+        pg.click('#msdone'); pg.evaluate("document.querySelector('#main_off').id = 'main'")
+        if pg.locator('#msdone').count(): errors.append(f'{name}: the Menu from the title screen did not close')
+    except Exception as e: errors.append(f'{name}: the Menu from the title screen broke: {str(e)[:300]}'); pg.evaluate("(() => { const m = document.querySelector('#main_off'); if (m) m.id = 'main'; })()")
 def away_check(pg, name):   # v0.351, second version v0.359: the away team prototype, start to finish at skip speed; the save must not change
     idle = "() => document.querySelector('#awend') || (UI_DEBUG.awNow && !UI_DEBUG.awNow.st.busy)"
     try:
@@ -2599,7 +2606,7 @@ def border(pg, mid):   # v0.343: find an order in whichever group holds it (Atta
     return False
 
 def seg_battles(pg, name):
-    pg.evaluate('UI_DEBUG.paused = true'); ships_check(pg, name); craft_check(pg, name); elsewhere_check(pg, name); wardrobe_check(pg, name); away_check(pg, name)
+    pg.evaluate('UI_DEBUG.paused = true'); ships_check(pg, name); craft_check(pg, name); elsewhere_check(pg, name); wardrobe_check(pg, name); title_menu(pg, name); away_check(pg, name)
     # v0.347 and v0.348: raiders reach us; intel on the card; the clock waits; take command, back out of the prep, then let the crew handle it
     try:
         pg.evaluate("() => { window.NO_COMMAND = false; const S = SIM.S; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; S.cfg.switches.events = true; S.hazard = null; SIM.spawnHazard('raiders', 1); UI_DEBUG.hazSeen = S.hazard.uid; S.hazard.picks = { posture: 'fight' }; SIM.advance(120); }")
