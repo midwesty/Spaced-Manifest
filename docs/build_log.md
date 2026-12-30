@@ -1,5 +1,20 @@
 # Build log
 
+## v0.360.0 — Roles, throwables and things that go off (Dec 29, 2026)
+- **Roles with their own moves** in away-team fights (Menu → Prototypes → Away team). Each person’s role comes from their best skill, and someone good at two can switch before the fight.
+  - **Security** pins raiders down, cuffs anyone on the floor or breaking, and can grab a raider and drag them somewhere, like into a fire.
+  - **Medics** revive from across the room, and give someone another turn.
+  - **Engineers** set up a gun, take a terminal from a distance, and overload the wiring.
+  - **Spacewalkers** grapple raiders and pull them over, dash, and throw a rescue line twice as far.
+  - **The captain** rallies everyone nearby, and can send someone again.
+- **Two things to throw each:** smoke, a flash charge, a shock charge, an ember jar or grip foam. Pick them under What each one brings. Fire and foam stay on the floor for 3 rounds.
+- **Things to shoot:** fuel tanks, power panels, steam pipes, and windows, which pull the whole room out into space. Raiders use them too, except windows on Cozy.
+- **The game shows the danger area and who’s in it before you confirm.** On Cozy, fire and blasts never hurt our own people. On Standard and Hard they do.
+- **Statuses** with an icon and a word: Burning, Shorted, Pinned, Blinded and Stuck. Being stunned costs the action, never the whole turn.
+- **Vents** join two rooms, and only our people know them.
+- **Two new raiders:** the bomber, and a boss who arrives with the second group.
+- Traps and crates are shared by the team now, three of each.
+
 ## v0.359.0 — Away teams, one person at a time (Dec 29, 2026)
 - **Away team fights work differently now** (Menu → Prototypes → Away team). One person goes at a time, and everything happens the moment you choose it.
 - **The row across the top is the turn order.** Raiders have fixed places, with their faces and health. Ours are open: you pick who goes. When two of ours are side by side, you can switch between them.

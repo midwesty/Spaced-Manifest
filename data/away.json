@@ -14,11 +14,7 @@
   "drift": 3,
   "trap": 28,
   "terminals": 3,
-  "items": {
-   "smoke": 1,
-   "trap": 1,
-   "wall": 1
-  },
+  "items": {},
   "hit": {
    "base": 58,
    "perAim": 3,
@@ -56,12 +52,19 @@
   },
   "getUp": 3,
   "vent": 2,
-  "vents": 0,
-  "things": 0,
+  "vents": 1.4,
+  "things": 5,
   "section": 96,
   "keep": 155,
   "slam": 8,
-  "waveOn": 3
+  "waveOn": 3,
+  "gun": {
+   "hit": 60,
+   "dmg": 15,
+   "rounds": 4
+  },
+  "dash": 4,
+  "aimRange": 9
  },
  "terminalRooms": [
   "bridge",
@@ -155,6 +158,46 @@
     "melee": 2
    },
    "about": "Stays put and watches."
+  },
+  {
+   "id": "bomber",
+   "label": "Bomber",
+   "hp": 80,
+   "nerve": 80,
+   "style": "shooter",
+   "sk": {
+    "aim": 2,
+    "melee": 1
+   },
+   "kit": [
+    "ember",
+    "flash",
+    "shock"
+   ],
+   "items": {
+    "ember": 1,
+    "flash": 1,
+    "shock": 1
+   },
+   "about": "Carries fire, flash and shock charges. Get close, or don’t bunch up."
+  },
+  {
+   "id": "boss",
+   "label": "Raider boss",
+   "hp": 115,
+   "nerve": 100,
+   "steel": true,
+   "style": "shooter",
+   "lead": true,
+   "sk": {
+    "aim": 4,
+    "melee": 4
+   },
+   "kit": [
+    "rally"
+   ],
+   "role": "captain",
+   "about": "Steadies the others. Never breaks."
   }
  ],
  "names": [
@@ -184,7 +227,8 @@
     "eva": 2,
     "med": 0,
     "tech": 0
-   }
+   },
+   "role": "security"
   },
   {
    "id": "p2",
@@ -196,7 +240,8 @@
     "eva": 3,
     "med": 0,
     "tech": 5
-   }
+   },
+   "role": "engineer"
   },
   {
    "id": "p3",
@@ -208,7 +253,8 @@
     "eva": 1,
     "med": 5,
     "tech": 0
-   }
+   },
+   "role": "medic"
   },
   {
    "id": "p4",
@@ -221,7 +267,8 @@
     "med": 1,
     "tech": 1,
     "move": 1
-   }
+   },
+   "role": "spacewalker"
   },
   {
    "id": "p5",
@@ -233,7 +280,8 @@
     "eva": 1,
     "med": 0,
     "tech": 0
-   }
+   },
+   "role": "security"
   }
  ],
  "bystanders": [
@@ -332,6 +380,263 @@
    "icon": "rush",
    "pick": "Pick who to knock down."
   },
+  "pin": {
+   "kind": "act",
+   "name": "Pin them down",
+   "about": "Fires across a wide patch: half speed and poor aim for whoever’s in it",
+   "icon": "pin",
+   "role": "security",
+   "shape": "cone",
+   "range": 5,
+   "on": "cell",
+   "radius": 0,
+   "uses": 3,
+   "dmg": [
+    5,
+    4
+   ],
+   "sets": {
+    "pinned": 1
+   },
+   "nerve": -10,
+   "pick": "Pin them down: pick a direction.",
+   "say": "{a} fires across {b} to keep heads down.",
+   "look": "shots",
+   "lit": true
+  },
+  "cuff": {
+   "kind": "act",
+   "name": "Cuff",
+   "about": "Someone on the floor, stunned or breaking beside you: caught alive",
+   "icon": "cuff",
+   "role": "security",
+   "when": "can",
+   "pick": "Pick who to cuff."
+  },
+  "drag": {
+   "kind": "act",
+   "name": "Grab and drag",
+   "about": "Get hold of a raider and take them with you",
+   "icon": "drag",
+   "role": "security",
+   "pick": "Pick who to grab."
+  },
+  "dart": {
+   "kind": "act",
+   "name": "Revive dart",
+   "about": "Gets someone back up from across the room",
+   "icon": "dart",
+   "role": "medic",
+   "on": "fallen",
+   "range": 7,
+   "revive": true,
+   "good": true,
+   "uses": 2,
+   "none": "Nobody down in sight.",
+   "pick": "Pick who to revive.",
+   "say": "{a} fires a revive dart at {b}.",
+   "look": "heal"
+  },
+  "adrenaline": {
+   "kind": "act",
+   "name": "Adrenaline",
+   "about": "Someone who has gone gets another turn",
+   "icon": "bolt",
+   "role": "medic",
+   "on": "friend",
+   "range": 3,
+   "act": true,
+   "heal": 10,
+   "good": true,
+   "uses": 1,
+   "none": "Nobody near who’s already gone.",
+   "pick": "Pick who goes again.",
+   "say": "{a} gives {b} a shot of adrenaline.",
+   "look": "heal"
+  },
+  "gun": {
+   "kind": "act",
+   "name": "Set up a gun",
+   "about": "Fires at the end of every round, for 4 rounds",
+   "icon": "turret",
+   "role": "engineer",
+   "uses": 1,
+   "pick": "Pick where the gun goes."
+  },
+  "overload": {
+   "kind": "act",
+   "name": "Overload",
+   "about": "Makes everything electrical around a spot blow: Shorted",
+   "icon": "bolt",
+   "role": "engineer",
+   "on": "cell",
+   "range": 7,
+   "radius": 1,
+   "uses": 2,
+   "dmg": [
+    10,
+    6
+   ],
+   "sets": {
+    "shorted": 1
+   },
+   "pick": "Overload: pick a square.",
+   "say": "{a} overloads the wiring in {b}.",
+   "look": "shock"
+  },
+  "remote": {
+   "kind": "small",
+   "name": "Reach a terminal",
+   "about": "Take one you can see, from up to 7 squares",
+   "icon": "hack",
+   "role": "engineer",
+   "uses": 1,
+   "none": "No terminal in sight.",
+   "pick": "Pick which terminal."
+  },
+  "grapple": {
+   "kind": "act",
+   "name": "Grapple",
+   "about": "Hooks a raider and hauls them over, onto the floor",
+   "icon": "hook",
+   "role": "spacewalker",
+   "on": "foe",
+   "range": 7,
+   "pull": 4,
+   "prone": true,
+   "acc": 12,
+   "dmg": [
+    5,
+    4
+   ],
+   "uses": 3,
+   "pick": "Grapple: pick who.",
+   "say": "{a} fires a grapple at {b}.",
+   "look": "line"
+  },
+  "dash": {
+   "kind": "small",
+   "name": "Dash",
+   "about": "4 more squares this turn",
+   "icon": "sprint",
+   "role": "spacewalker"
+  },
+  "rally": {
+   "kind": "act",
+   "name": "Rally",
+   "about": "Steadies everyone within 5 squares, and clears their heads",
+   "icon": "flag",
+   "role": "captain",
+   "on": "self",
+   "radius": 5,
+   "nerve": 35,
+   "clears": [
+    "pinned",
+    "blinded",
+    "spored"
+   ],
+   "good": true,
+   "uses": 2,
+   "say": "{a} rallies the team.",
+   "look": "heal"
+  },
+  "again": {
+   "kind": "act",
+   "name": "Go again",
+   "about": "Someone who has gone gets another turn",
+   "icon": "again",
+   "role": "captain",
+   "on": "friend",
+   "range": 9,
+   "act": true,
+   "good": true,
+   "uses": 1,
+   "none": "Nobody in sight who’s already gone.",
+   "pick": "Pick who goes again.",
+   "say": "{a} calls on {b}.",
+   "look": "heal"
+  },
+  "flash": {
+   "kind": "act",
+   "name": "Flash charge",
+   "about": "Blinds everyone near where it lands",
+   "icon": "flash",
+   "item": "flash",
+   "on": "cell",
+   "range": 6,
+   "radius": 1,
+   "sets": {
+    "blinded": 2
+   },
+   "nerve": -12,
+   "pick": "Flash charge: pick where to throw it.",
+   "say": "{a} throws a flash charge into {b}.",
+   "look": "flash"
+  },
+  "shock": {
+   "kind": "act",
+   "name": "Shock charge",
+   "about": "Shorts out everyone near it: they lose their action",
+   "icon": "bolt",
+   "item": "shock",
+   "on": "cell",
+   "range": 5,
+   "radius": 1,
+   "dmg": [
+    6,
+    4
+   ],
+   "sets": {
+    "shorted": 1
+   },
+   "pick": "Shock charge: pick where to throw it.",
+   "say": "{a} throws a shock charge into {b}.",
+   "look": "shock"
+  },
+  "ember": {
+   "kind": "act",
+   "name": "Ember jar",
+   "about": "Volcanic embers: burns, and keeps burning",
+   "icon": "fire",
+   "item": "ember",
+   "on": "cell",
+   "range": 5,
+   "radius": 1,
+   "dmg": [
+    12,
+    6
+   ],
+   "sets": {
+    "burning": 2
+   },
+   "ground": {
+    "k": "fire",
+    "n": 3
+   },
+   "pick": "Ember jar: pick where to throw it.",
+   "say": "{a} throws an ember jar into {b}.",
+   "look": "fire"
+  },
+  "foam": {
+   "kind": "act",
+   "name": "Grip foam",
+   "about": "Sticky floor for 3 rounds: hard to get out of",
+   "icon": "foam",
+   "item": "foam",
+   "on": "cell",
+   "range": 5,
+   "radius": 1,
+   "sets": {
+    "stuck": 1
+   },
+   "ground": {
+    "k": "foam",
+    "n": 3
+   },
+   "pick": "Grip foam: pick where to throw it.",
+   "say": "{a} throws grip foam into {b}.",
+   "look": "foam"
+  },
   "heal": {
    "kind": "act",
    "name": "Treat",
@@ -411,27 +716,27 @@
    "name": "Throw smoke",
    "about": "Hides people for 3 rounds",
    "icon": "smoke",
-   "item": "smoke",
    "range": 4,
-   "pick": "Smoke: pick a square."
+   "pick": "Smoke: pick a square.",
+   "item": "smoke"
   },
   "wall": {
    "kind": "small",
    "name": "Shove a crate",
    "about": "Half cover on one side",
    "icon": "wall",
-   "item": "wall",
    "early": true,
-   "pick": "Crate: pick which side it goes on."
+   "pick": "Crate: pick which side it goes on.",
+   "team": 3
   },
   "trap": {
    "kind": "small",
    "name": "Set a trap",
    "about": "Floors the first of them to step on it",
    "icon": "trap",
-   "item": "trap",
    "early": true,
-   "pick": "Trap: pick a square."
+   "pick": "Trap: pick a square.",
+   "team": 3
   },
   "clip": {
    "kind": "small",
@@ -499,5 +804,214 @@
    "name": "Hard",
    "about": "The same, and they’re tougher and shoot straighter."
   }
+ },
+ "throws": [
+  "smoke",
+  "flash",
+  "shock",
+  "ember",
+  "foam"
+ ],
+ "roles": {
+  "security": {
+   "name": "Security",
+   "about": "Pins raiders down, cuffs them, drags them off.",
+   "items": [
+    "flash",
+    "ember"
+   ]
+  },
+  "medic": {
+   "name": "Medic",
+   "about": "Heals, revives from across the room, and gets someone going again.",
+   "items": [
+    "smoke",
+    "foam"
+   ]
+  },
+  "engineer": {
+   "name": "Engineer",
+   "about": "Runs terminals, sets up a gun, overloads machines.",
+   "items": [
+    "shock",
+    "foam"
+   ]
+  },
+  "spacewalker": {
+   "name": "Spacewalker",
+   "about": "Grapples, dashes, moves freely without gravity, and throws a rescue line twice as far.",
+   "items": [
+    "smoke",
+    "shock"
+   ]
+  },
+  "captain": {
+   "name": "Captain",
+   "about": "Steadies everyone nearby, and can send someone again.",
+   "items": [
+    "smoke",
+    "flash"
+   ]
+  }
+ },
+ "statuses": {
+  "burning": {
+   "name": "Burning",
+   "icon": "🔥",
+   "dmg": 6,
+   "hurts": "burns",
+   "gets": "is on fire",
+   "worth": 14,
+   "text": "Loses 6 health at the end of each turn.",
+   "puts": [
+    "frosted",
+    "stuck"
+   ]
+  },
+  "shorted": {
+   "name": "Shorted",
+   "icon": "⚡",
+   "noAct": true,
+   "gets": "is shorted out",
+   "worth": 26,
+   "text": "Loses the action on their next turn. They can still move."
+  },
+  "pinned": {
+   "name": "Pinned",
+   "icon": "⏬",
+   "mv": 0.5,
+   "aim": -20,
+   "gets": "is pinned down",
+   "worth": 13,
+   "text": "Half speed and poor aim."
+  },
+  "blinded": {
+   "name": "Blinded",
+   "icon": "✴",
+   "aim": -35,
+   "gets": "can’t see",
+   "worth": 17,
+   "text": "Very poor aim."
+  },
+  "stuck": {
+   "name": "Stuck",
+   "icon": "🕸",
+   "mv": 0.01,
+   "gets": "is stuck fast",
+   "worth": 11,
+   "text": "One square at most this turn."
+  }
+ },
+ "grounds": {
+  "fire": {
+   "name": "Fire",
+   "color": "#ff7a2a",
+   "dmg": 6,
+   "sets": {
+    "burning": 2
+   },
+   "hurts": "walks through fire",
+   "fear": 10
+  },
+  "foam": {
+   "name": "Grip foam",
+   "color": "#d8e8c0",
+   "slow": true,
+   "sets": {
+    "stuck": 1
+   },
+   "fear": 5
+  }
+ },
+ "mixes": {
+  "foam+fire": {
+   "smoke": 2,
+   "say": "The foam goes up in smoke."
+  }
+ },
+ "things": {
+  "tank": {
+   "name": "Fuel tank",
+   "icon": "✹",
+   "where": "room",
+   "radius": 2,
+   "dmg": [
+    24,
+    12
+   ],
+   "smash": true,
+   "ground": {
+    "k": "fire",
+    "n": 2
+   },
+   "look": "fire",
+   "say": "The fuel tank goes up."
+  },
+  "panel": {
+   "name": "Power panel",
+   "icon": "⚡",
+   "where": "hall",
+   "radius": 1,
+   "dmg": [
+    6,
+    4
+   ],
+   "sets": {
+    "shorted": 1
+   },
+   "dark": 2,
+   "look": "shock",
+   "say": "The power panel blows, and the lights go with it."
+  },
+  "pipe": {
+   "name": "Steam pipe",
+   "icon": "♨",
+   "where": "room",
+   "radius": 1,
+   "dmg": [
+    12,
+    6
+   ],
+   "sets": {
+    "blinded": 1
+   },
+   "smoke": 2,
+   "look": "steam",
+   "say": "The steam pipe bursts."
+  },
+  "window": {
+   "name": "Window",
+   "icon": "◫",
+   "where": "outer",
+   "blow": true,
+   "look": "steam",
+   "say": "The window goes."
+  }
+ },
+ "parties": {
+  "defend": [
+   "raider",
+   "thief",
+   "snatcher",
+   "brute",
+   "bomber",
+   "thief",
+   "raider"
+  ],
+  "attack": [
+   "raider",
+   "guard",
+   "bomber",
+   "brute",
+   "raider",
+   "guard",
+   "raider"
+  ],
+  "second": [
+   "boss",
+   "raider",
+   "bomber",
+   "raider"
+  ]
  }
 }
