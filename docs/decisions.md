@@ -112,6 +112,10 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 23:06 (GO for the overnight run)
+- **GO for all seven, in this order:** away teams 1 to 3, smoother big ships, card games, roulette and slots, pool. Each goes live as it passes the full test. Then one test list and stop, before boarding.
+- "It doesn't matter how long it takes, so don't rush anything." Stop for a problem or a question that needs him.
+
 ### Dec 29, 2026, 23:02 (overnight list; HOLDING for his go)
 - **After the three away-team pushes, in order:** smoother big ships (the daily freeze); card games in full 3D with an action pass; roulette and slots in 3D; then, if time allows, the pool table's light and detail pass plus an action pass. Rules, bets and odds don't change.
 - **Small comforts wait** (log filters, picker counts, following a person).
