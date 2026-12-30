@@ -2585,8 +2585,8 @@ def seg_happenings(pg, name):
             pg.locator('[data-ibgo]').nth(max(0, i)).click(); pg.wait_for_timeout(600)
             if pg.locator('#lreqs').count() < 1: errors.append(f'{name}: Go did not take us to the tenant requests')
             else:
-                pg.locator('#lreqs [data-reqyes]').first.click(); pg.wait_for_timeout(400)
-                if pg.evaluate("SIM.leaseReqs().length") != 0: errors.append(f'{name}: answering the request did not clear it')
+                rid = pg.evaluate("(SIM.leaseReqs().find(r => /members-only/.test(r.text)) || {}).id"); pg.click(f'#lreqs [data-reqyes="{rid}"]'); pg.wait_for_timeout(400)   # by its own number: another tenant can ask for something while the test runs
+                if pg.evaluate(f"SIM.leaseReqs().some(r => r.id === {rid})"): errors.append(f'{name}: answering the request did not clear it')
             n = pg.evaluate("SIM.leaseReqs().filter(r => r.place === 'ship').length")
             if pg.locator('nav.tabs [data-tab="crew"] .badge').count() and n == 0 and pg.evaluate("!(SIM.S.cases || []).length && !(SIM.S.council && (SIM.S.council.proposal || SIM.S.council.ultimatum))"): errors.append(f'{name}: the Crew badge stayed after answering')
             # v0.98.1: a fleet station someone else runs: its requests reach us through their check-in note, and we can answer
