@@ -112,6 +112,12 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 23:02 (overnight list; HOLDING for his go)
+- **After the three away-team pushes, in order:** smoother big ships (the daily freeze); card games in full 3D with an action pass; roulette and slots in 3D; then, if time allows, the pool table's light and detail pass plus an action pass. Rules, bets and odds don't change.
+- **Small comforts wait** (log filters, picker counts, following a person).
+- Hot Dose: he wasn't sure. Claude's recommendation is to leave it, since it got its new look and cutaways in v0.341.
+- Pool is last because it can wait if time runs out; he put the card games ahead of it.
+
 ### Dec 29, 2026, 22:55 (away teams, round five; everything below agreed, HOLDING for his final go)
 - **Friendly fire:** fire, blasts and thrown crates hurt our own people on Standard and Hard, not on Cozy. The game always shows who's in the danger area before you confirm.
 - **A stun never costs a whole turn:** movement or the action, as in the Pit.
