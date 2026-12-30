@@ -112,6 +112,16 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 22:30 (away teams, round two; still HOLDING, scoping)
+- **Difficulty agreed.** Cozy: nobody dies, downed people come home hurt, missing people can always be found. Standard: downed people can be saved in time, left behind means missing, a cold trail means gone. Hard: the same with less time, and people can die in the fight. **Existing saves start on Cozy;** changeable anytime.
+- **Long battles are fine.** No reflex timing is expected, and players like big fights if the content is interesting. *Replaces* Claude's idea of cutting fights to 4 to 6 rounds. Balance may still change.
+- **Waiting for friends is fine if it's no slower than our other fleet games,** and best if the wait has something to do, which is what small moves were for.
+- **Borrow from Baldur's Gate, with our own spin.** Move and act in any order is what he expects.
+- **Powers, statuses and names come from our own lore** (exposures and mutations). First versions are fine; he'll tune them in the Builder.
+- **Wants:** temporary mutations for a fight instead of a big inventory, and real mutations giving fight powers.
+- **Moves that need a second pick must be much clearer** (glow or pulse); he may have missed one.
+- *Open:* the turn system itself.
+
 ### Dec 29, 2026, 22:15 (away-team prototype, his first round of notes; HOLDING, scoping)
 - **He likes it:** the graphics, the simplicity, enemies dragging people off, choosing the order his team acts in, the small step. "A really great start."
 - **Problems he hit:** too much running and too few shots, worst on his own big ship; everyone has nearly the same moves; hard to see where he can move, where terminals are, and who can see whom; the camera doesn't follow to the next person; odds change before the shot happens; captions too fast and overlapping; "Clip on" seemed not to work; one turn to save someone in space.

@@ -67,6 +67,8 @@ For a night when Mat can't test or scope: many small versions in a row, each tes
 - **Unlocking (Mat, Dec 22):** new players shouldn't see everything on day one. Systems open up as they're earned, at least through the tutorial. Leading idea: the scanner or drive is broken, so you're stuck at Landfall until you repair it, which holds back markets, factions and far travel. To decide: whether new players can link with friends straight away (the fleet portal is at Landfall). Needs an "everything open" switch for testing, and existing saves stay open. Scope it once the menus settle.
 - **The first hour:** a guided first week, or a showcase start on a lived-in ship. Goes with unlocking.
 - **HUD and menu polish.** Later, once screens stop changing. Make the wide layout the default on wide screens. Maybe move the Look/Build buttons and Overlay onto the map.
+- **Main menu visuals, round two:** Mat has notes on the new menu (colors, and things being easy to see). Ask him for them; some overlap with the away-team clarity fixes.
+- **First-time choices (Mat, Dec 29):** in the production pass, walk new players through choosing a few settings that matter (difficulty is one). Leave the rest in Settings.
 - **Pin a goal:** a way to pin what you were doing, so you can find your way back after interruptions (Claude's suggestion, Dec 22; Mat hasn't decided).
 - **Phone pass:** desktop comes first, phone stays working; a proper mobile pass later.
 - **A test version (Mat, Dec 22):** somewhere to try builds before they go live. It must use its own saves and never touch the real fleet.
