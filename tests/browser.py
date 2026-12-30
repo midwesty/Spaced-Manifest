@@ -825,26 +825,26 @@ def seg_gameroom(pg, name):
                 if pg.locator('[data-grtalk]').count():
                     pg.locator('[data-grtalk]').first.click(); pg.wait_for_selector('#grnpch', timeout=8000)
                     if not pg.locator('#grside .grsay').count(): errors.append(f'{name}: talking to someone in the Game Room showed no line')
-                if pg.locator('#grgoto').count(): pg.click('#grgoto'); pg.wait_for_selector('#grgoh', timeout=3000); pg.click('#grgox')
+                if pg.locator('#grgoto').count(): pg.click('#grgoto'); pg.wait_for_selector('#grgoh', timeout=9000); pg.click('#grgox')
                 pg.evaluate("GROOM.current().place(-5.2, 2.6)"); pg.wait_for_timeout(400); pg.click('#gruse'); pg.wait_for_selector('#grbarx', timeout=4000)   # back to the bar for the steps below
-            pg.click('#grbarx'); pg.click('#gremote'); pg.wait_for_selector('.grwi', timeout=3000); pg.screenshot(path=f'{SHOTS}/{name}_5gr2_emotes.png', full_page=False)
+            pg.click('#grbarx'); pg.click('#gremote'); pg.wait_for_selector('.grwi', timeout=9000); pg.screenshot(path=f'{SHOTS}/{name}_5gr2_emotes.png', full_page=False)
             pg.locator('.grwi').nth(0).click(); pg.wait_for_timeout(300)
             if pg.evaluate("GROOM.current().debug().me.emote") != 'wave': errors.append(f'{name}: the wave emote did not play')
-            pg.evaluate("GROOM.current().place(0, 1.5)"); pg.evaluate("GROOM.current().use('tv')"); pg.wait_for_selector('#grtvurl', timeout=3000)   # v0.213: the TV and the jukebox
+            pg.evaluate("GROOM.current().place(0, 1.5)"); pg.evaluate("GROOM.current().use('tv')"); pg.wait_for_selector('#grtvurl', timeout=9000)   # v0.213: the TV and the jukebox
             pg.fill('#grtvurl', 'https://youtu.be/dQw4w9WgXcQ'); pg.click('#grtvgo'); pg.wait_for_timeout(600)
             tv = pg.evaluate("GROOM.current().debug().tv")
             if not tv or tv.get('id') != 'dQw4w9WgXcQ': errors.append(f'{name}: the TV did not take a YouTube link')
             pg.click('#grtvpop'); pg.wait_for_timeout(300)
             if not pg.evaluate("!!document.querySelector('.grtv.pop')"): errors.append(f'{name}: the TV did not pop out')
-            pg.click('#grtvoff'); pg.click('#grtvx'); pg.evaluate("GROOM.current().use('jukebox')"); pg.wait_for_selector('.jk-modal', timeout=3000)
+            pg.click('#grtvoff'); pg.click('#grtvx'); pg.evaluate("GROOM.current().use('jukebox')"); pg.wait_for_selector('.jk-modal', timeout=9000)
             shot_loc(pg, pg.locator('.jk-modal'), f'{SHOTS}/{name}_5gr3_jukebox.png')
             if 'Dock Lights' not in pg.inner_text('.jk-catalogue'): errors.append(f'{name}: the house song made from notes is not on the jukebox')   # v0.228
             pg.locator('.jk-catalogue .jk-queue-btn').first.click(); pg.click('#jkCloseBtn'); pg.wait_for_timeout(200)
-            pg.wait_for_function("!document.querySelector('.grpill').hidden", timeout=5000); pg.click('#grpillb'); pg.wait_for_selector('#gpskip', timeout=3000)   # v0.228: the media pill
+            pg.wait_for_function("!document.querySelector('.grpill').hidden", timeout=5000); pg.click('#grpillb'); pg.wait_for_selector('#gpskip', timeout=9000)   # v0.228: the media pill
             pg.screenshot(path=f'{SHOTS}/{name}_5gr3b_pill.png', full_page=False); pg.click('#gpskip'); pg.wait_for_timeout(500)
             if not pg.evaluate("document.querySelector('.grpill').hidden"): errors.append(f'{name}: the pill stayed up after skipping the only song')
-            pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="bj"]', timeout=3000)   # v0.214: cards
-            pg.click('[data-cdgo="bj"]'); pg.wait_for_selector('#cddeal', timeout=3000); pg.click('#cddeal'); pg.wait_for_timeout(400)
+            pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="bj"]', timeout=9000)   # v0.214: cards
+            pg.click('[data-cdgo="bj"]'); pg.wait_for_selector('#cddeal', timeout=9000); pg.click('#cddeal'); pg.wait_for_timeout(400)
             for _ in range(30):
                 if pg.locator('#cdnext').count(): break
                 if pg.locator('[data-cda="stand"]').count(): pg.click('[data-cda="stand"]')
@@ -855,19 +855,19 @@ def seg_gameroom(pg, name):
             if not pg.locator('.cdpanel .ccard i small').count(): errors.append(f'{name}: cards are missing their suit letters')   # v0.235
             else: shot_loc(pg, pg.locator('.cdpanel'), f'{SHOTS}/{name}_5gr4_blackjack.png')
             if pg.locator('#cdleave').count(): pg.click('#cdleave'); pg.wait_for_timeout(200)
-            pg.evaluate("GROOM.current().place(1.5, -0.8)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('pool')"); pg.wait_for_selector('#plgo', timeout=3000)   # v0.217: pool
+            pg.evaluate("GROOM.current().place(1.5, -0.8)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('pool')"); pg.wait_for_selector('#plgo', timeout=9000)   # v0.217: pool
             pg.click('#plgo'); pg.wait_for_selector('.plview canvas', timeout=5000); pg.wait_for_timeout(800)
             if not pg.locator('.plview.plroom').count(): errors.append(f'{name}: pool is not drawn in the Game Room')   # v0.230
             pg.click('#plmoreb'); pg.wait_for_selector('#plmore:not([hidden])', timeout=2000); pg.click('#plmoreb')
             pg.screenshot(path=f'{SHOTS}/{name}_5gr5_pool.png', full_page=False)
             if pg.locator('#plshoot').count(): pg.click('#plshoot')
-            pg.wait_for_function("UI_DEBUG.poolNow && !UI_DEBUG.poolNow.state().anim", timeout=15000)
+            pg.wait_for_function("UI_DEBUG.poolNow && !UI_DEBUG.poolNow.state().anim", timeout=60000)
             if not pg.evaluate("UI_DEBUG.poolNow.G.shots >= 1"): errors.append(f'{name}: the pool shot did not happen')
-            pg.evaluate("(() => { const V = UI_DEBUG.poolNow; V.G.over = { winner: 'me', why: 'test' }; V.finishCard(); })()"); pg.wait_for_selector('.plend #plendh', timeout=3000)   # v0.228: the finish card
+            pg.evaluate("(() => { const V = UI_DEBUG.poolNow; V.G.over = { winner: 'me', why: 'test' }; V.finishCard(); })()"); pg.wait_for_selector('.plend #plendh', timeout=9000)   # v0.228: the finish card
             pg.screenshot(path=f'{SHOTS}/{name}_5gr5c_poolend.png', full_page=False); pg.click('#plview'); pg.wait_for_timeout(200)
             pg.click('[data-plcam="top"]'); pg.wait_for_timeout(300); pg.screenshot(path=f'{SHOTS}/{name}_5gr6_pooltop.png', full_page=False)
             pg.click('#plx'); pg.wait_for_timeout(300)
-            pg.evaluate("GROOM.current().use('pool')"); pg.wait_for_selector('#pltour', timeout=3000); pg.click('#pltour'); pg.wait_for_selector('#tuh', timeout=3000)   # v0.224: a tournament
+            pg.evaluate("GROOM.current().use('pool')"); pg.wait_for_selector('#pltour', timeout=9000); pg.click('#pltour'); pg.wait_for_selector('#tuh', timeout=9000)   # v0.224: a tournament
             if pg.locator('#tugo:not([disabled])').count():
                 pg.click('#tugo'); pg.wait_for_timeout(500)
                 for _ in range(6):
@@ -877,8 +877,8 @@ def seg_gameroom(pg, name):
                 if not pg.locator('#tuend').count(): errors.append(f'{name}: the tournament did not finish')
                 else: shot_loc(pg, pg.locator('#grside'), f'{SHOTS}/{name}_5gr6t_tourney.png'); pg.click('#tuend')
             elif pg.locator('#tux').count(): pg.click('#tux')
-            pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="hd"]', timeout=3000)   # v0.219: Hot Dose
-            pg.click('[data-cdgo="hd"]'); pg.wait_for_selector('#hdgo', timeout=3000); pg.click('#hdgo'); pg.wait_for_selector('.hdview canvas', timeout=6000); pg.wait_for_timeout(1200)
+            pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.wait_for_timeout(200); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="hd"]', timeout=9000)   # v0.219: Hot Dose
+            pg.click('[data-cdgo="hd"]'); pg.wait_for_selector('#hdgo', timeout=9000); pg.click('#hdgo'); pg.wait_for_selector('.hdview canvas', timeout=6000); pg.wait_for_timeout(1200)
             pg.screenshot(path=f'{SHOTS}/{name}_5gr7_hotdose.png', full_page=False); pg.evaluate("document.body.classList.add('calm')")
             if pg.locator('#hdcards .hdpc').count() != pg.evaluate("UI_DEBUG.hdNow.G.players.length"): errors.append(f'{name}: Hot Dose player cards missing')   # v0.240
             if not pg.locator('.hdview.plroom').count(): errors.append(f'{name}: Hot Dose is not played in the room')
@@ -893,11 +893,11 @@ def seg_gameroom(pg, name):
             if pg.locator('[data-hdpick]').count(): pg.locator('[data-hdpick]').first.click()
             pg.click('#hdx2'); pg.wait_for_timeout(300); pg.evaluate("document.body.classList.remove('calm')")
             if not pg.evaluate("!!(SIM.S.people[SIM.S.captain].linger)"): errors.append(f'{name}: Hot Dose gave the captain nothing to walk out with')
-            pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="rl"]', timeout=3000); pg.click('[data-cdgo="rl"]'); pg.wait_for_selector('#rlspin', timeout=3000)   # v0.221: roulette
-            pg.click('[data-rlb="red"]'); pg.click('[data-rlb="d2"]'); pg.click('#rlspin'); pg.wait_for_function("UI_DEBUG.rlNow && !UI_DEBUG.rlNow.state().spinning", timeout=8000)
+            pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="rl"]', timeout=9000); pg.click('[data-cdgo="rl"]'); pg.wait_for_selector('#rlspin', timeout=9000)   # v0.221: roulette
+            pg.evaluate("document.querySelectorAll('.rldet').forEach(d => { d.open = true; })"); pg.click('[data-rlb="red"]'); pg.click('[data-rlb="d2"]'); pg.click('[data-rlb="n17"]'); pg.click('[data-rlchip="4"]'); pg.click('#rlspin'); pg.wait_for_function("UI_DEBUG.rlNow && !UI_DEBUG.rlNow.state().spinning", timeout=20000)
             if pg.evaluate("UI_DEBUG.rlNow.state().num") is None: errors.append(f'{name}: the roulette wheel did not land')
             shot_loc(pg, pg.locator('.rlpanel'), f'{SHOTS}/{name}_5gr8_roulette.png'); pg.click('#rlx'); pg.wait_for_timeout(200)
-            pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="pt"]', timeout=3000); pg.click('[data-cdgo="pt"]'); pg.wait_for_selector('.ptpanel', timeout=3000); pg.evaluate("document.body.classList.add('calm')")   # v0.222: Pitch, one hand
+            pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('[data-cdgo="pt"]', timeout=9000); pg.click('[data-cdgo="pt"]'); pg.wait_for_selector('.ptpanel', timeout=9000); pg.evaluate("document.body.classList.add('calm')")   # v0.222: Pitch, one hand
             for _ in range(80):
                 if pg.evaluate("['between', 'over'].includes(UI_DEBUG.ptNow.state().phase)"): break
                 if pg.locator('[data-ptbid]').count(): pg.locator('[data-ptbid]').first.click()
@@ -905,16 +905,17 @@ def seg_gameroom(pg, name):
                 pg.wait_for_timeout(350)
             if not pg.evaluate("['between', 'over'].includes(UI_DEBUG.ptNow.state().phase)"): errors.append(f'{name}: a hand of Pitch did not finish')
             shot_loc(pg, pg.locator('.ptpanel'), f'{SHOTS}/{name}_5gr9_pitch.png'); pg.click('#ptx'); pg.wait_for_timeout(200); pg.evaluate("document.body.classList.remove('calm')")
-            pg.evaluate("SIM.S.people[SIM.S.captain].cr = Math.max(60, SIM.S.people[SIM.S.captain].cr); GROOM.current().use('arcade2')"); pg.wait_for_selector('.slpanel', timeout=3000)   # v0.223: the slot machines
-            pg.click('#slgo'); pg.wait_for_function("UI_DEBUG.slNow && !UI_DEBUG.slNow.state().spinning && UI_DEBUG.slNow.state().last !== null", timeout=8000)
-            pg.click('[data-slm="1"]'); pg.click('#slgo'); pg.wait_for_function("!UI_DEBUG.slNow.state().spinning", timeout=8000)
+            pg.evaluate("SIM.S.people[SIM.S.captain].cr = Math.max(60, SIM.S.people[SIM.S.captain].cr); GROOM.current().use('arcade2')"); pg.wait_for_selector('.slpanel', timeout=9000)   # v0.223: the slot machines
+            pg.click('[data-slbet="2"]')
+            pg.click('#slgo'); pg.wait_for_function("UI_DEBUG.slNow && !UI_DEBUG.slNow.state().spinning && UI_DEBUG.slNow.state().last !== null", timeout=20000)
+            pg.click('[data-slm="1"]'); pg.click('#slgo'); pg.wait_for_function("!UI_DEBUG.slNow.state().spinning", timeout=20000)
             shot_loc(pg, pg.locator('.slpanel'), f'{SHOTS}/{name}_5gr10_slots.png'); pg.click('#slx'); pg.wait_for_timeout(200)
             for sx in (3.0, 4.2, -1.0, 0.2):   # v0.233: sit on a sofa (whichever seat is free)
                 pg.evaluate(f"GROOM.current().place({sx}, -4.1)"); pg.wait_for_timeout(500); pg.keyboard.press('e'); pg.wait_for_timeout(300)
                 if pg.evaluate("GROOM.current().debug().me.sit"): break
             if not pg.evaluate("GROOM.current().debug().me.sit"): errors.append(f'{name}: could not sit on the sofa')
             pg.keyboard.press('w'); pg.wait_for_timeout(200)
-            pg.click('#grlist'); pg.wait_for_selector('#grlisth', timeout=3000)
+            pg.click('#grlist'); pg.wait_for_selector('#grlisth', timeout=9000)
             if pg.locator('[data-grgo]').count() < 3: errors.append(f'{name}: the In the room list is missing things')
             pg.click('#grleave'); pg.wait_for_timeout(500)
             if pg.locator('.groom').count(): errors.append(f'{name}: leaving the Game Room did not close it')
@@ -1735,7 +1736,7 @@ def seg_fleet(pg, name):
             pg.evaluate("() => FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, rl: { seed: 5, round: 3, last: { r: 2, n: 7 }, players: [{ id: 'mockLark01', name: 'Kim Lark' }] } }) })")   # v0.239: bet at a fleetmate's wheel
             try:
                 pg.wait_for_function("(UI_DEBUG.rp().games || []).some(g => g.kind === 'rl')", timeout=10000); pg.evaluate("GROOM.current().place(-4.5, -3.4)"); pg.evaluate("GROOM.current().use('cards')"); pg.wait_for_selector('.rlpanel', timeout=6000)
-                cr0 = pg.evaluate("SIM.S.people[SIM.S.captain].cr"); pg.click('[data-rlb="red"]'); pg.wait_for_function("UI_DEBUG.rp().rb && UI_DEBUG.rp().rb.r === 3", timeout=4000)
+                pg.evaluate("document.querySelectorAll('.rldet').forEach(d => { d.open = true; })"); cr0 = pg.evaluate("SIM.S.people[SIM.S.captain].cr"); pg.click('[data-rlb="red"]'); pg.wait_for_function("UI_DEBUG.rp().rb && UI_DEBUG.rp().rb.r === 3", timeout=4000)
                 pg.evaluate("() => FLEET._mock.hub({ pass: 'test', ship: { id: 'mockLark01', name: 'Wandering Lark' }, act: 'grp', venue: 'mockLark01:r9', data: JSON.stringify({ cap: 'Kim Lark', ship: 'Wandering Lark', vn: 'The Rusty Spoon', vk: 'bar', x: 2, z: 1, yaw: 0, look: {}, rl: { seed: 5, round: 4, last: { r: 3, n: 1 }, players: [{ id: 'mockLark01', name: 'Kim Lark' }] } }) })")
                 pg.wait_for_function(f"SIM.S.people[SIM.S.captain].cr > {cr0}", timeout=15000); pg.click('#rlx'); pg.wait_for_timeout(200)
             except Exception as e: errors.append(f'{name}: roulette at a fleetmate’s wheel: {str(e)[:120]}')

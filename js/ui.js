@@ -3879,23 +3879,23 @@ function openTourney(v, ctx, skill) {   // v0.224: a pool tournament: a bracket 
 }
 function openSlotMachine(v, ctx) {   // v0.223: the slot machines from the original SPACED, rebalanced; every spin is settled with whoever runs the place
   const cap = S.people[S.captain]; if (!D.slots || !cap) return; SIM.wallet(cap); tip('panel:slotmachine'); if (UI.slNow) return;
-  UI.slNow = SLUI.open({ host: ctx.host, D: D.slots, seed: (S.seed || 1) * 6151 + Math.floor(S.t) + Date.now() % 1000, bank: () => SIM.wallet(cap), pay: n => SIM.wallet(cap) >= n ? '' : 'Not enough credits.', win: () => {},
-    ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n) },
+  UI.slNow = SLUI.open({ on3d: st => (ctx.slots3d ? ctx.slots3d(st) : null), host: ctx.host, D: D.slots, seed: (S.seed || 1) * 6151 + Math.floor(S.t) + Date.now() % 1000, bank: () => SIM.wallet(cap), pay: n => SIM.wallet(cap) >= n ? '' : 'Not enough credits.', win: () => {},
+    ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n), cuts: v2 => cardCuts(v2) },
     onSpin: (r, won, cost) => { vSettle(v, { me: won - cost }, cost - won, 'slots'); if (UI.room) UI.room.credits(); }, onLeave: () => { UI.slNow = null; } }); }
 function openRoulette(v, ctx, at, tx, croupier, dealerPid, onSay) {   // v0.221: the wheel at the card table; the crew sitting there bet too, and the house's take goes to whoever runs the place
   const RC = D.venue.roulette || { min: 2, max: 50 }, cap = S.people[S.captain]; SIM.wallet(cap); tip('panel:roulette'); if (cap.cr < RC.min) return toast('Not enough credits to play.');
   const npcs = at.filter(pid => crewOf(pid)).map(pid => ({ id: pid, name: crewOf(pid).name, bank: crewOf(pid).cr, t: tx(pid) }));
   const seed0 = (S.seed || 1) * 7907 + Math.floor(S.t) + Date.now() % 1000; UI.rlPub = RP.key ? { seed: seed0, round: 1, last: null, players: [{ id: HOME.S.fh.id, name: cap ? nameFor(cap) : 'Captain' }].concat(npcs.map(n => ({ id: n.id, name: n.name, npc: true }))) } : null;   // v0.239: fleetmates in the room can bet at our wheel
   const local = res => { const out = {}; let h = 0; for (const k in res.res) if (k === 'me' || crewOf(k)) { out[k] = res.res[k]; h -= res.res[k]; } return { res: out, house: Math.max(0, h) }; };
-  UI.rlNow = RLUI.open({ on3d: st => { if (ctx.table) ctx.table(st && Object.assign(st, { dealerPid })); }, onSay, host: ctx.host, me: { id: 'me', name: 'You', bank: cap.cr }, npcs, min: RC.min, max: RC.max, croupier, names: new Proxy({}, { get: (_, id) => ((RP.here || []).find(x => x.id === id) || { d: {} }).d.cap }),
+  UI.rlNow = RLUI.open({ on3d: st => (ctx.table ? ctx.table(st && Object.assign(st, { dealerPid })) : null), onSay, host: ctx.host, me: { id: 'me', name: 'You', bank: cap.cr }, npcs, min: RC.min, max: RC.max, croupier, names: new Proxy({}, { get: (_, id) => ((RP.here || []).find(x => x.id === id) || { d: {} }).d.cap }),
     remoteBets: r => (RP.here || []).filter(x => x.d && x.d.rb && x.d.rb.to === HOME.S.fh.id && x.d.rb.r === r && Array.isArray(x.d.rb.bets)).flatMap(x => x.d.rb.bets.slice(0, 12).map(b => ({ who: x.id, bet: b.bet, amt: b.amt }))),
-    onRound: (r, n) => { if (UI.rlPub) { UI.rlPub.last = { r, n }; UI.rlPub.round = r + 1; } }, seed: seed0, ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n) },
+    onRound: (r, n) => { if (UI.rlPub) { UI.rlPub.last = { r, n }; UI.rlPub.round = r + 1; } }, seed: seed0, ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n), cuts: v2 => cardCuts(v2) },
     onSpin: res => { const L = local(res); vSettle(v, L.res, L.house, 'roulette'); if (UI.room) UI.room.credits(); }, onLeave: () => { UI.rlNow = null; UI.rlPub = null; if (UI.room) UI.room.credits(); } }); }
 function openRemoteRoulette(room, ctx, pub, rid) {   // v0.239: bet at a fleetmate's wheel. They spin; our own bets settle here
   const RC = D.venue.roulette || { min: 2, max: 50 }, cap = S.people[S.captain], F = HOME.S.fh; SIM.wallet(cap); tip('panel:roulette'); if (cap.cr < RC.min) return toast('Not enough credits to play.');
   const rn = runnerData(rid).cap || 'They'; toast('You step up to ' + rn + '’s wheel. Place your bets; ' + rn + ' spins.');
-  UI.rlNow = RLUI.open({ on3d: st => { if (ctx.table) ctx.table(st); }, host: ctx.host, me: { id: F.id, name: 'You', bank: cap.cr }, npcs: [], min: RC.min, max: RC.max, seed: 1, startRound: pub.round || 1, remote: { runnerName: rn, send: (bets, r) => { RP.rb = { r, bets, to: rid }; } },
-    ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n) },
+  UI.rlNow = RLUI.open({ on3d: st => (ctx.table ? ctx.table(st) : null), host: ctx.host, me: { id: F.id, name: 'You', bank: cap.cr }, npcs: [], min: RC.min, max: RC.max, seed: 1, startRound: pub.round || 1, remote: { runnerName: rn, send: (bets, r) => { RP.rb = { r, bets, to: rid }; } },
+    ui: { announce, sound: x => AUDIO.play(x), toast, fmt: n => SIM.credFmt(n), cuts: v2 => cardCuts(v2) },
     onSpin: res => { const d = Math.round(res.res[F.id] || 0); if (d) SIM.cardsSelf(d, 'roulette'); if (UI.room) UI.room.credits(); }, onLeave: () => { UI.rlNow = null; RP.rb = null; if (UI.room) UI.room.credits(); } });
   UI.rlNow.runner = rid; UI.rlNow.fleet = p => { if (!p) { if (UI.rlNow) { toast(rn + ' closed the wheel.'); UI.rlNow.close(); } return; } if (p.last) UI.rlNow.remoteSpin(p.last.r, p.last.n); };
 }

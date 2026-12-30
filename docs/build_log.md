@@ -1,5 +1,14 @@
 # Build log
 
+## v0.364.0 — Roulette and slots in 3D (Dec 30, 2026)
+- **Roulette is a real wheel now.** The ball runs round the rim, drops, hops between the frets and settles in its number, and the wheel keeps turning with the ball in it.
+- **Tap the table to bet.** The whole layout is printed on the felt. Point at a box and it lights up and says what it pays; tap and your chip goes down, with a gold ring so you can tell yours from the crew’s.
+- When the ball lands, the winning number and every bet it covers light up, losing chips slide to the house and winnings come to you.
+- **The slot machine is a 3D cabinet**: five drums that roll and land one by one, a lever, a lit sign, and coins that drop in the tray. Both machines have their own look. Tap the machine to spin.
+- When a big win is still possible, the last reel takes its time and the camera leans in. The result is already decided, and the odds are the same as before.
+- Chips and line bets are buttons instead of drop-down menus, and every number is a button too.
+- “Action shots” covers these as well, and lights only ever fade; nothing flashes.
+
 ## v0.363.0 — Card games in 3D (Dec 30, 2026)
 - **Hold’em, blackjack and Pitch are fully 3D.** You sit at the table. Real cards are dealt to you one at a time, your own hand is large in front of you, and chips slide in and out of the pot.
 - **An action pass.** The camera leans in for big raises, all-ins, the turn and river, showdowns and the win. It never moves while you’re choosing. One button turns the action shots off, and there’s a switch in Settings too.

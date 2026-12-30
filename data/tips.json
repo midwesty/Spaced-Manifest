@@ -2098,7 +2098,7 @@
    "id": "panel:slotmachine",
    "cat": "crew",
    "title": "The slot machines",
-   "text": "Two machines from the original SPACED: Classic Space Slots (three skulls give free spins) and Brain 'Splosion (three slot-brains pay 5× your bet). Five reels, nine lines; wilds stand in for anything but the special symbol. Pick a line bet and Spin. The reels stop one by one (with reduce motion they just land), winning symbols get an outline, and every win is read out. They pay back a bit less than you put in, like real ones, and the difference goes to whoever runs the place.",
+   "text": "Two machines from the original SPACED: Classic Space Slots (three skulls give free spins) and Brain 'Splosion (three slot-brains pay 5× your bet). Five reels, nine lines; wilds stand in for anything but the special symbol. Pick a line bet and Spin, or tap the machine. When a big one is still possible the last reel takes its time, but the result is set before the reels move. The reels stop one by one (with reduce motion they just land), winning symbols get an outline, and every win is read out. They pay back a bit less than you put in, like real ones, and the difference goes to whoever runs the place.",
    "_placeholder": true
   },
   {
@@ -2112,7 +2112,7 @@
    "id": "panel:roulette",
    "cat": "crew",
    "title": "Roulette",
-   "text": "One zero, the usual bets: red or black, odd or even, low or high (1:1), dozens and columns (2:1), or a single number (35:1). Every bet is a button that says its odds, and colours also have a shape (◆ red, ■ black, ● green zero). Pick a chip, place as many bets as you like, then Spin. The crew sitting at the table bet their own way: careful ones on even money, bold ones on numbers. Whatever the house makes goes to whoever runs the place.",
+   "text": "One zero, the usual bets: red or black, odd or even, low or high (1:1), dozens and columns (2:1), or a single number (35:1). Tap the table itself to put a chip down, or open Bets, as buttons: every one says its odds. Colours also have a shape (◆ red, ■ black, ● green zero). Pick a chip, place as many bets as you like, then Spin; Show me now skips to where the ball lands. The crew sitting at the table bet their own way: careful ones on even money, bold ones on numbers. Whatever the house makes goes to whoever runs the place.",
    "_placeholder": true
   },
   {
