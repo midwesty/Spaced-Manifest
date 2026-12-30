@@ -1,5 +1,15 @@
 # Build log
 
+## v0.365.0 — The pool table, relit (Dec 30, 2026)
+- **The pool table has been rebuilt and relit.** Proper pockets with leather and brass, cushions cut back at the corners, wood grain, diamonds on the rails, a three-shade lamp over the table, and glossy balls you can read the numbers on.
+- **An action pass.** The cue draws back and strikes, the camera follows the shot in, drops to the pocket as a ball goes down, and slows for a moment as it falls. The break gets its own wide shot.
+- The camera only does this while the balls are rolling. **Action shots** turns it off, and **Show me now** skips to where everything stops.
+- Balls sink into the pocket instead of blinking out, and you can hear them: clicks, cushions, the break, and the drop.
+- **Fixed:** what happened on each shot (“You sank the 14. You take stripes.”) had stopped showing and being read out. It’s back.
+- How you set power is now buttons instead of a drop-down menu.
+- Space Pool and Blitzards get the same treatment. The physics, rules and friends’ games are the same as before.
+- **Fixed on phones:** the More button could cover Shoot.
+
 ## v0.364.0 — Roulette and slots in 3D (Dec 30, 2026)
 - **Roulette is a real wheel now.** The ball runs round the rim, drops, hops between the frets and settles in its number, and the wheel keeps turning with the ball in it.
 - **Tap the table to bet.** The whole layout is printed on the felt. Point at a box and it lights up and says what it pays; tap and your chip goes down, with a gold ring so you can tell yours from the crew’s.

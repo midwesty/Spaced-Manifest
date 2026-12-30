@@ -45,6 +45,7 @@ Big new features start in their own file: screens in `js/ui/<part>.js`, engines 
 - Run the long tests from a separate git worktree so you can keep editing:
   `git worktree add /tmp/gNN HEAD`, then run them there in the background.
 - New simulation tests go at the end of `tests/sim_test.js` as numbered blocks.
+- **Run nothing else heavy during a full test.** Other 3D pages open on the same machine starve it, and short waits time out in a chain (v0.361 and v0.362, Dec 30). If you must take pictures meanwhile, start them with `nice -n 19`.
 - **Known flaky spots:** element screenshots of the star map or deck can fail if the view redraws mid-shot. Use the `shot_el` helper, which retries. If the cloud machine restarts mid-run, rerun just the unfinished pass.
 
 ## What runs before every push

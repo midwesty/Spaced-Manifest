@@ -3872,7 +3872,7 @@ function openTourney(v, ctx, skill) {   // v0.224: a pool tournament: a bracket 
     side.hidden = false; side.querySelector('#tuh').focus(); side.querySelector('#tuhide').onclick = () => { side.hidden = true; };
     const e = side.querySelector('#tuend'); if (e) e.onclick = () => { UI.tour = null; side.hidden = true; };
     const pl = side.querySelector('#tuplay'); if (pl) pl.onclick = () => { side.hidden = true; const opp = mine.a === 'me' ? mine.b : mine.a, G = POOL.newGame(T.game, [{ id: 'me', name: 'You' }, { id: opp, name: name(opp) }], (S.seed || 1) * 17 + Math.floor(S.t) + Date.now() % 991); let fin = false;
-      UI.poolNow = POOLUI.open({ inRoom: poolInRoom(), host: ctx.host, G, me: 'me', npcSkill: skill, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); }, ui: { announce, sound: x => AUDIO.play(x), toast },
+      UI.poolNow = POOLUI.open({ inRoom: poolInRoom(), host: ctx.host, G, me: 'me', npcSkill: skill, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); }, ui: { announce, sound: x => AUDIO.play(x), toast, cuts: v2 => cardCuts(v2) },
         onEnd: G2 => { fin = true; mine.w = G2.over.winner === 'me' ? 'me' : opp; toast(mine.w === 'me' ? 'You go through!' : name(opp) + ' knocks you out.'); },
         onLeave: () => { UI.poolNow = null; if (!fin && !mine.w) { mine.w = opp; toast('You walked away: ' + name(opp) + ' goes through.'); } run(); } }); };
     if (out) setTimeout(() => { if (UI.tour === T && !T.done) run(); }, 600); }
@@ -3966,7 +3966,7 @@ function openPool(v, ctx) {   // v0.217: pick a game and who you play (the crew 
     const G = POOL.newGame(game, players, (S.seed || 1) * 31 + Math.floor(S.t) + (Date.now() % 997));
     UI.poolPub = RP.key ? { game, seed: G.seed, players: players.map(p => ({ id: p.id, name: p.id === 'me' ? (cap ? nameFor(cap) : 'Captain') : p.name })), log: [] } : null;
     UI.poolNow = POOLUI.open({ inRoom: poolInRoom(), logShot: (sh, by) => { if (UI.poolPub && UI.poolPub.seed === G.seed && UI.poolPub.log.length < 160) UI.poolPub.log.push({ sh, by }); }, host: ctx.host, G, me: 'me', npcSkill: skill, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); },
-      ui: { announce, sound: x => AUDIO.play(x), toast },
+      ui: { announce, sound: x => AUDIO.play(x), toast, cuts: v2 => cardCuts(v2) },
       onEnd: G2 => { const res = {}; if (stake) { const pot = stake * G2.players.length; for (const p of G2.players) if (!/^CAM/.test(p.id)) res[p.id] = (p.id === G2.over.winner ? pot : 0) - stake; } else for (const p of G2.players) if (!/^CAM/.test(p.id)) res[p.id] = 0; vSettle(v, res, 0, 'pool'); if (UI.room) UI.room.credits(); },
       again: () => { if (UI.poolNow) UI.poolNow.close(); play(game, opp, stake); },
       onLeave: () => { UI.poolNow = null; UI.poolPub = null; } }); }
@@ -4179,7 +4179,7 @@ async function openRemotePool(room, ctx, runner) {   // v0.218: a fleetmate's po
   const G = POOL.replay(POOL.newGame(pool.game, pool.players.map(p => p.id === F.id ? { id: p.id, name: 'You' } : { id: p.id, name: p.name, remote: true }), pool.seed), pool.log); let fed = pool.log.length;
   toast(mine ? 'You step up to the table.' : 'You watch ' + (d.cap || 'their') + '’s game. (You’re not in this one.)');
   const V = POOLUI.open({ inRoom: poolInRoom(), host: ctx.host, G, me: F.id, settings: { power: UI.settings.poolPower || 'pull', meterSpeed: UI.settings.poolMeter || 1 }, saveStyle: (a, b) => { UI.settings.poolPower = a; UI.settings.poolMeter = b; saveSettings(); },
-    ui: { announce, sound: x => AUDIO.play(x), toast }, sendShot: sh => { RP.ps = { n: fed, sh, to: rid }; fed++; },
+    ui: { announce, sound: x => AUDIO.play(x), toast, cuts: v2 => cardCuts(v2) }, sendShot: sh => { RP.ps = { n: fed, sh, to: rid }; fed++; },
     onLeave: () => { UI.poolNow = null; RP.ps = null; } });
   if (!V) return; UI.poolNow = V; V.runner = rid;
   V.fleet = p => { if (!p || p.seed !== G.seed) { if (UI.poolNow === V) { toast('That game’s over at the pool table.'); V.close(); } return; } for (let i = fed; i < p.log.length; i++) { V.remoteShot(p.log[i].sh); fed++; } };

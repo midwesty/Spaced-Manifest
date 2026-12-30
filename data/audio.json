@@ -252,6 +252,42 @@
       "synth": "balldrop",
       "volume": 0.6,
       "about": "The roulette ball drops into a pocket"
+    },
+    "cuehit": {
+      "file": "",
+      "synth": "cuehit",
+      "volume": 0.6,
+      "about": "The cue strikes the cue ball"
+    },
+    "poolclick": {
+      "file": "",
+      "synth": "poolclick",
+      "volume": 0.5,
+      "about": "Pool balls touch"
+    },
+    "poolclack": {
+      "file": "",
+      "synth": "poolclack",
+      "volume": 0.6,
+      "about": "Pool balls hit hard"
+    },
+    "poolbreak": {
+      "file": "",
+      "synth": "poolbreak",
+      "volume": 0.7,
+      "about": "The break in pool"
+    },
+    "poolrail": {
+      "file": "",
+      "synth": "poolrail",
+      "volume": 0.5,
+      "about": "A pool ball meets a cushion"
+    },
+    "poolpot": {
+      "file": "",
+      "synth": "poolpot",
+      "volume": 0.7,
+      "about": "A pool ball drops into a pocket"
     }
   },
   "music": {

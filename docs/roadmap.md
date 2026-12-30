@@ -33,7 +33,6 @@ Updated: Dec 28, 2026 (v0.346).
 1. Mat’s test notes on v0.341 to v0.346, as they come. Later: the film library and new films (need his topic list and one approved sample), and the trailer last of all (after the Eye). CAM’s answers (v0.356) and alien bodies (v0.357, v0.358) are done.
 
 Later, not in this run:
-- **Pool, a second visual pass:** already 3D, but made before the current standard. Rules and feel stay the same.
 - **Settlements and ground headquarters:** towns and the land around them, after the choice about ship-style building.
 - **Villages** as 3D places (menus only today).
 - **Phone speed pass**: a big, busy save on Mat's iPhone, long sessions, heat, several 3D views at once.

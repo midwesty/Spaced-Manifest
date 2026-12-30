@@ -2,6 +2,21 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.365.0",
+   "date": "Dec 30, 2026",
+   "title": "The pool table, relit",
+   "items": [
+    "The pool table has been rebuilt and relit. Proper pockets with leather and brass, cushions cut back at the corners, wood grain, diamonds on the rails, a three-shade lamp over the table, and glossy balls you can read the numbers on.",
+    "An action pass. The cue draws back and strikes, the camera follows the shot in, drops to the pocket as a ball goes down, and slows for a moment as it falls. The break gets its own wide shot.",
+    "The camera only does this while the balls are rolling. Action shots turns it off, and Show me now skips to where everything stops.",
+    "Balls sink into the pocket instead of blinking out, and you can hear them: clicks, cushions, the break, and the drop.",
+    "Fixed: what happened on each shot (“You sank the 14. You take stripes.”) had stopped showing and being read out. It’s back.",
+    "How you set power is now buttons instead of a drop-down menu.",
+    "Space Pool and Blitzards get the same treatment. The physics, rules and friends’ games are the same as before.",
+    "Fixed on phones: the More button could cover Shoot."
+   ]
+  },
+  {
    "v": "v0.364.0",
    "date": "Dec 30, 2026",
    "title": "Roulette and slots in 3D",
