@@ -1,38 +1,503 @@
 {
- "_about": "v0.351 (prototype): away teams. rules: everything the fight counts with. foes: who comes, and what they want. maps: decks to fight on when there's no ship of your own. Numbers are first guesses.",
+ "_about": "v0.359 (prototype, second version): away teams. rules: everything the fight counts with. moves: everything a person can do; the ones the engine doesn't know by name are described entirely by their fields. foes: who comes, and what they want. maps: decks to fight on when there's no ship of your own. Numbers are first guesses.",
  "_placeholder": true,
  "rules": {
-  "move": 5, "turns": 10, "attackTurns": 13, "zone": 6, "loot": 3, "loadTurns": 2, "smoke": 3, "sysTurns": 3, "darkSee": 3, "drift": 3, "trap": 28, "terminals": 3,
-  "items": { "smoke": 1, "trap": 1, "wall": 1 },
-  "hit": { "base": 58, "perAim": 3, "half": 20, "full": 38, "open": 8, "far": 6, "perFar": 4, "close": 10, "shaken": 12, "steady": 15, "prone": 15, "thin": 12, "watch": 8 },
-  "dmg": { "base": 28, "spread": 14, "crit": 0.25, "stun": 0.9 },
-  "rush": { "hit": 62, "dmg": 22 },
-  "turret": { "hit": 55, "dmg": 18 },
-  "nerve": { "back": 6, "perHit": 0.55, "friend": 14, "near": 5 }
+  "move": 6,
+  "turns": 12,
+  "attackTurns": 14,
+  "zone": 6,
+  "loot": 3,
+  "loadTurns": 2,
+  "smoke": 3,
+  "sysTurns": 3,
+  "darkSee": 3,
+  "drift": 3,
+  "trap": 28,
+  "terminals": 3,
+  "items": {
+   "smoke": 1,
+   "trap": 1,
+   "wall": 1
+  },
+  "hit": {
+   "base": 58,
+   "perAim": 3,
+   "half": 20,
+   "full": 38,
+   "open": 8,
+   "far": 6,
+   "perFar": 4,
+   "close": 10,
+   "shaken": 12,
+   "steady": 15,
+   "prone": 15,
+   "thin": 12,
+   "watch": 8
+  },
+  "dmg": {
+   "base": 28,
+   "spread": 14,
+   "crit": 0.25,
+   "stun": 0.9
+  },
+  "rush": {
+   "hit": 62,
+   "dmg": 22
+  },
+  "turret": {
+   "hit": 55,
+   "dmg": 18
+  },
+  "nerve": {
+   "back": 6,
+   "perHit": 0.55,
+   "friend": 14,
+   "near": 5
+  },
+  "getUp": 3,
+  "vent": 2,
+  "vents": 0,
+  "things": 0,
+  "section": 96,
+  "keep": 155,
+  "slam": 8,
+  "waveOn": 3
  },
- "terminalRooms": ["bridge", "reactor", "ai_core", "comms", "medbay", "workshop", "cargo_hold", "galley", "quarters"],
- "lootRooms": ["strongroom", "cargo_hold", "quartermaster", "commissary", "warehouse", "hangar", "docking_bay", "workshop"],
- "goalRooms": ["bridge", "brig", "reactor"],
+ "terminalRooms": [
+  "bridge",
+  "reactor",
+  "ai_core",
+  "comms",
+  "medbay",
+  "workshop",
+  "cargo_hold",
+  "galley",
+  "quarters"
+ ],
+ "lootRooms": [
+  "strongroom",
+  "cargo_hold",
+  "quartermaster",
+  "commissary",
+  "warehouse",
+  "hangar",
+  "docking_bay",
+  "workshop"
+ ],
+ "goalRooms": [
+  "bridge",
+  "brig",
+  "reactor"
+ ],
  "foes": [
-  { "id": "raider", "label": "Raider", "hp": 85, "nerve": 80, "style": "shooter", "sk": { "aim": 2, "melee": 2 }, "about": "Shoots from cover." },
-  { "id": "thief", "label": "Thief", "hp": 75, "nerve": 70, "style": "shooter", "want": "loot", "sk": { "aim": 1, "melee": 1, "move": 1 }, "about": "Here for the supplies. Takes two turns to load up, then runs." },
-  { "id": "snatcher", "label": "Snatcher", "hp": 85, "nerve": 80, "style": "shooter", "want": "people", "sk": { "aim": 1, "melee": 3 }, "about": "Here for people. Drags them at half speed." },
-  { "id": "brute", "label": "Cindrak brute", "hp": 130, "nerve": 100, "steel": true, "style": "brute", "suit": true, "alien": "cindrak", "sk": { "aim": 0, "melee": 5 }, "about": "Charges. Never breaks." },
-  { "id": "guard", "label": "Guard", "hp": 90, "nerve": 85, "style": "shooter", "sk": { "aim": 3, "melee": 2 }, "about": "Stays put and watches." }
+  {
+   "id": "raider",
+   "label": "Raider",
+   "hp": 85,
+   "nerve": 80,
+   "style": "shooter",
+   "sk": {
+    "aim": 2,
+    "melee": 2
+   },
+   "about": "Shoots from cover."
+  },
+  {
+   "id": "thief",
+   "label": "Thief",
+   "hp": 75,
+   "nerve": 70,
+   "style": "shooter",
+   "want": "loot",
+   "sk": {
+    "aim": 1,
+    "melee": 1,
+    "move": 1
+   },
+   "about": "Here for the supplies. Takes two turns to load up, then runs."
+  },
+  {
+   "id": "snatcher",
+   "label": "Snatcher",
+   "hp": 85,
+   "nerve": 80,
+   "style": "shooter",
+   "want": "people",
+   "sk": {
+    "aim": 1,
+    "melee": 3
+   },
+   "about": "Here for people. Drags them at half speed."
+  },
+  {
+   "id": "brute",
+   "label": "Cindrak brute",
+   "hp": 130,
+   "nerve": 100,
+   "steel": true,
+   "style": "brute",
+   "suit": true,
+   "alien": "cindrak",
+   "sk": {
+    "aim": 0,
+    "melee": 5
+   },
+   "about": "Charges. Never breaks."
+  },
+  {
+   "id": "guard",
+   "label": "Guard",
+   "hp": 90,
+   "nerve": 85,
+   "style": "shooter",
+   "sk": {
+    "aim": 3,
+    "melee": 2
+   },
+   "about": "Stays put and watches."
+  }
  ],
- "names": ["Sorrel", "Pike", "Dunmore", "Vetch", "Odile", "Rusk", "Marrow", "Teague", "Fenn", "Quill", "Harrow", "Bex", "Locke", "Sable Jo"],
+ "names": [
+  "Sorrel",
+  "Pike",
+  "Dunmore",
+  "Vetch",
+  "Odile",
+  "Rusk",
+  "Marrow",
+  "Teague",
+  "Fenn",
+  "Quill",
+  "Harrow",
+  "Bex",
+  "Locke",
+  "Sable Jo"
+ ],
  "team": [
-  { "id": "p1", "name": "Osei", "job": "Security", "sk": { "aim": 5, "melee": 4, "eva": 2, "med": 0, "tech": 0 } },
-  { "id": "p2", "name": "Amira", "job": "Engineer", "sk": { "aim": 2, "melee": 1, "eva": 3, "med": 0, "tech": 5 } },
-  { "id": "p3", "name": "Claudia", "job": "Medic", "sk": { "aim": 2, "melee": 1, "eva": 1, "med": 5, "tech": 0 } },
-  { "id": "p4", "name": "Haruto", "job": "Scout", "sk": { "aim": 4, "melee": 2, "eva": 4, "med": 1, "tech": 1, "move": 1 } },
-  { "id": "p5", "name": "Thaís", "job": "Security", "sk": { "aim": 4, "melee": 5, "eva": 1, "med": 0, "tech": 0 } }
+  {
+   "id": "p1",
+   "name": "Osei",
+   "job": "Security",
+   "sk": {
+    "aim": 5,
+    "melee": 4,
+    "eva": 2,
+    "med": 0,
+    "tech": 0
+   }
+  },
+  {
+   "id": "p2",
+   "name": "Amira",
+   "job": "Engineer",
+   "sk": {
+    "aim": 2,
+    "melee": 1,
+    "eva": 3,
+    "med": 0,
+    "tech": 5
+   }
+  },
+  {
+   "id": "p3",
+   "name": "Claudia",
+   "job": "Medic",
+   "sk": {
+    "aim": 2,
+    "melee": 1,
+    "eva": 1,
+    "med": 5,
+    "tech": 0
+   }
+  },
+  {
+   "id": "p4",
+   "name": "Haruto",
+   "job": "Scout",
+   "sk": {
+    "aim": 4,
+    "melee": 2,
+    "eva": 4,
+    "med": 1,
+    "tech": 1,
+    "move": 1
+   }
+  },
+  {
+   "id": "p5",
+   "name": "Thaís",
+   "job": "Security",
+   "sk": {
+    "aim": 4,
+    "melee": 5,
+    "eva": 1,
+    "med": 0,
+    "tech": 0
+   }
+  }
  ],
- "bystanders": [{ "id": "c1", "name": "Dale" }, { "id": "c2", "name": "Mina" }],
+ "bystanders": [
+  {
+   "id": "c1",
+   "name": "Dale"
+  },
+  {
+   "id": "c2",
+   "name": "Mina"
+  }
+ ],
  "maps": [
-  { "id": "gale", "label": "A sample ship", "seed": 3, "legend": { "A": "bridge", "B": "comms", "C": "quarters", "D": "quarters", "E": "medbay", "F": "galley", "G": "reactor", "H": "cargo_hold", "I": "workshop", "J": "hydroponics", "K": "lab", "L": "quartermaster", "M": "commons", "N": "docking_bay" },
-   "rows": ["....GGGIII#CCCDDD.....", "....GGGIII#CCCDDDBB...", "HHH#GGGIII#######BBAA.", "HHH###########JJJ##AAA", "HHH#LLL#MMMM##JJJ##AAA", "HHH#LLL#MMMM########AA", "NNN####EEE#FFFF#KKK...", "NNNN...EEE#FFFF#KKK..."] },
-  { "id": "raider", "label": "A raider freighter", "seed": 8, "legend": { "A": "bridge", "B": "brig", "C": "quarters", "D": "cargo_hold", "E": "cargo_hold", "F": "reactor", "G": "galley", "H": "gun_pod", "I": "workshop" },
-   "rows": ["...HH....HH.......", "FFF#DDDD#CCC#BB...", "FFF#DDDD#CCC#BBAA.", "FFF###########AAAA", "###########III#AAA", "FFF#EEEE#G#III#AA.", "...#EEEE#GG#......", ".....HH..GG......."] }
- ]
+  {
+   "id": "gale",
+   "label": "A sample ship",
+   "seed": 3,
+   "legend": {
+    "A": "bridge",
+    "B": "comms",
+    "C": "quarters",
+    "D": "quarters",
+    "E": "medbay",
+    "F": "galley",
+    "G": "reactor",
+    "H": "cargo_hold",
+    "I": "workshop",
+    "J": "hydroponics",
+    "K": "lab",
+    "L": "quartermaster",
+    "M": "commons",
+    "N": "docking_bay"
+   },
+   "rows": [
+    "....GGGIII#CCCDDD.....",
+    "....GGGIII#CCCDDDBB...",
+    "HHH#GGGIII#######BBAA.",
+    "HHH###########JJJ##AAA",
+    "HHH#LLL#MMMM##JJJ##AAA",
+    "HHH#LLL#MMMM########AA",
+    "NNN####EEE#FFFF#KKK...",
+    "NNNN...EEE#FFFF#KKK..."
+   ]
+  },
+  {
+   "id": "raider",
+   "label": "A raider freighter",
+   "seed": 8,
+   "legend": {
+    "A": "bridge",
+    "B": "brig",
+    "C": "quarters",
+    "D": "cargo_hold",
+    "E": "cargo_hold",
+    "F": "reactor",
+    "G": "galley",
+    "H": "gun_pod",
+    "I": "workshop"
+   },
+   "rows": [
+    "...HH....HH.......",
+    "FFF#DDDD#CCC#BB...",
+    "FFF#DDDD#CCC#BBAA.",
+    "FFF###########AAAA",
+    "###########III#AAA",
+    "FFF#EEEE#G#III#AA.",
+    "...#EEEE#GG#......",
+    ".....HH..GG......."
+   ]
+  }
+ ],
+ "moves": {
+  "shoot": {
+   "kind": "act",
+   "name": "Shoot",
+   "about": "",
+   "icon": "shoot",
+   "pick": "Pick who to shoot."
+  },
+  "sprint": {
+   "kind": "act",
+   "name": "Sprint",
+   "about": "Run twice as far this turn",
+   "icon": "sprint"
+  },
+  "watch": {
+   "kind": "act",
+   "name": "Watch",
+   "about": "Fires at the first of them to move",
+   "icon": "watch"
+  },
+  "rush": {
+   "kind": "act",
+   "name": "Rush",
+   "about": "Run in and knock them down",
+   "icon": "rush",
+   "pick": "Pick who to knock down."
+  },
+  "heal": {
+   "kind": "act",
+   "name": "Treat",
+   "about": "Heal, or get someone back up",
+   "icon": "heal",
+   "pick": "Pick who to treat.",
+   "need": "med"
+  },
+  "hack": {
+   "kind": "act",
+   "name": "Take the terminal",
+   "about": "Doors, lights, air, gravity, guns",
+   "icon": "hack",
+   "when": "can"
+  },
+  "charge": {
+   "kind": "act",
+   "name": "Blow the room out",
+   "about": "Goes off at the end of next round",
+   "icon": "charge",
+   "team": 1,
+   "when": "can"
+  },
+  "line": {
+   "kind": "act",
+   "name": "Throw a line",
+   "about": "Haul someone back in from space",
+   "icon": "line",
+   "range": 6,
+   "when": "drift",
+   "pick": "Pick who to haul in."
+  },
+  "goal": {
+   "kind": "act",
+   "name": "Take it",
+   "about": "This wins it",
+   "icon": "goal",
+   "when": "can"
+  },
+  "carry": {
+   "kind": "act",
+   "name": "Pick up",
+   "about": "Carry someone who’s down",
+   "icon": "carry",
+   "when": "can",
+   "pick": "Pick who to carry."
+  },
+  "drop": {
+   "kind": "act",
+   "name": "Let go",
+   "about": "Put down who you’re holding",
+   "icon": "drop",
+   "when": "can"
+  },
+  "leave": {
+   "kind": "act",
+   "name": "Pull out",
+   "about": "Leave the fight",
+   "icon": "leave",
+   "when": "can"
+  },
+  "aim": {
+   "kind": "small",
+   "name": "Steady aim",
+   "about": "+15 to the next shot",
+   "icon": "aim"
+  },
+  "step": {
+   "kind": "small",
+   "name": "Quick step",
+   "about": "One square, even on their turn",
+   "icon": "step",
+   "pick": "Quick step: pick a square."
+  },
+  "smoke": {
+   "kind": "small",
+   "name": "Throw smoke",
+   "about": "Hides people for 3 rounds",
+   "icon": "smoke",
+   "item": "smoke",
+   "range": 4,
+   "pick": "Smoke: pick a square."
+  },
+  "wall": {
+   "kind": "small",
+   "name": "Shove a crate",
+   "about": "Half cover on one side",
+   "icon": "wall",
+   "item": "wall",
+   "early": true,
+   "pick": "Crate: pick which side it goes on."
+  },
+  "trap": {
+   "kind": "small",
+   "name": "Set a trap",
+   "about": "Floors the first of them to step on it",
+   "icon": "trap",
+   "item": "trap",
+   "early": true,
+   "pick": "Trap: pick a square."
+  },
+  "clip": {
+   "kind": "small",
+   "name": "Clip on",
+   "about": "Can’t be pulled out into space",
+   "icon": "clip"
+  },
+  "patch": {
+   "kind": "small",
+   "name": "Quick patch",
+   "about": "A little health, for someone beside you",
+   "icon": "patch",
+   "need": "med2",
+   "pick": "Pick who to patch up."
+  },
+  "doors": {
+   "kind": "small",
+   "name": "Doors",
+   "about": "Seal or open one",
+   "icon": "doors",
+   "pick": "Doors: pick which."
+  },
+  "lights": {
+   "kind": "small",
+   "name": "Lights",
+   "about": "Off: hides everyone past 3 squares",
+   "icon": "lights"
+  },
+  "air": {
+   "kind": "small",
+   "name": "Air",
+   "about": "Thin it out: spoils aim",
+   "icon": "air"
+  },
+  "gravity": {
+   "kind": "small",
+   "name": "Gravity",
+   "about": "Off: slow, no rushing",
+   "icon": "gravity"
+  },
+  "turret": {
+   "kind": "small",
+   "name": "Ceiling gun",
+   "about": "Fires now",
+   "icon": "turret",
+   "pick": "Ceiling gun: pick a target."
+  }
+ },
+ "levels": {
+  "cozy": {
+   "foeHp": 0.85,
+   "foeAim": -1,
+   "name": "Cozy",
+   "about": "Nobody dies. Fire and blasts never hurt our own."
+  },
+  "standard": {
+   "foeHp": 1,
+   "foeAim": 0,
+   "name": "Standard",
+   "about": "Fire and blasts hurt anyone in the way."
+  },
+  "hard": {
+   "foeHp": 1.15,
+   "foeAim": 1,
+   "name": "Hard",
+   "about": "The same, and they’re tougher and shoot straighter."
+  }
+ }
 }

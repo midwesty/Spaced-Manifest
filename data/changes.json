@@ -2,6 +2,27 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.359.0",
+   "date": "Dec 29, 2026",
+   "title": "Away teams, one person at a time",
+   "items": [
+    "Away team fights work differently now (Menu → Prototypes → Away team). One person goes at a time, and everything happens the moment you choose it.",
+    "The row across the top is the turn order. Raiders have fixed places, with their faces and health. Ours are open: you pick who goes. When two of ours are side by side, you can switch between them.",
+    "Movement and one action, in any order. Step out, shoot, step back. Sprint doubles your running for that turn.",
+    "Small moves are separate. Use them any time, even just before a raider goes. The game waits for you before their turns, and there’s a tick box to turn that off.",
+    "Take back undoes a step, as long as nobody reacted to it.",
+    "Easier to see: bright pulsing squares, tall lights on terminals, labels on supplies and goals, and a banner when a move still needs you to pick something.",
+    "Point at a square to see what you’d see from there: who, at what odds, and how well you’re covered. On a phone, tap once to look and again to go.",
+    "Tap any raider in the turn order or on the deck for their card: health, nerve, what they’re about to do, and your odds with the reasons.",
+    "Slower and clearer. Each move gets its own moment, the camera follows it, and What happened stays on screen. Tap a line to see where it happened.",
+    "Big decks are cut down. The emergency doors seal off one part of your ship, so there’s less running.",
+    "A second group of raiders can arrive in round 3, with a warning the round before. You can switch it off.",
+    "Cozy, Standard and Hard to choose from.",
+    "Three rounds to save someone pulled into space, with a countdown, and Throw a line shows as soon as you need it.",
+    "Suggest, and Play it for me, for anyone who’d like a hand. “Move together” is gone: it doesn’t fit going one at a time."
+   ]
+  },
+  {
    "v": "v0.358.0",
    "date": "Dec 29, 2026",
    "title": "The wardrobe",

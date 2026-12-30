@@ -852,14 +852,18 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **On call** is a duty (`on_call`): off shift, a little practice each day in one of the team skills, doubled with a working training sim. `p.callFrom` remembers the job to go back to. Managers never move someone on call.
 - **Temp crew** is a duty (`temp_crew`) that sets `p.temp`; their real `p.duty` is whatever they're covering or helping with. Hourly, with a personnel officer, free temps cover people who are away (mission, leave, garrison), most important department first. When the person is back they go to a basic job (`temp.basic`).
 
-## Away teams, the prototype (v0.351)
-- **Files:** rules `js/away.js` (no page code, seeded, same choices = same fight), the 3D board `js/awayscene.js`, the screen `js/awayview.js` + `css/away.css`, the sign-up `js/ui/away.js`, numbers, foes and sample decks `data/away.json`, tests `tests/away_test.js` (prints who wins).
-- **The deck:** squares are the deck's own cells. Walls stop shots and movement; a door is wherever a room meets a corridor. Half cover (crates, counters) sits on the edges between squares and is always drawn. `coverAt` is front-facing only.
-- **A turn:** foes' intents are set at the start and shown; each of ours gets one small move (two in a team of three or fewer) and one big move; `resolve` plays the big moves in initiative order and returns events for the view.
-- **Systems:** each terminal runs the part of the deck nearest it: doors, lights, air, gravity, ceiling gun. One heavy charge blows a hull-side room out a turn after it's set; clipped people hold on; drifters can be hauled back for 3 turns.
-- **Nerve:** Steady, Shaken, Breaking; some never break. Foes run or give up; ours duck for cover.
-- **Raiders' goals:** thieves load for 2 turns and run for the breach; snatchers drag people at half speed.
-- **Not in the prototype:** fleet play, real consequences, boarding from a real fight. Those are stage B, after Mat's verdict.
+## Away teams, the prototype (v0.351; second version v0.359)
+- **Files:** rules `js/away.js` (no page code, seeded, same choices = same fight; `B.cmds` is the record and `replay` plays it again), the 3D board `js/awayscene.js`, the screen `js/awayview.js` + `css/away.css`, the sign-up `js/ui/away.js`, numbers, moves, foes and sample decks `data/away.json`, tests `tests/away_test.js` (prints who wins).
+- **The deck:** squares are the deck's own cells. Walls stop shots and movement; a door is wherever a room meets a corridor. Half cover (crates, counters) sits on the edges between squares and is always drawn. `coverAt` is front-facing only. `section()` cuts a deck of more than `rules.keep` squares down to about `rules.section`: whole rooms, with emergency doors where it was cut.
+- **Turns:** `B.seq` is the round. Raiders have fixed places; ours are open until someone takes one (`cue`, `canGo`, `openWhy`). Our places side by side form a `block`, open together: that's where friends will play at the same time. A turn is `u.turn = { mv, act }`, spent in any order through `run(B, id, move, where)`; `endTurn` with the action unused means keeping watch. Small moves (`u.small`) work in any phase. `back` undoes a step nobody reacted to.
+- **Theirs:** `foe(B)` plays one raider's whole turn. `think(B, u)` gives the next thing anyone would do; it also runs Suggest, Play it for me and the test fights. `intent` says it in words without changing anything.
+- **Moves are data** (`data/away.json` → `moves`): `kind` act or small, `when`, `need`, `item`, `uses`, `team`, `role`, `power`. The ones in `OWN` have rules of their own; anything else is a `cast` described by its fields (range, radius, shape, dmg, sets, ground, push, pull, heal…).
+- **A second group** (`su.second`) is announced a round ahead and arrives in round `rules.waveOn`.
+- **Levels** (`levels`): Cozy, Standard, Hard change raiders' health and aim, and whether blasts and fire hurt our own (`B.ff`).
+- **Systems:** each terminal runs the part of the deck nearest it. One heavy charge blows a hull-side room out at the end of the next round; clipped people hold on; drifters can be hauled back for 3 rounds.
+- **Nerve:** Steady, Shaken, Breaking; some never break. Foes run or give up; ours can only move, watch or treat.
+- **The screen** plays events one beat at a time (`show`): the rules finish first, then `SN` holds how everyone looked and catches up event by event. Speed is 1×, 2× or skip.
+- **Not in the prototype:** fleet play, real consequences, boarding from a real fight. Those are stage B.
 
 ## Ship models and pictures (v0.352)
 - **Files:** `js/ships.js` (our three hulls and eight others, `SHIPS.make(spec)`), `js/orgkit.js` (grown shapes, also for the Rift station later), pictures through `FACES.ship` in `js/photos.js`, HTML helpers `craftPic` and `shipPic` in `js/ui/shippics.js`.

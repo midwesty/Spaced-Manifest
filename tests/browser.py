@@ -415,18 +415,32 @@ def wardrobe_check(pg, name):   # v0.358: dress an alien from the wardrobe, undo
         if got != 'lab_coat,party_hat,,lab_coat': errors.append(f'{name}: the wardrobe saved {got}')
         pg.evaluate("() => { const [s, l] = JSON.parse(__wd.keep), p = __wd.p; if (s) p.species = s; else delete p.species; if (l) p.look = l; else delete p.look; document.querySelector('#wdopen').remove(); UI_DEBUG.renderAll(); }")
     except Exception as e: errors.append(f'{name}: the wardrobe broke: {str(e)[:300]}')
-def away_check(pg, name):   # v0.351: the away team prototype, start to finish at skip speed; the save must not change
+def away_check(pg, name):   # v0.351, second version v0.359: the away team prototype, start to finish at skip speed; the save must not change
+    idle = "() => document.querySelector('#awend') || (UI_DEBUG.awNow && !UI_DEBUG.awNow.st.busy)"
     try:
         pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#praw', timeout=8000); before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res, SIM.S.order.map(i => SIM.S.people[i].health)])"); pg.click('#praw'); pg.wait_for_selector('#awstart', timeout=8000)
         pg.click('[data-aws="foes:4"]'); pg.wait_for_timeout(200); pg.click('#awstart'); pg.wait_for_selector('#away #awgo', timeout=12000); pg.wait_for_timeout(1200)
         if not pg.evaluate("!!(UI_DEBUG.awNow && UI_DEBUG.awNow.V)"): errors.append(f'{name}: the away team board has no 3D view')
-        pg.screenshot(path=f'{SHOTS}/{name}_80_away_place.png'); pg.evaluate("UI_DEBUG.awNow.st.speed = 0"); pg.click('#awgo'); pg.wait_for_selector('[data-aw="move"]', timeout=8000)
-        pg.click('[data-aw="move"]'); pg.wait_for_selector('.awopts [data-pc]', timeout=8000); pg.locator('.awopts [data-pc]').first.click(); pg.wait_for_timeout(200)
-        if pg.evaluate("UI_DEBUG.awNow.B.units.filter(u => u.side === 'us' && u.plan).length") != 1: errors.append(f'{name}: picking a place to run to did not plan it')
-        pg.screenshot(path=f'{SHOTS}/{name}_81_away_plan.png')
-        for _ in range(16):
+        pg.screenshot(path=f'{SHOTS}/{name}_80_away_place.png'); pg.evaluate("UI_DEBUG.awNow.st.speed = 0"); pg.click('#awgo'); pg.wait_for_function(idle, timeout=20000)
+        for _ in range(9):   # their places first, if they go first
+            if pg.evaluate("UI_DEBUG.awNow.B.phase") != 'them': break
+            pg.click('#awgo'); pg.wait_for_function(idle, timeout=20000)
+        if pg.locator('.awtok').count() < 6: errors.append(f'{name}: the turn order is missing')
+        at = pg.evaluate("(() => { const A = UI_DEBUG.awNow; return A.B.units.find(u => u.id === A.st.sel).at; })()"); pg.click('[data-aw="move"]'); pg.wait_for_selector('.awopts [data-pc]', timeout=8000)
+        if not pg.locator('#awpick.on').count(): errors.append(f'{name}: nothing says a place still has to be picked')
+        pg.locator('.awopts [data-pc]').first.click(); pg.wait_for_function(idle, timeout=20000)
+        if pg.evaluate("(() => { const A = UI_DEBUG.awNow, u = A.B.units.find(u => u.id === A.st.sel); return u.at; })()") == at: errors.append(f'{name}: moving did not move anyone')
+        if pg.locator('#awback2').count():
+            pg.click('#awback2'); pg.wait_for_timeout(200)
+            if pg.evaluate("(() => { const A = UI_DEBUG.awNow; return A.B.units.find(u => u.id === A.st.sel).at; })()") != at: errors.append(f'{name}: take back did not put them back')
+        pg.locator('.awtok.them').first.click(); pg.wait_for_selector('#awcard', timeout=5000); pg.screenshot(path=f'{SHOTS}/{name}_81_away_turn.png'); pg.click('[data-cardx]')
+        if pg.locator('#awsug').count(): pg.click('#awsug'); pg.wait_for_selector('#awdo', timeout=5000); pg.click('#awdo'); pg.wait_for_function(idle, timeout=20000)
+        for _ in range(170):
             if pg.locator('#awend').count(): break
-            pg.click('#awsugall'); pg.click('#awgo'); pg.wait_for_function("() => document.querySelector('#awend') || !UI_DEBUG.awNow.st.busy", timeout=20000)
+            if pg.locator('#awauto').count() and pg.locator('#awauto').is_visible(): pg.click('#awauto')
+            elif pg.evaluate("UI_DEBUG.awNow.B.phase") == 'them': pg.click('#awgo')
+            else: pg.evaluate("(() => { const A = UI_DEBUG.awNow, u = AWAY.cue(A.B); if (u) { A.st.sel = u.id; A.draw(); const b = document.querySelector('#awauto'); if (b) b.click(); } })()")
+            pg.wait_for_function(idle, timeout=30000)
         if not pg.locator('#awend').count(): errors.append(f'{name}: the away fight never ended')
         pg.screenshot(path=f'{SHOTS}/{name}_82_away_end.png'); pg.click('#awclose'); pg.wait_for_timeout(500)
         if pg.locator('#away').count(): errors.append(f'{name}: the away team screen did not close')
