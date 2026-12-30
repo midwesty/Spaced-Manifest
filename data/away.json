@@ -198,6 +198,21 @@
    ],
    "role": "captain",
    "about": "Steadies the others. Never breaks."
+  },
+  {
+   "id": "changed",
+   "label": "Changed raider",
+   "hp": 95,
+   "nerve": 85,
+   "style": "shooter",
+   "sk": {
+    "aim": 2,
+    "melee": 3
+   },
+   "powers": [
+    "any"
+   ],
+   "about": "Mutated, and used to it. Check what kind before you get close."
   }
  ],
  "names": [
@@ -350,6 +365,154 @@
     "FFF#EEEE#G#III#AA.",
     "...#EEEE#GG#......",
     ".....HH..GG......."
+   ]
+  },
+  {
+   "id": "rig",
+   "label": "A mining rig",
+   "about": "Two halves joined by one long hall. Plenty of fuel about.",
+   "seed": 12,
+   "things": 9,
+   "legend": {
+    "A": "workshop",
+    "B": "reactor",
+    "C": "cargo_hold",
+    "D": "cargo_hold",
+    "E": "quarters",
+    "F": "galley",
+    "G": "bridge",
+    "H": "medbay",
+    "I": "docking_bay",
+    "J": "fabricator"
+   },
+   "rows": [
+    "AAAA#BBBB.........EEE#",
+    "AAAA#BBBB........#EEE#",
+    "AAAA#BBBB........#EEE#",
+    "##########.......#####",
+    "CCCC#JJJ###########FFF",
+    "CCCC#JJJ###########FFF",
+    "CCCC#JJJ#.......##FFF.",
+    "##########.......#####",
+    "DDDD#III#........#GGG.",
+    "DDDD#III.........#GGG.",
+    "DDDD#III.........#HHH."
+   ],
+   "only": [
+    "tank",
+    "tank",
+    "pipe",
+    "panel"
+   ]
+  },
+  {
+   "id": "liner",
+   "label": "A passenger liner",
+   "about": "Small cabins, a big lounge, and windows everywhere.",
+   "seed": 21,
+   "things": 8,
+   "legend": {
+    "A": "quarters",
+    "B": "quarters",
+    "C": "quarters",
+    "D": "quarters",
+    "E": "quarters",
+    "F": "quarters",
+    "G": "commons",
+    "H": "galley",
+    "I": "bridge",
+    "J": "medbay",
+    "K": "strongroom",
+    "L": "reactor"
+   },
+   "rows": [
+    "AA#BB#CC#DD#EE#FF..",
+    "AA#BB#CC#DD#EE#FF..",
+    "###################",
+    "HHH#GGGGGGGG#KKK#II",
+    "HHH#GGGGGGGG#KKK#II",
+    "HHH#GGGGGGGG#KKK#II",
+    "###################",
+    "JJJ#LLLL########...",
+    "JJJ#LLLL###........"
+   ],
+   "only": [
+    "window",
+    "pipe",
+    "window",
+    "panel"
+   ]
+  },
+  {
+   "id": "hulk",
+   "label": "A dead ship",
+   "about": "The lights are out and so is the gravity. Take a terminal to bring them back.",
+   "seed": 33,
+   "things": 5,
+   "sys": {
+    "dark": 99,
+    "grav": 99
+   },
+   "legend": {
+    "A": "reactor",
+    "B": "bridge",
+    "C": "cargo_hold",
+    "D": "quarters",
+    "E": "lab",
+    "F": "comms",
+    "G": "workshop",
+    "H": "brig"
+   },
+   "rows": [
+    "..AAAA..........",
+    "..AAAA###DDD....",
+    "CCAAAA#.#DDD#BB.",
+    "CC#######DDD#BBB",
+    "CC#GGG#EEE###BBB",
+    "CC#GGG#EEE#FF#B.",
+    "###GGG#EEE#FF#..",
+    "..#############.",
+    "....HHH..FF....."
+   ],
+   "only": [
+    "panel",
+    "pipe",
+    "tank"
+   ]
+  },
+  {
+   "id": "post",
+   "label": "A frontier outpost",
+   "about": "One wide yard in the middle and rooms all round. Nowhere to hide in the open.",
+   "seed": 44,
+   "things": 7,
+   "legend": {
+    "A": "bridge",
+    "B": "medbay",
+    "C": "warehouse",
+    "D": "workshop",
+    "E": "brig",
+    "F": "galley",
+    "G": "quarters",
+    "H": "reactor"
+   },
+   "rows": [
+    "AAA#BBB#CCCC",
+    "AAA#BBB#CCCC",
+    "############",
+    "GG########DD",
+    "GG########DD",
+    "GG########DD",
+    "############",
+    "HHHH#EEE#FFF",
+    "HHHH#EEE#FFF"
+   ],
+   "only": [
+    "tank",
+    "pipe",
+    "panel",
+    "tank",
+    "window"
    ]
   }
  ],
@@ -555,6 +718,338 @@
    "pick": "Pick who goes again.",
    "say": "{a} calls on {b}.",
    "look": "heal"
+  },
+  "magma": {
+   "kind": "act",
+   "name": "Magma throw",
+   "about": "Molten rock: burns them and the floor",
+   "icon": "fire",
+   "power": "volcanic",
+   "on": "foe",
+   "range": 6,
+   "acc": 10,
+   "dmg": [
+    20,
+    10
+   ],
+   "sets": {
+    "burning": 2
+   },
+   "uses": 3,
+   "pick": "Magma throw: pick who.",
+   "say": "{a} throws a fistful of magma at {b}.",
+   "look": "fire"
+  },
+  "lava": {
+   "kind": "act",
+   "name": "Wall of heat",
+   "about": "Sets everything in front of them alight",
+   "icon": "fire",
+   "power": "volcanic",
+   "on": "cell",
+   "shape": "cone",
+   "radius": 0,
+   "range": 4,
+   "dmg": [
+    8,
+    6
+   ],
+   "sets": {
+    "burning": 1
+   },
+   "ground": {
+    "k": "fire",
+    "n": 2
+   },
+   "uses": 1,
+   "spareSelf": true,
+   "pick": "Wall of heat: pick a direction.",
+   "say": "{a} breathes out a wall of heat.",
+   "look": "fire"
+  },
+  "hurl": {
+   "kind": "act",
+   "name": "Hurl a crate",
+   "about": "Picks metal up without touching it. Knocks them back and down",
+   "icon": "hurl",
+   "power": "magnetic",
+   "on": "foe",
+   "range": 8,
+   "acc": 8,
+   "dmg": [
+    20,
+    10
+   ],
+   "push": 2,
+   "prone": true,
+   "uses": 2,
+   "pick": "Hurl a crate: pick who.",
+   "say": "{a} throws a crate across the room at {b}.",
+   "look": "mag"
+  },
+  "yank": {
+   "kind": "small",
+   "name": "Yank their gun",
+   "about": "They’re disarmed for a round",
+   "icon": "magnet",
+   "power": "magnetic",
+   "on": "foe",
+   "range": 6,
+   "sure": true,
+   "sets": {
+    "disarmed": 1
+   },
+   "uses": 2,
+   "pick": "Yank their gun: pick who.",
+   "say": "{a} pulls at {b}’s gun from across the room.",
+   "look": "mag"
+  },
+  "arc": {
+   "kind": "act",
+   "name": "Arc",
+   "about": "Stuns by touch, and jumps to two more nearby",
+   "icon": "bolt",
+   "power": "bioelectric",
+   "on": "foe",
+   "range": 2,
+   "melee": true,
+   "hit": 85,
+   "dmg": [
+    12,
+    8
+   ],
+   "sets": {
+    "shorted": 1
+   },
+   "split": 3,
+   "uses": 3,
+   "pick": "Arc: pick who.",
+   "say": "{a} lets the current go at {b}.",
+   "look": "shock"
+  },
+  "melt": {
+   "kind": "act",
+   "name": "Melt through",
+   "about": "Opens a wall or a sealed door beside them",
+   "icon": "drop2",
+   "power": "corrosive",
+   "on": "wall",
+   "melt": true,
+   "uses": 2,
+   "noAi": true,
+   "none": "No wall here with room behind it.",
+   "pick": "Melt through: pick which wall.",
+   "say": "{a} melts a way through to {b}.",
+   "look": "acid"
+  },
+  "spit": {
+   "kind": "act",
+   "name": "Acid spray",
+   "about": "Eats their armor: easier to hit",
+   "icon": "acid",
+   "power": "corrosive",
+   "on": "foe",
+   "range": 5,
+   "acc": 10,
+   "dmg": [
+    14,
+    6
+   ],
+   "sets": {
+    "corroded": 3
+   },
+   "uses": 3,
+   "pick": "Acid spray: pick who.",
+   "say": "{a} sprays acid at {b}.",
+   "look": "acid"
+  },
+  "ice": {
+   "kind": "act",
+   "name": "Ice the floor",
+   "about": "Freezes them, and whoever crosses it slips",
+   "icon": "ice",
+   "power": "cryonic",
+   "on": "cell",
+   "range": 5,
+   "radius": 1,
+   "dmg": [
+    6,
+    4
+   ],
+   "sets": {
+    "frosted": 2
+   },
+   "ground": {
+    "k": "ice",
+    "n": 3
+   },
+   "uses": 2,
+   "pick": "Ice the floor: pick a square.",
+   "say": "{a} freezes the floor in {b}.",
+   "look": "ice"
+  },
+  "spores": {
+   "kind": "act",
+   "name": "Calming spores",
+   "about": "A cloud that takes the fight out of them",
+   "icon": "spores",
+   "power": "fungal",
+   "on": "cell",
+   "range": 5,
+   "radius": 1,
+   "sets": {
+    "spored": 2
+   },
+   "nerve": -22,
+   "ground": {
+    "k": "spores",
+    "n": 2
+   },
+   "uses": 2,
+   "pick": "Calming spores: pick a square.",
+   "say": "{a} lets spores drift into {b}.",
+   "look": "spores"
+  },
+  "tentacle": {
+   "kind": "act",
+   "name": "Tentacle grab",
+   "about": "Reaches out, hauls them in and holds on",
+   "icon": "tentacle",
+   "power": "abyssal",
+   "on": "foe",
+   "range": 5,
+   "melee": true,
+   "hit": 82,
+   "pull": 5,
+   "dmg": [
+    14,
+    8
+   ],
+   "sets": {
+    "stuck": 1
+   },
+   "uses": 3,
+   "pick": "Tentacle grab: pick who.",
+   "say": "{a} reaches across the room for {b}.",
+   "look": "line"
+  },
+  "fade": {
+   "kind": "small",
+   "name": "Go quiet",
+   "about": "Raiders lose them until they attack, or for 2 rounds",
+   "icon": "fade",
+   "power": "hollow",
+   "on": "self",
+   "sets": {
+    "faded": 2
+   },
+   "good": true,
+   "uses": 2,
+   "noAi": true,
+   "say": "{a} makes no sound at all.",
+   "look": "void"
+  },
+  "hush": {
+   "kind": "act",
+   "name": "The quiet",
+   "about": "Everyone near them feels the dark between the stars",
+   "icon": "fade",
+   "power": "hollow",
+   "on": "self",
+   "radius": 3,
+   "nerve": -34,
+   "dmg": [
+    4,
+    3
+   ],
+   "spareSelf": true,
+   "uses": 1,
+   "say": "{a} lets the quiet in.",
+   "look": "void"
+  },
+  "ring": {
+   "kind": "act",
+   "name": "Ring",
+   "about": "One struck note: shatters every crate, counter and window near them",
+   "icon": "ring",
+   "power": "glassform",
+   "on": "self",
+   "radius": 3,
+   "dmg": [
+    12,
+    6
+   ],
+   "smash": true,
+   "shatter": true,
+   "spareSelf": true,
+   "uses": 1,
+   "say": "{a} strikes a note, and everything rings.",
+   "look": "glass"
+  },
+  "prism": {
+   "kind": "act",
+   "name": "Prism shot",
+   "about": "One shot, split between up to three of them",
+   "icon": "prism",
+   "power": "glassform",
+   "on": "foe",
+   "range": 9,
+   "acc": 6,
+   "split": 3,
+   "dmg": [
+    20,
+    10
+   ],
+   "uses": 3,
+   "pick": "Prism shot: pick who.",
+   "say": "{a} fires through their own hand at {b}.",
+   "look": "glass"
+  },
+  "wheel": {
+   "kind": "act",
+   "name": "Take the wheel",
+   "about": "The symbiote runs a raider for their next turn",
+   "icon": "wheel",
+   "power": "parasitic",
+   "on": "foe",
+   "range": 5,
+   "melee": true,
+   "hit": 88,
+   "sets": {
+    "ridden": 1
+   },
+   "uses": 1,
+   "pick": "Take the wheel: pick who.",
+   "say": "{a} looks at {b}, and something looks back.",
+   "look": "blood"
+  },
+  "feed": {
+   "kind": "act",
+   "name": "Feed",
+   "about": "Hurts someone close, and heals them",
+   "icon": "feed",
+   "power": "parasitic",
+   "on": "foe",
+   "range": 1,
+   "melee": true,
+   "hit": 85,
+   "dmg": [
+    18,
+    8
+   ],
+   "drain": 0.8,
+   "uses": 3,
+   "pick": "Feed: pick who.",
+   "say": "{a}’s passenger feeds on {b}.",
+   "look": "blood"
+  },
+  "dose": {
+   "kind": "small",
+   "name": "Flash Dose",
+   "about": "A mutation for the rest of this fight",
+   "icon": "dose",
+   "item": "dose",
+   "noAi": true
   },
   "flash": {
    "kind": "act",
@@ -900,6 +1395,61 @@
    "gets": "is stuck fast",
    "worth": 11,
    "text": "One square at most this turn."
+  },
+  "frosted": {
+   "name": "Frosted",
+   "icon": "❄",
+   "mv": 0.5,
+   "aim": -10,
+   "gets": "is half frozen",
+   "worth": 12,
+   "text": "Half speed, and shakier aim.",
+   "puts": [
+    "burning"
+   ]
+  },
+  "corroded": {
+   "name": "Corroded",
+   "icon": "🧪",
+   "easy": 15,
+   "dmg": 3,
+   "hurts": "is still being eaten by acid",
+   "gets": "is covered in acid",
+   "worth": 14,
+   "text": "Easier to hit, and loses 3 health each turn."
+  },
+  "spored": {
+   "name": "Spored",
+   "icon": "🍄",
+   "aim": -25,
+   "gets": "has gone dreamy",
+   "worth": 14,
+   "text": "Poor aim: they can’t remember what the fuss is about."
+  },
+  "disarmed": {
+   "name": "Disarmed",
+   "icon": "✋",
+   "noShoot": true,
+   "gets": "loses their gun",
+   "worth": 20,
+   "text": "Can’t shoot on their next turn."
+  },
+  "faded": {
+   "name": "Gone quiet",
+   "icon": "🌌",
+   "unseen": true,
+   "good": true,
+   "gets": "drops out of sight",
+   "worth": 6,
+   "text": "Raiders can’t find them unless they’re right beside them."
+  },
+  "ridden": {
+   "name": "Ridden",
+   "icon": "🪱",
+   "turncoat": true,
+   "gets": "isn’t themselves",
+   "worth": 44,
+   "text": "The symbiote takes their next turn, and it’s on our side."
   }
  },
  "grounds": {
@@ -921,12 +1471,34 @@
     "stuck": 1
    },
    "fear": 5
+  },
+  "ice": {
+   "name": "Ice",
+   "color": "#bfeaff",
+   "slip": 0.55,
+   "fear": 7
+  },
+  "spores": {
+   "name": "Spores",
+   "color": "#a8c86a",
+   "sets": {
+    "spored": 1
+   },
+   "fear": 5
   }
  },
  "mixes": {
   "foam+fire": {
    "smoke": 2,
    "say": "The foam goes up in smoke."
+  },
+  "spores+fire": {
+   "burst": 16,
+   "say": "The spores catch, all at once."
+  },
+  "ice+fire": {
+   "smoke": 2,
+   "say": "The ice goes up in steam."
   }
  },
  "things": {
@@ -995,23 +1567,135 @@
    "snatcher",
    "brute",
    "bomber",
-   "thief",
-   "raider"
+   "changed",
+   "thief"
   ],
   "attack": [
    "raider",
    "guard",
    "bomber",
    "brute",
-   "raider",
+   "changed",
    "guard",
    "raider"
   ],
   "second": [
    "boss",
+   "changed",
    "raider",
-   "bomber",
-   "raider"
+   "bomber"
   ]
+ },
+ "powers": {
+  "volcanic": {
+   "name": "Volcanic",
+   "icon": "🌋",
+   "text": "Can’t burn, and walks through fire. Cold grips them longer.",
+   "gives": {
+    "immune": [
+     "burning",
+     "fire"
+    ],
+    "weak": [
+     "frosted"
+    ]
+   }
+  },
+  "magnetic": {
+   "name": "Magnetic",
+   "icon": "🧲",
+   "text": "Heavy: shoves and drags do half as much.",
+   "gives": {
+    "heavy": true
+   }
+  },
+  "bioelectric": {
+   "name": "Bioelectric",
+   "icon": "⚡",
+   "text": "Can’t be shorted out.",
+   "gives": {
+    "immune": [
+     "shorted"
+    ]
+   }
+  },
+  "corrosive": {
+   "name": "Corrosive",
+   "icon": "🧪",
+   "text": "Anyone who rushes or grabs them gets burned by it.",
+   "gives": {
+    "immune": [
+     "corroded",
+     "acid"
+    ],
+    "barbed": "corroded"
+   }
+  },
+  "cryonic": {
+   "name": "Cryonic",
+   "icon": "❄",
+   "text": "Never slips or freezes, and hard to frighten. Fire lasts longer on them.",
+   "gives": {
+    "immune": [
+     "frosted",
+     "ice"
+    ],
+    "surefoot": true,
+    "calm": 0.5,
+    "weak": [
+     "burning"
+    ]
+   }
+  },
+  "fungal": {
+   "name": "Fungal",
+   "icon": "🍄",
+   "text": "Roots in: can’t be knocked down, shoved or pulled out into space.",
+   "gives": {
+    "immune": [
+     "spored",
+     "spores"
+    ],
+    "rooted": true
+   }
+  },
+  "abyssal": {
+   "name": "Abyssal",
+   "icon": "🐙",
+   "text": "Sees in the dark. Gills will matter where it’s flooded.",
+   "gives": {
+    "darkeyes": true
+   }
+  },
+  "hollow": {
+   "name": "Hollow",
+   "icon": "🌌",
+   "text": "Lasts 3 more rounds in space, breathes thin air, and moves freely without gravity.",
+   "gives": {
+    "airless": true,
+    "floaty": true
+   }
+  },
+  "glassform": {
+   "name": "Glassform",
+   "icon": "💎",
+   "text": "Hits hard, breaks easily: takes a quarter more damage.",
+   "gives": {
+    "tough": 1.25
+   }
+  },
+  "parasitic": {
+   "name": "Parasitic",
+   "icon": "🪱",
+   "text": "Now and then, the symbiote picks their small move.",
+   "gives": {
+    "quirk": 0.2
+   }
+  }
+ },
+ "dose": {
+  "volatile": 0.4,
+  "wildRounds": 2,
+  "zone": "arms"
  }
 }

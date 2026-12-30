@@ -1,5 +1,18 @@
 # Build log
 
+## v0.361.0 — Mutation powers, Flash Doses and more places to fight (Dec 29, 2026)
+- **Mutations are fighting powers now** in away-team fights (Menu → Prototypes → Away team). Anyone on your crew with a level 2 change or higher brings theirs.
+  - **Volcanic** throws magma and walks through fire. **Magnetic** hurls crates and yanks guns away. **Bioelectric** stuns by touch, and it jumps to others nearby.
+  - **Corrosive** melts a way through walls and sprays acid. **Cryonic** ices the floor so raiders slip. **Fungal** spreads calming spores and can’t be knocked down.
+  - **Abyssal** reaches out with a tentacle and holds on. **Hollow** goes quiet so raiders lose them, and lasts longer in space.
+  - **Glassform** shatters every crate, counter and window nearby with one note, and splits a shot between three raiders. They take worse injuries.
+  - **Parasitic** takes the wheel of a raider for a turn, or feeds on one to heal. Now and then the symbiote picks that person’s small move.
+- **Flash Doses.** Everyone carries one. It’s a mutation for the rest of the fight: you see it on their body, you get its powers, and it leaves strain. Pick the kind under What each one brings.
+- **A second dose is a gamble,** except on Cozy, where there’s only one each. It’s a random kind, and it might send them Volatile: two rounds of going for whoever is nearest, ours included.
+- **New statuses:** Frosted, Corroded, Spored, Disarmed, Ridden and Gone quiet. Some mix: fire sets off spores, and ice puts out fire in a cloud of steam.
+- **Changed raiders** have a power of their own. Tap them to see which.
+- **Four more places to fight:** a mining rig, a passenger liner, a dead ship with no lights or gravity, and a frontier outpost. All six work both ways: they board us, or we board them.
+
 ## v0.360.0 — Roles, throwables and things that go off (Dec 29, 2026)
 - **Roles with their own moves** in away-team fights (Menu → Prototypes → Away team). Each person’s role comes from their best skill, and someone good at two can switch before the fight.
   - **Security** pins raiders down, cuffs anyone on the floor or breaking, and can grab a raider and drag them somewhere, like into a fire.

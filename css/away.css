@@ -41,3 +41,4 @@ body:has(#away) .gmbtn { left: auto; bottom: auto; right: calc(20px + env(safe-a
 @media (max-width: 760px) { body:has(#away) .gmbtn { right: 8px; top: 8px; } body:has(#away) .gmbtn.gmtv { right: 54px; } body:has(#away) .gmbtn .gmlab { display: none; } .awcams { position: absolute; right: 8px; top: 52px; margin: 0; gap: 4px; } .awcams .btn { min-height: 38px; padding: 3px 9px; font-size: .8rem; background: #0b0e14d9; } }
 
 .awkitp { border: 0; border-top: 1px solid var(--line, #ffffff22); padding: 8px 0 4px; margin: 0; }
+.awpow { margin: -3px 0 8px !important; font-size: 14px !important; line-height: 1.35; color: #d8c8f8; } .awpow span { display: block; }
