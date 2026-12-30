@@ -112,6 +112,13 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 22:48 (away teams, round four; plan agreed, still HOLDING for his go)
+- **The turn system is agreed:** one person at a time in a visible order; movement and one action in any order, happening at once; small moves anytime, even between turns; enemy places fixed, we pick who fills ours; friends whose turns are side by side play together.
+- **If a friend's move spoils yours, you pick again and lose nothing, and the game says plainly what happened.**
+- **Slower, clearer playback with a readable log,** about the pace of other turn-based games. *Why:* people are waiting on the fleet sheet anyway, so the wait should be worth watching.
+- **Order agreed, one run:** 1) turns and clearer screens, ship section, camera, pace; 2) roles, throwables, hazards, statuses; 3) mutation powers, Flash Doses, more arenas. Then stop, before boarding.
+- *Asked, open:* whether fire and blasts hurt our own people.
+
 ### Dec 29, 2026, 22:42 (away teams, round three; still HOLDING)
 - **Yes to everything in Claude's 22:30 scope he didn't question:** fight powers from exposures, statuses from our lore, Flash Doses (a temporary mutation carried into a fight; replaces a big inventory), pulsing targets and a banner for moves that need a second pick, long battles.
 - **Glassform and Parasitic powers need to be better.** Sensing enemies through walls is pointless, because the player already sees every enemy.
