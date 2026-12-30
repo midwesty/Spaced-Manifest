@@ -426,14 +426,19 @@ def ready_check(pg, name):   # v0.367: the Ready Room, before a fight
     J = "(() => { const R = UI_DEBUG.ready; return JSON.stringify([R.st.slots.map(s => s && s.id), R.st.slots.map(s => s && s.role)]); })()"; n0 = len(errors)
     if pg.locator('.rrplate').count() != 5: errors.append(f'{name}: the Ready Room does not have five places')
     if not pg.evaluate("!!UI_DEBUG.ready.V"): errors.append(f'{name}: the Ready Room has no 3D view')
-    if len(set(x for x in json.loads(pg.evaluate(J))[0] if x)) < 5: errors.append(f'{name}: the Ready Room did not suggest a team of five')
-    pg.locator('.rrplate').nth(1).click(); pg.wait_for_timeout(150)
+    crew = pg.evaluate("SIM.S.order.filter(i => { const p = SIM.S.people[i]; return p && p.state === 'active' && !p.robot && SIM.ageOf(p) >= 18; }).length"); want = min(5, crew) if crew >= 2 else 5; a = json.loads(pg.evaluate(J)); ids = [x for x in a[0] if x]
+    if len(ids) != want or len(set(ids)) != want: errors.append(f'{name}: the Ready Room did not suggest a team: {crew} aboard, {ids}')
+    k = next(i for i, x in enumerate(a[0]) if x); pg.locator('.rrplate').nth(k).click(); pg.wait_for_timeout(150)
     if pg.locator('.rrmv li').count() < 1: errors.append(f'{name}: the card does not list their moves')
-    a = json.loads(pg.evaluate(J)); pg.locator('#rrcard [data-rr="swap"]').click(); pg.wait_for_selector('.rrlist button', timeout=5000); b = pg.locator('.rrlist button[aria-pressed="false"]').first; b.click(); pg.wait_for_timeout(200); c = json.loads(pg.evaluate(J))
-    if a[0][1] == c[0][1] or a[1][1] != c[1][1] or len(set(c[0])) != 5: errors.append(f'{name}: swapping someone went wrong: {a} {c}')
+    if crew < 2: return pg.screenshot(path=f'{SHOTS}/{name}_79_ready.png')
+    pg.locator('#rrcard [data-rr="swap"]').click(); pg.wait_for_selector('.rrlist button', timeout=5000); b = pg.locator('.rrlist button[aria-pressed="false"]')
+    if (b.count() > 0) != (crew > want): errors.append(f'{name}: Swap offers {b.count()} with {crew} aboard')
+    if b.count():
+        b.first.click(); pg.wait_for_timeout(200); c = json.loads(pg.evaluate(J)); now = [x for x in c[0] if x]
+        if a[0][k] == c[0][k] or a[1][k] != c[1][k] or len(set(now)) != want: errors.append(f'{name}: swapping someone went wrong: {a} {c}')
     pg.screenshot(path=f'{SHOTS}/{name}_79_ready_swap.png'); pg.click('#rrcard [data-rr="card"]'); pg.click('[data-rr="plan:loud"]'); pg.wait_for_timeout(200)
     if pg.evaluate("UI_DEBUG.awb.stun") is not False: errors.append(f'{name}: Go in loud did not pick lethal weapons')
-    pg.click('[data-rr="plan:balanced"]'); pg.wait_for_timeout(900); pg.locator('.rrplate').nth(2).click(); pg.wait_for_timeout(200); pg.screenshot(path=f'{SHOTS}/{name}_79_ready.png')
+    pg.click('[data-rr="plan:balanced"]'); pg.wait_for_timeout(900); pg.locator('.rrplate').nth(k).click(); pg.wait_for_timeout(200); pg.screenshot(path=f'{SHOTS}/{name}_79_ready.png')
     if pg.evaluate("[...document.querySelectorAll('#ready .btn, #ready .rrplate')].some(b => b.offsetParent && b.scrollWidth > b.clientWidth + 2)"): errors.append(f'{name}: something in the Ready Room does not fit its button')
 def away_check(pg, name):   # v0.351, second version v0.359: the away team prototype, start to finish at skip speed; the save must not change
     idle = "() => document.querySelector('#awend') || (UI_DEBUG.awNow && !UI_DEBUG.awNow.st.busy)"
