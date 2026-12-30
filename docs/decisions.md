@@ -112,6 +112,13 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 22:42 (away teams, round three; still HOLDING)
+- **Yes to everything in Claude's 22:30 scope he didn't question:** fight powers from exposures, statuses from our lore, Flash Doses (a temporary mutation carried into a fight; replaces a big inventory), pulsing targets and a banner for moves that need a second pick, long battles.
+- **Glassform and Parasitic powers need to be better.** Sensing enemies through walls is pointless, because the player already sees every enemy.
+- **He likes the turn system** (move and act in any order, small moves anytime, we pick who fills our turns) **but it's not decided yet;** he asked how friends playing side by side works.
+- He enjoys making multiplayer work through Google Sheets; a server is only a someday idea.
+- *Open:* whether roles, powers and Flash Doses come with the first rebuild or right after. He leans on Claude's recommendation.
+
 ### Dec 29, 2026, 22:30 (away teams, round two; still HOLDING, scoping)
 - **Difficulty agreed.** Cozy: nobody dies, downed people come home hurt, missing people can always be found. Standard: downed people can be saved in time, left behind means missing, a cold trail means gone. Hard: the same with less time, and people can die in the fight. **Existing saves start on Cozy;** changeable anytime.
 - **Long battles are fine.** No reflex timing is expected, and players like big fights if the content is interesting. *Replaces* Claude's idea of cutting fights to 4 to 6 rounds. Balance may still change.
