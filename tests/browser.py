@@ -422,11 +422,24 @@ def title_menu(pg, name):   # v0.366: Menu works on the title screen's prototype
         pg.click('#msdone'); pg.evaluate("document.querySelector('#main_off').id = 'main'")
         if pg.locator('#msdone').count(): errors.append(f'{name}: the Menu from the title screen did not close')
     except Exception as e: errors.append(f'{name}: the Menu from the title screen broke: {str(e)[:300]}'); pg.evaluate("(() => { const m = document.querySelector('#main_off'); if (m) m.id = 'main'; })()")
+def ready_check(pg, name):   # v0.367: the Ready Room, before a fight
+    J = "(() => { const R = UI_DEBUG.ready; return JSON.stringify([R.st.slots.map(s => s && s.id), R.st.slots.map(s => s && s.role)]); })()"; n0 = len(errors)
+    if pg.locator('.rrplate').count() != 5: errors.append(f'{name}: the Ready Room does not have five places')
+    if not pg.evaluate("!!UI_DEBUG.ready.V"): errors.append(f'{name}: the Ready Room has no 3D view')
+    if len(set(x for x in json.loads(pg.evaluate(J))[0] if x)) < 5: errors.append(f'{name}: the Ready Room did not suggest a team of five')
+    pg.locator('.rrplate').nth(1).click(); pg.wait_for_timeout(150)
+    if pg.locator('.rrmv li').count() < 1: errors.append(f'{name}: the card does not list their moves')
+    a = json.loads(pg.evaluate(J)); pg.locator('#rrcard [data-rr="swap"]').click(); pg.wait_for_selector('.rrlist button', timeout=5000); b = pg.locator('.rrlist button[aria-pressed="false"]').first; b.click(); pg.wait_for_timeout(200); c = json.loads(pg.evaluate(J))
+    if a[0][1] == c[0][1] or a[1][1] != c[1][1] or len(set(c[0])) != 5: errors.append(f'{name}: swapping someone went wrong: {a} {c}')
+    pg.screenshot(path=f'{SHOTS}/{name}_79_ready_swap.png'); pg.click('#rrcard [data-rr="card"]'); pg.click('[data-rr="plan:loud"]'); pg.wait_for_timeout(200)
+    if pg.evaluate("UI_DEBUG.awb.stun") is not False: errors.append(f'{name}: Go in loud did not pick lethal weapons')
+    pg.click('[data-rr="plan:balanced"]'); pg.wait_for_timeout(900); pg.locator('.rrplate').nth(2).click(); pg.wait_for_timeout(200); pg.screenshot(path=f'{SHOTS}/{name}_79_ready.png')
+    if pg.evaluate("[...document.querySelectorAll('#ready .btn, #ready .rrplate')].some(b => b.offsetParent && b.scrollWidth > b.clientWidth + 2)"): errors.append(f'{name}: something in the Ready Room does not fit its button')
 def away_check(pg, name):   # v0.351, second version v0.359: the away team prototype, start to finish at skip speed; the save must not change
     idle = "() => document.querySelector('#awend') || (UI_DEBUG.awNow && !UI_DEBUG.awNow.st.busy)"
     try:
         pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#praw', timeout=8000); before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res, SIM.S.order.map(i => SIM.S.people[i].health)])"); pg.click('#praw'); pg.wait_for_selector('#awstart', timeout=8000)
-        pg.click('[data-aws="foes:4"]'); pg.wait_for_timeout(200); pg.click('#awstart'); pg.wait_for_selector('#away #awgo', timeout=12000); pg.wait_for_timeout(1200)
+        ready_check(pg, name); pg.click('[data-rr="job"]'); pg.click('[data-aws="foes:4"]'); pg.wait_for_timeout(200); pg.click('[data-rr="jobdone"]'); pg.click('#awstart'); pg.wait_for_selector('#away #awgo', timeout=12000); pg.wait_for_timeout(1200)
         if not pg.evaluate("!!(UI_DEBUG.awNow && UI_DEBUG.awNow.V)"): errors.append(f'{name}: the away team board has no 3D view')
         pg.screenshot(path=f'{SHOTS}/{name}_80_away_place.png'); pg.evaluate("UI_DEBUG.awNow.st.speed = 0"); pg.click('#awgo'); pg.wait_for_function(idle, timeout=20000)
         for _ in range(9):   # their places first, if they go first

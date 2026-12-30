@@ -1372,7 +1372,8 @@
    "items": [
     "flash",
     "ember"
-   ]
+   ],
+   "short": "Pins, cuffs and drags off raiders."
   },
   "medic": {
    "name": "Medic",
@@ -1380,7 +1381,8 @@
    "items": [
     "smoke",
     "foam"
-   ]
+   ],
+   "short": "Revives from across the room."
   },
   "engineer": {
    "name": "Engineer",
@@ -1388,7 +1390,8 @@
    "items": [
     "shock",
     "foam"
-   ]
+   ],
+   "short": "Runs terminals and sets up a gun."
   },
   "spacewalker": {
    "name": "Spacewalker",
@@ -1396,7 +1399,8 @@
    "items": [
     "smoke",
     "shock"
-   ]
+   ],
+   "short": "Grapples, dashes, and saves people in space."
   },
   "captain": {
    "name": "Captain",
@@ -1404,7 +1408,8 @@
    "items": [
     "smoke",
     "flash"
-   ]
+   ],
+   "short": "Steadies everyone, and sends someone again."
   }
  },
  "statuses": {

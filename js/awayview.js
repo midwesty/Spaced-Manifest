@@ -127,5 +127,5 @@ function open(o) {
   function close(next) { if (st.closed) return; st.closed = true; if (V) V.dispose(); el.remove(); document.body.classList.remove('inbattle'); o.closed(next || null); }
   el.addEventListener('keydown', e => { if (e.key === 'Escape' && (st.pick || st.card || st.peek)) { st.pick = null; st.card = null; st.peek = null; st.area = null; draw(); } });
   st.sel = us()[0].id; if (V) V.select(st.sel); draw(); home(); setTimeout(() => { if (V && !st.closed) { insets(); home(); } }, 60); el.focus(); return { B, st, el, V, close, foes, finish, draw, give, press, idle: () => !st.busy }; }
-root.AWAYVIEW = { open: o => (root.AWAYVIEW.now = open(o)) };
+root.AWAYVIEW = { open: o => (root.AWAYVIEW.now = open(o)), svg };
 })(window);

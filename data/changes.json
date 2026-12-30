@@ -2,6 +2,20 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.367.0",
+   "date": "Dec 30, 2026",
+   "title": "The Ready Room",
+   "items": [
+    "The Ready Room replaces the small away-team pop-up. Whoever is going stands on five pads in front of the airlock, each with a card that says what they do in plain words.",
+    "It picks a team for you. Press Head out if you like it. Or tap Balanced, Take them alive, Go in loud or Mutants, or one of your saved teams.",
+    "Swap shows the six best people for that job, and whoever you tap walks up in 3D. \"Everyone, as a list\" is there too.",
+    "Tap someone to see their moves and powers, change their job, pick two things to carry and choose their Flash Dose.",
+    "This team says what they can manage and what's missing, such as nobody good with their fists.",
+    "Change the job has the whole setup on one wide screen, with a colored plan of the place.",
+    "Anyone can be given any job now, except captain."
+   ]
+  },
+  {
    "v": "v0.366.0",
    "date": "Dec 30, 2026",
    "title": "Clearer fights, blank floor to walk on, and the Menu button",

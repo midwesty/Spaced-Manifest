@@ -2256,6 +2256,13 @@
    "_placeholder": true
   },
   {
+   "id": "panel:ready",
+   "cat": "battle",
+   "title": "The Ready Room",
+   "text": "Whoever is going stands on the five pads. Tap one to see what they can do, change their job and pick what they carry. Swap shows the best few for that job. Fill it for me picks a whole team in one tap, and a saved team works here too. This team lists what they can manage and what is missing. A gap is fine if you like the team. When it looks right, press Head out.",
+   "_placeholder": true
+  },
+  {
    "id": "panel:refit",
    "cat": "fleet",
    "title": "Refit a craft",

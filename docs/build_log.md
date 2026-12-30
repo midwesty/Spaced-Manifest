@@ -1,5 +1,14 @@
 # Build log
 
+## v0.367.0 — The Ready Room (Dec 30, 2026)
+- **The Ready Room** replaces the small away-team pop-up. Whoever is going stands on five pads in front of the airlock, each with a card that says what they do in plain words.
+- **It picks a team for you.** Press Head out if you like it. Or tap Balanced, Take them alive, Go in loud or Mutants, or one of your saved teams.
+- **Swap** shows the six best people for that job, and whoever you tap walks up in 3D. "Everyone, as a list" is there too.
+- **Tap someone** to see their moves and powers, change their job, pick two things to carry and choose their Flash Dose.
+- **This team** says what they can manage and what's missing, such as nobody good with their fists.
+- **Change the job** has the whole setup on one wide screen, with a colored plan of the place.
+- Anyone can be given any job now, except captain.
+
 ## v0.366.0 — Clearer fights, blank floor to walk on, and the Menu button (Dec 30, 2026)
 - **The Menu button works from the title screen.** It did nothing in a prototype opened from there. It now opens sound and settings, with Back to the game. (Mat's report.)
 - **Every move can be read.** Short words that fit their button; hover for the full story, or press "What do these do?" to read them all. The full card also stays up while you pick a target.

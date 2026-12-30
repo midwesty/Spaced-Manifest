@@ -97,8 +97,8 @@ function hrFigure(r) { if (!window.V3D || !V3D.person) return null; if (r && r.l
   for (const [k, sh] of [['skin', 1], ['hair', 3], ['hairStyle', 5], ['suit', 7], ['eyes', 9], ['build', 11], ['face', 13], ['acc', 15], ['pants', 17]]) { const v = pk(L[k], sh); if (v !== undefined) look[k] = v && v.id ? v.id : v; }
   look.height = 0.94 + (h % 12) / 100; return V3D.person(look, {}, ML); }
 /* ---------- v0.270: prototypes: the Pit and Hull Running outside your game. Nothing touches the save (no prizes, wear, records or time). ---------- */
-function protoRun(open) { const fromMenu = !!UI.mm || !(S && S.captain); if (UI.mm) { try { UI.mm.close(); } catch (e) {} UI.mm = null; } UI.inBattle = true; closeSheet(true); AUDIO.play('klaxon');
-  return open(next => { UI.inBattle = false; if (fromMenu) { try { mainMenu(UI.mmSaved); } catch (e) { console.warn(e); } } else { AUDIO.music('ship'); renderAll(); } setTimeout(() => { try { next(); } catch (e) { console.warn(e); } }, 150); }); }
+function protoRun(open) { const fromMenu = UI.protoMenu != null ? UI.protoMenu : !!UI.mm || !(S && S.captain); UI.protoMenu = null; if (UI.mm) { try { UI.mm.close(); } catch (e) {} UI.mm = null; } UI.inBattle = true; closeSheet(true); AUDIO.play('klaxon');
+  return open((next, stay) => { UI.inBattle = false; if (stay) { UI.protoMenu = fromMenu; return next(); }   /* v0.367: straight on to the next screen, without the ship or the main menu flashing up in between */ if (fromMenu) { try { mainMenu(UI.mmSaved); } catch (e) { console.warn(e); } } else { AUDIO.music('ship'); renderAll(); } setTimeout(() => { try { next(); } catch (e) { console.warn(e); } }, 150); }); }
 function protoHrSetup(U, C, opt) { const H = D.hullrun, seed = (Date.now() ^ 0x5eed) >>> 0, regs = H.regulars.slice(), out = [], cap = S && S.captain && S.people[S.captain];
   for (let i = 0; i < H.rules.racers - 1 && regs.length; i++) out.push(regs.splice((seed >>> (i * 3)) % regs.length, 1)[0]);
   const conds = H.conditions.map(c => c.id), cond = opt.cond === 'random' ? conds[seed % conds.length] : (conds.includes(opt.cond) ? opt.cond : 'clear');
