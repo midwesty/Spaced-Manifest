@@ -454,13 +454,15 @@ def away_check(pg, name):   # v0.351, second version v0.359: the away team proto
             if pg.evaluate("UI_DEBUG.awNow.B.phase") != 'them': break
             pg.click('#awgo'); pg.wait_for_function(idle, timeout=20000)
         if pg.locator('.awtok').count() < 6: errors.append(f'{name}: the turn order is missing')
-        at = pg.evaluate("(() => { const A = UI_DEBUG.awNow; return A.B.units.find(u => u.id === A.st.sel).at; })()"); pg.click('[data-aw="move"]'); pg.wait_for_selector('.awopts [data-pc]', timeout=8000)
-        if not pg.locator('#awpick.on').count(): errors.append(f'{name}: nothing says a place still has to be picked')
-        pg.locator('.awopts [data-pc]').first.click(); pg.wait_for_function(idle, timeout=20000)
-        if pg.evaluate("(() => { const A = UI_DEBUG.awNow, u = A.B.units.find(u => u.id === A.st.sel); return u.at; })()") == at: errors.append(f'{name}: moving did not move anyone')
-        if pg.locator('#awback2').count():
-            pg.click('#awback2'); pg.wait_for_timeout(200)
-            if pg.evaluate("(() => { const A = UI_DEBUG.awNow; return A.B.units.find(u => u.id === A.st.sel).at; })()") != at: errors.append(f'{name}: take back did not put them back')
+        free = pg.evaluate("(() => { const A = UI_DEBUG.awNow, u = AWAY.canGo(A.B).find(u => AWAY.spots(A.B, u).length); if (u) { A.st.sel = u.id; A.draw(); } return !!u; })()")   # someone can be boxed in by raiders: pick one who isn't
+        if free:
+            at = pg.evaluate("(() => { const A = UI_DEBUG.awNow; return A.B.units.find(u => u.id === A.st.sel).at; })()"); pg.click('[data-aw="move"]'); pg.wait_for_selector('.awopts [data-pc]', timeout=8000)
+            if not pg.locator('#awpick.on').count(): errors.append(f'{name}: nothing says a place still has to be picked')
+            pg.locator('.awopts [data-pc]').first.click(); pg.wait_for_function(idle, timeout=20000)
+            if pg.evaluate("(() => { const A = UI_DEBUG.awNow, u = A.B.units.find(u => u.id === A.st.sel); return u.at; })()") == at: errors.append(f'{name}: moving did not move anyone')
+            if pg.locator('#awback2').count():
+                pg.click('#awback2'); pg.wait_for_timeout(200)
+                if pg.evaluate("(() => { const A = UI_DEBUG.awNow; return A.B.units.find(u => u.id === A.st.sel).at; })()") != at: errors.append(f'{name}: take back did not put them back')
         pg.locator('.awtok.them').first.click(); pg.wait_for_selector('#awcard', timeout=5000); pg.screenshot(path=f'{SHOTS}/{name}_81_away_turn.png'); pg.click('[data-cardx]')
         if pg.locator('#awsug').count(): pg.click('#awsug'); pg.wait_for_selector('#awdo', timeout=5000); pg.click('#awdo'); pg.wait_for_function(idle, timeout=20000)
         for _ in range(170):
