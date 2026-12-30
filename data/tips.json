@@ -1593,7 +1593,7 @@
    "id": "panel:cardtalk",
    "cat": "crew",
    "title": "At the card table",
-   "text": "The dealer talks you through each hand (the line on the table is read out too), your Hold'em hand is named for you, a banner floats over whoever's up, and the pot slides to the winner. If someone who works at the bar is around, they deal instead of CAM's drone. Leave the camera alone and it drifts toward whoever's up; touch it and it's yours again.",
+   "text": "The dealer talks you through each hand (the line on the table is read out too), your Hold'em hand is named for you, a banner floats over whoever's up, and the pot slides to the winner. If someone who works at the bar is around, they deal instead of CAM's drone. The cards, chips and dealer button are all on the table in front of you, and your own hand is large. The 🎥 button switches between sitting at the table and looking round the room. Action shots lean in for an all-in, the last cards and the win, and never while it's your turn; turn them off with the button beside it. When a hand ends the cards turn one at a time, and Show me now skips to the result. Everyone else's cards are written out under Everyone else's cards, in words.",
    "_placeholder": true
   },
   {
@@ -2105,7 +2105,7 @@
    "id": "panel:pitch",
    "cat": "crew",
    "title": "Pitch",
-   "text": "Four players, two partnerships (your partner sits across). Six cards each. Bid 2, 3 or 4, or pass; if everyone passes, the dealer has to take it at 2. The winning bidder leads, and their first card names trump. Follow the suit led if you can, but you can always play trump. Each hand is worth up to 4 points: High (the highest trump played), Low (the lowest), Jack (whoever takes the jack of trump) and Game (the most card points taken: tens 10, aces 4, kings 3, queens 2, jacks 1). Make your bid and you score what you took; miss it and you lose the bid. First side to 11 wins.",
+   "text": "Four players, two partnerships (your partner sits across). Six cards each. Bid 2, 3 or 4, or pass; if everyone passes, the dealer has to take it at 2. The winning bidder leads, and their first card names trump. Follow the suit led if you can, but you can always play trump. Each hand is worth up to 4 points: High (the highest trump played), Low (the lowest), Jack (whoever takes the jack of trump) and Game (the most card points taken: tens 10, aces 4, kings 3, queens 2, jacks 1). Make your bid and you score what you took; miss it and you lose the bid. First side to 11 wins. A finished trick stays on the table for a moment with the winning card lit up. Tap a card in your hand on the table to play it, or use the buttons. The table is also written out under The table, in words.",
    "_placeholder": true
   },
   {

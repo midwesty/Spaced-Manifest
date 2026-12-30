@@ -34,7 +34,7 @@ Updated: Dec 28, 2026 (v0.346).
 
 Later, not in this run:
 - **Pool, a second visual pass:** already 3D, but made before the current standard. Rules and feel stay the same.
-- **3D tables** for cards, roulette and slots (they get new panels now; the games are still flat).
+- **3D tables**: cards are done (v0.363); roulette and slots are next (v0.364).
 - **Settlements and ground headquarters:** towns and the land around them, after the choice about ship-style building.
 - **Villages** as 3D places (menus only today).
 - **Phone speed pass**: a big, busy save on Mat's iPhone, long sessions, heat, several 3D views at once.

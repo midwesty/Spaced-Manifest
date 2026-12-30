@@ -1,5 +1,15 @@
 # Build log
 
+## v0.363.0 — Card games in 3D (Dec 30, 2026)
+- **Hold’em, blackjack and Pitch are fully 3D.** You sit at the table. Real cards are dealt to you one at a time, your own hand is large in front of you, and chips slide in and out of the pot.
+- **An action pass.** The camera leans in for big raises, all-ins, the turn and river, showdowns and the win. It never moves while you’re choosing. One button turns the action shots off, and there’s a switch in Settings too.
+- **Endings play out.** When a hand is decided, the last cards turn over one at a time and the winning five light up. “Show me now” skips straight to the result.
+- **Pitch seats you across from your partner**, holds a finished trick for a moment so you can see who took it, and lets you tap a card on the table to play it.
+- Everyone else’s cards are still written out: open “Everyone else’s cards, in words”. The four-colour deck is on the 3D cards as well.
+- **Fixed:** tapping the room during a card game could stand you up from the table. People invited to a game could end up without a chair.
+- **Fixed:** the buzz for something you can’t do, and Hot Dose’s own sounds, had never been playing.
+- The rules, odds and bets haven’t changed.
+
 ## v0.362.0 — Smoother big ships (Dec 30, 2026)
 - **Big ships run smoother.** Everyday life aboard takes about half the computing it did. We ran 30 days on a ship of 380 people, before and after, and every single thing came out the same.
 - **The pause at midnight is shorter.** The new day’s sums take about a third less time, and the redraw and the save no longer land in the same instant.

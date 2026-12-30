@@ -25,7 +25,7 @@ function winnerOf(G) { let best = 0; for (let k = 1; k < G.trick.length; k++) { 
 function play(G, pid, k) { const i = G.players.findIndex(p => p.id === pid); if (G.phase !== 'play' || i !== G.turn) return 'Not your turn.'; if (!legalCards(G, i).includes(k)) return 'Follow suit if you can (or play trump).';
   const c = G.hands[i].splice(k, 1)[0]; if (!G.trump) { G.trump = c.s; say(G, 'Trump is ' + SUITC[c.s] + ' ' + SUITN[c.s] + '.'); } G.trick.push({ p: i, c }); G.played.push({ p: i, c }); say(G, G.players[i].name + ' plays the ' + K().long(c) + '.');
   if (G.trick.length < 4) { G.turn = (G.turn + 1) % 4; return ''; }
-  const w = winnerOf(G); G.taken[w % 2].push(...G.trick.map(x => Object.assign({ by: x.p }, x.c))); say(G, G.players[w].name + ' takes the trick.'); G.lastTrick = G.trick; G.trick = []; G.tricks++; G.turn = w; G.lead = w;
+  const w = winnerOf(G); G.taken[w % 2].push(...G.trick.map(x => Object.assign({ by: x.p }, x.c))); say(G, G.players[w].name + ' takes the trick.'); G.lastTrick = G.trick; G.lastW = w; G.trick = []; G.tricks++; G.turn = w; G.lead = w;
   if (G.tricks === 6) scoreHand(G); return ''; }
 function scoreHand(G) { const T = G.trump, tr = G.played.filter(x => x.c.s === T), pts = [0, 0], why = [[], []];
   const hi = tr.reduce((a, b) => !a || b.c.r > a.c.r ? b : a, null), lo = tr.reduce((a, b) => !a || b.c.r < a.c.r ? b : a, null);
@@ -64,14 +64,19 @@ function cardBtn(c, attrs) { const k = K(); return `<button class="ccard${k.red(
 function cardSpan(c) { const k = K(); return `<span class="ccard${k.red(c) ? ' red' : ''}" style="color:${k.colour(c)}" aria-label="${esc(k.long(c))}">${k.suitFace(c)}</span>`; }
 function open(o) {   // o: { host, G, me (player id), ui: { announce, sound, toast }, onEnd(G), onLeave(G, ended) }
   const G = o.G, el = document.createElement('div'); el.className = 'cdpanel ptpanel'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Pitch'); o.host.appendChild(el);
-  let seen = 0, timer = 0, alive = true, ended = false; const meI = G.players.findIndex(p => p.id === o.me);
+  let seen = 0, timer = 0, alive = true, ended = false, SHOW3 = null, beatN = 0, beat = null, hold = null; const meI = G.players.findIndex(p => p.id === o.me);
   function news() { const L = G.lines.slice(seen); seen = G.lines.length; if (L.length) { o.ui.announce(L.join(' ')); } return L; }
-  function loop() { if (!alive) return; clearTimeout(timer); news(); draw(); if (G.over) { if (!ended) { ended = true; if (o.onEnd) o.onEnd(G); draw(); } return; }
+  /* v0.363: when the fourth card of a trick lands, it stays on the table for a moment so you can see who took it */
+  function trickNow() { return hold ? hold.t : G.trick.map(x => ({ id: G.players[x.p].id, c: x.c })); }
+  function watch(p, a) { const h = G.hands[p], c = a && a.k === 'play' && h ? h[a.i] : null, t = G.trick.map(x => ({ id: G.players[x.p].id, c: x.c })); return c && t.length === 3 ? { t: t.concat({ id: G.players[p].id, c }), n: G.tricks } : null; }
+  function after(w) { if (!w || calm() || !SHOW3) return loop(); const by = G.phase === 'play' && !G.trick.length ? G.players[G.turn].id : (G.lastW != null && G.players[G.lastW] || {}).id || null; hold = { t: w.t, by }; beat = { k: 'trick', id: by, n: ++beatN }; draw(); clearTimeout(timer); timer = setTimeout(() => { hold = null; loop(); }, 1500); }
+  function loop() { if (!alive) return; clearTimeout(timer); hold = null; news(); draw(); if (G.over) { if (!ended) { ended = true; if (o.onEnd) o.onEnd(G); draw(); } return; }
     const p = G.players[G.turn]; if (G.phase === 'between') { return; } if (!p.npc || o.send) return;   // v0.239: at a fleetmate's game only they move the drones and crew
-    timer = setTimeout(() => { if (!alive) return; const a = npcMove(G); if (a) { act(G, p.id, a); if (o.log) o.log({ pid: p.id, a }); } o.ui.sound('click'); loop(); }, calm() ? 300 : 900); }
-  function myMove(a) { if (o.send) { if (busy) return; busy = true; o.send(a); o.ui.sound('click'); draw(); return; } const er = act(G, o.me, a); if (er) return o.ui.toast(er); if (o.log) o.log({ pid: o.me, a }); o.ui.sound('click'); loop(); }   // a move of ours: played here, or sent to whoever runs the game
+    timer = setTimeout(() => { if (!alive) return; const a = npcMove(G), w = a && watch(G.turn, a); if (a) { act(G, p.id, a); if (o.log) o.log({ pid: p.id, a }); } if (!SHOW3) o.ui.sound('click'); after(w); }, calm() ? 300 : 900); }
+  function myMove(a) { if (o.send) { if (busy) return; busy = true; o.send(a); o.ui.sound('click'); draw(); return; } if (hold) return; const w = watch(meI, a), er = act(G, o.me, a); if (er) return o.ui.toast(er); if (o.log) o.log({ pid: o.me, a }); o.ui.sound('click'); after(w); }   // a move of ours: played here, or sent to whoever runs the game
   let busy = false;
-  function draw() { if (!alive) return; const me = G.players[meI], mine = G.players[G.turn] === me && !G.over, legal = G.phase === 'play' && mine ? legalCards(G, meI) : [];
+  const allOpen = () => { try { return localStorage.getItem('sm-cdall') === '1'; } catch (e) { return false; } };
+  function draw() { if (!alive) return; const me = G.players[meI], mine = G.players[G.turn] === me && !G.over && !hold, legal = G.phase === 'play' && mine ? legalCards(G, meI) : [];
     const tn = t => esc(G.players[t].name) + ' & ' + esc(G.players[t + 2].name);
     const seat = i => { const p = G.players[i], b = G.bids[i]; return `<li class="${G.turn === i && !G.over && G.phase !== 'between' ? 'hdcur' : ''}">${esc(p.name)}${i === meI ? '' : i % 2 === meI % 2 ? ' <span class="muted">(your partner)</span>' : ''}${b != null ? ' · ' + (b ? 'bid ' + b : 'pass') : ''}${G.bidder === i && G.phase !== 'bid' ? ' · ★ bidder' : ''} · ${G.hands[i].length} cards</li>`; };
     let ctl = '';
@@ -80,10 +85,10 @@ function open(o) {   // o: { host, G, me (player id), ui: { announce, sound, toa
     else if (G.phase === 'bid' && mine) ctl = `<p>Your bid${G.high ? ' (to beat: ' + G.high + ')' : ''}:</p><div class="row" style="gap:6px">${legalBids(G, meI).map(b => `<button class="btn${b ? ' primary' : ''}" data-ptbid="${b}">${b ? 'Bid ' + b : 'Pass'}</button>`).join('')}</div>${meI === G.dealer && !G.high ? '<p class="small muted">Everyone passed, so the dealer has to bid.</p>' : ''}`;
     else if (G.phase === 'play' && mine) ctl = `<p>${!G.trump ? 'You lead, and your card names trump.' : G.trick.length ? 'Follow suit if you can, or play trump.' : 'Your lead.'}</p>`;
     else ctl = `<p class="muted">${busy && mine ? 'Sent…' : 'Waiting for ' + esc(G.players[G.turn].name) + '…'}</p>`;
-    el.innerHTML = `<div class="row" style="gap:8px;align-items:center;justify-content:space-between"><strong>🃏 Pitch</strong><span>${tn(0)} <b>${G.scores[0]}</b> · ${tn(1)} <b>${G.scores[1]}</b> <span class="muted">(to ${G.target})</span></span><button class="btn small" id="ptx">✕ Leave</button></div>
+    el.innerHTML = `<div class="row" style="gap:8px;align-items:center;justify-content:space-between"><strong>🃏 Pitch</strong><span>${tn(0)} <b>${G.scores[0]}</b> · ${tn(1)} <b>${G.scores[1]}</b> <span class="muted">(to ${G.target})</span></span>${SHOW3 ? `<span class="cdview"><button class="btn small" id="cdlook" aria-pressed="${SHOW3.looking()}">🎥 ${SHOW3.looking() ? 'At the table' : 'Looking round'}</button>${o.ui.cuts ? `<button class="btn small" id="cdcuts" aria-pressed="${o.ui.cuts()}">Action shots: ${o.ui.cuts() ? 'on' : 'off'}</button>` : ''}</span>` : ''}<button class="btn small" id="ptx">✕ Leave</button></div>
       <p class="small" style="margin:4px 0">${G.trump ? 'Trump: <strong>' + SUITC[G.trump] + ' ' + SUITN[G.trump] + '</strong>' : 'Trump not named yet'}${G.high ? ' · bid ' + G.high + ' by ' + esc(G.players[G.bidder].name) : ''}</p>
-      <ul class="plain small ptseats">${[0, 1, 2, 3].map(seat).join('')}</ul>
-      <div class="small muted">On the table:</div><div class="pttrick" aria-label="On the table">${(G.trick.length ? G.trick : []).map(x => `<span class="pttc">${cardSpan(x.c)}<span class="small">${esc(G.players[x.p].name)}</span></span>`).join('') || '<span class="small muted">nothing yet</span>'}</div>
+      ${SHOW3 && SHOW3.looking() ? `<details class="cdall"${allOpen() ? ' open' : ''}><summary>The table, in words</summary>` : ''}<ul class="plain small ptseats">${[0, 1, 2, 3].map(seat).join('')}</ul>
+      <div class="small muted">On the table:</div><div class="pttrick" aria-label="On the table">${trickNow().map(x => `<span class="pttc${hold && hold.by === x.id ? ' took' : ''}">${cardSpan(x.c)}<span class="small">${esc((G.players.find(p => p.id === x.id) || {}).name || '')}${hold && hold.by === x.id ? ' takes it' : ''}</span></span>`).join('') || '<span class="small muted">nothing yet</span>'}</div>${SHOW3 && SHOW3.looking() ? '</details>' : ''}
       <div class="pthand" role="group" aria-label="Your hand">${meI < 0 ? '<p class="small muted">You’re watching this game.</p>' : ''}${(meI < 0 ? [] : G.hands[meI]).map((c, k) => cardBtn(c, `data-ptc="${k}"${legal.includes(k) ? '' : ' disabled'}`)).join('')}</div>
       <div class="ptctl">${ctl}</div><details class="small ptlog"${(() => { try { return localStorage.getItem('sm-logopen') !== '0'; } catch (e) { return true; } })() ? ' open' : ''}><summary>What happened</summary><ol reversed>${G.lines.slice(-14).reverse().map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>`;
     el.querySelector('#ptx').onclick = close;
@@ -91,11 +96,13 @@ function open(o) {   // o: { host, G, me (player id), ui: { announce, sound, toa
     el.querySelectorAll('[data-ptbid]').forEach(b => b.onclick = () => { myMove({ k: 'bid', b: +b.dataset.ptbid }); });
     el.querySelectorAll('[data-ptc]').forEach(b => b.onclick = () => { myMove({ k: 'play', i: +b.dataset.ptc }); });
     const nx = el.querySelector('#ptnext'); if (nx) nx.onclick = () => myMove({ k: 'next' }); const ag = el.querySelector('#ptagain'); if (ag) ag.onclick = () => o.again();
+    if (o.on3d) { const N = G.players, res = o.on3d({ kind: 'pt', me: meI < 0 ? N[0].id : N[meI].id === 'me' ? 'me' : N[meI].id, places: N.map(p => p.id), board: [], seats: N.map((p, i) => ({ id: p.id, name: i === meI ? 'You' : p.name, n: G.hands[i].length, cards: G.hands[i].map(c => (i === meI ? c : null)), state: 'in', bet: 0, sub: [i % 2 === meI % 2 ? 'your partner' : '', G.bidder === i && G.phase !== 'bid' ? 'bid ' + G.high : G.bids[i] != null && G.phase === 'bid' ? (G.bids[i] ? 'bids ' + G.bids[i] : 'passes') : ''].filter(Boolean).join(' · ') })), pick: legal.length && !busy ? { ok: legal, go: k => myMove({ k: 'play', i: k }) } : null, trick: trickNow(), takes: hold ? hold.by : null, hand: G.seed + ':' + G.n, turn: !G.over && G.phase !== 'between' && !hold ? { id: N[G.turn].id, name: N[G.turn].name, thinking: !!N[G.turn].npc } : null, win: null, beat }); const was = SHOW3; SHOW3 = res && res.looking ? res : null; if (!was !== !SHOW3 && !draw.again) { draw.again = true; draw(); draw.again = false; } }
+    { const a = el.querySelector('#cdlook'), b = el.querySelector('#cdcuts'), f = el.querySelector('.cdall'); if (a) a.onclick = () => { SHOW3.view(!SHOW3.looking()); draw(); }; if (b) b.onclick = () => { o.ui.cuts(!o.ui.cuts()); draw(); }; if (f) f.ontoggle = () => { try { localStorage.setItem('sm-cdall', f.open ? '1' : '0'); } catch (e) {} }; }
     const f = el.querySelector('.ptctl button, .pthand button:not([disabled])'); if (f && mine && document.activeElement && !el.contains(document.activeElement)) f.focus(); }
-  function close() { if (!alive) return; alive = false; clearTimeout(timer); el.remove(); if (o.onLeave) o.onLeave(G, ended); }
+  function close() { if (!alive) return; alive = false; clearTimeout(timer); el.remove(); if (o.on3d) o.on3d(null); if (o.onLeave) o.onLeave(G, ended); }
   function remoteAct(pid, a) {   // v0.239: the runner gets a fleetmate's move (only on their turn); a watcher gets the runner's log
     if (!a || G.over) return false; const turnP = G.players[G.turn]; if (a.k !== 'next' && (!turnP || turnP.id !== pid)) return false; if (a.k === 'next' && G.phase !== 'between') return false;
-    const er = act(G, pid, a); if (er) return false; if (o.log) o.log({ pid, a }); busy = false; loop(); return true; }
+    const w = watch(G.players.findIndex(p => p.id === pid), a), er = act(G, pid, a); if (er) return false; if (o.log) o.log({ pid, a }); busy = false; after(w); return true; }
   loop(); return { close, G, remoteAct, state: () => ({ phase: G.phase, turn: G.players[G.turn].id, over: !!G.over, scores: G.scores.slice() }) };
 }
 root.PITCH = PITCH; root.PTUI = { open };

@@ -1105,3 +1105,9 @@ ul.annum li > .linkish { justify-self: start; text-align: left; }
 .partrow { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; } .partchip { display: inline-block; padding: 1px 8px; border: 1px solid var(--line); border-radius: 5px; font-size: .82rem; background: #ffffff0a; white-space: nowrap; } .partchip.added { border-color: var(--amber); border-style: dashed; }
 .mulist .chrow > span:first-child { min-width: 44px; }
 .wdslots { gap:6px; flex-wrap:wrap; position:sticky; top:0; z-index:3; background:var(--bg); padding:4px 0 6px } .wdslots .btn { flex:1 0 auto; min-height:44px }
+
+/* v0.363: the card table in 3D: the panel gets out of the way */
+.cdview { display: inline-flex; gap: 6px; margin-left: 10px; } .cdview .btn { min-height: 34px; padding: 3px 10px; } .cdall { margin: 4px 0; } .cdall summary { min-height: 34px; padding: 6px 4px; color: #9fd8ff; cursor: pointer; font-size: .9rem; } .pttc.took { outline: 2px solid #f4e6c6; border-radius: 6px; } .groom .cdpanel.slim { max-height: 48vh; }
+@media (min-width: 1000px) { .groom.ctable .cdpanel { left: auto; right: 16px; transform: none; width: min(440px, 38vw); max-height: calc(100% - 110px); } .groom.ctable .cdpanel .cdhead { flex-wrap: wrap; } .groom.ctable .cdview { margin-left: 0; } }
+.groom.ctable .cdbanner { top: 58px; padding: 6px 18px; width: max-content; max-width: 92%; }
+@media (max-width: 700px) { .groom.ctable .cdhead > .muted { display: none; } .groom.ctable .cdview { margin-left: 0; } .groom.ctable .cdview .btn { padding: 3px 7px; font-size: .84rem; } }
