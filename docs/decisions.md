@@ -112,6 +112,19 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 30, 2026, 10:12 to 10:36 (away teams after v0.365; HOLDING, scoping)
+- **Verdict on v0.359 to v0.365:** away teams are "an improvement" and fun; the card games, Hot Dose, pool and their action shots are "really amazing". Keep that approach.
+- **Moves must be fully readable:** shorter wording on the buttons, and a full card while picking a target.
+- **Blow the room out** stays visible, greyed out with the reason, and the rooms that can blow are marked. *Why:* he couldn't find it.
+- **Blank floor is walkable in away-team fights only,** with some crates for cover. First-person walking on the ship stays on corridors for now.
+- **Furniture never blocks a square** (Claude suggested big pieces should; he was worried some rooms would become impassable). Instead: an outline on anyone hidden, and the furniture in front fades.
+- **The Ready Room** (widescreen, mockup approved) replaces the small pop-up: the team in 3D, what each one does in plain words, about six choices when swapping, one-tap teams, gaps pointed out, saved teams. Mockups: made up in the chat, Dec 30.
+- **In the real game** the mission sets where, how many and why, and difficulty is a setting; the player picks people and gear. The full setup lives on in the training room.
+- **When raiders board:** the On call team, plus anyone already in that part of the ship. *Why:* where people work should matter.
+- **Teams are five** for now; smaller when friends join.
+- **An action pass** for both the fights and the Ready Room, along the lines of the card tables: never while choosing, a switch, and Show me now.
+- **Bug he found:** the Menu button does nothing in the away-team prototype. Cause: it only fails when a prototype is opened from the title screen, where the screen the Menu borrows doesn't exist yet. Affects every prototype opened that way. Fix with the next push.
+
 ### Dec 29, 2026, 23:06 (GO for the overnight run)
 - **GO for all seven, in this order:** away teams 1 to 3, smoother big ships, card games, roulette and slots, pool. Each goes live as it passes the full test. Then one test list and stop, before boarding.
 - "It doesn't matter how long it takes, so don't rush anything." Stop for a problem or a question that needs him.
