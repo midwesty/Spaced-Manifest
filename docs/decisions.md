@@ -112,6 +112,12 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 29, 2026, 22:15 (away-team prototype, his first round of notes; HOLDING, scoping)
+- **He likes it:** the graphics, the simplicity, enemies dragging people off, choosing the order his team acts in, the small step. "A really great start."
+- **Problems he hit:** too much running and too few shots, worst on his own big ship; everyone has nearly the same moves; hard to see where he can move, where terminals are, and who can see whom; the camera doesn't follow to the next person; odds change before the shot happens; captions too fast and overlapping; "Clip on" seemed not to work; one turn to save someone in space.
+- **Wants to scope:** a more Baldur's Gate 3 style turn (one at a time), a sprint, unique moves by role, area attacks and longer-lasting items, things in the room to shoot, statuses, dragging people himself, only part of his ship as the arena, enemy portraits with health and order that he can tap, more sample arenas, slower and more dramatic playback. An action pass comes later, once the gameplay is right.
+- Nothing taken from the original SPACED game beyond its world. **Stage B (boarding) waits for these fixes.** Open from 18:42: what Cozy, Standard and Hard do, and which his save starts on.
+
 ### Dec 29, 2026, 14:08 (alien bodies and the Ark; HOLDING while Mat tests v0.347 to v0.356)
 - **Alien crew are never made to wear clothes.** They can go without, wear something of their own people's, or be dressed by the player for fun (a lab coat, glasses). *Why:* they aren't humanoid and may not want or need them, but dressing them up is fun. *Replaces:* "wear fitted clothes" for every alien (Dec 28).
 - He suggested a few colors or designs of armor per people, shaped to their body. Details still being scoped.
