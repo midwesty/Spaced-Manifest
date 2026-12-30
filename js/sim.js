@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.361.0';
+const VERSION = '0.362.0';
 const KIT = (n, f) => root[n] || (typeof require !== 'undefined' ? require(f) : null);   // engine parts kept in their own files; a station's or seed ship's copy of this file uses the page's
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
@@ -1797,7 +1797,8 @@ function mutateHerd(herdId, type) {
   return '';
 }
 function bestAt(p, duty) { const C = isAlien(p) && D.ppl[p.species].crew; return C && C.bestAt && C.bestAt[duty] || 1; }   // each people has jobs it does better than anyone (v0.35)
-function out0(duty) { return working().filter(p => p.duty === duty && !p.injured).reduce((a, p) => a + effSkill(p, D.duty[duty].skill) * bestAt(p, duty), 0) * workMul(); }
+let DUTX = null; const byDuty = () => { const m = new Map(); for (const id of S.order) { const p = P(id); if (p.state === 'active' && p.duty) { if (!m.has(p.duty)) m.set(p.duty, []); m.get(p.duty).push(p); } } return m; };   // v0.362: who does what, while nobody is changing jobs
+function out0(duty) { let a = 0; if (DUTX) { for (const p of DUTX.get(duty) || []) if (p.state === 'active' && p.duty === duty && !p.injured) a += effSkill(p, D.duty[duty].skill) * bestAt(p, duty); return a * workMul(); } for (const id of S.order) { const p = P(id); if (p.state === 'active' && p.duty === duty && !p.injured) a += effSkill(p, D.duty[duty].skill) * bestAt(p, duty); } return a * workMul(); }
 function relation(a, b) { const A = baseDef(a), B = baseDef(b); if (A.family && A.family === B.family) return 'family'; if (A.cls && A.cls === B.cls) return 'class'; return 'none'; }
 function canCross(aId, bId) {
   const a = S.herds.find(q => q.id === aId), b = S.herds.find(q => q.id === bId);
@@ -2244,6 +2245,12 @@ function workMoods() {   // long days and struggling businesses weigh on people
   for (const p of S.order.map(P)) if (p && p.state === 'active' && p.workDay === day && (p.workHrs || 0) >= R.longDayHours) moodlet(p, 'Working all hours', R.longDayMood, 1);
   for (const b of (S.econ && S.econ.biz) || []) { if (!b.open) continue; b.lossDays = b.cash < (b.cashY != null ? b.cashY : b.cash) ? (b.lossDays || 0) + 1 : 0; b.cashY = b.cash; const o = P(b.owner); if (o && b.lossDays >= R.strugglingDays) moodlet(o, 'Their business is struggling', R.strugglingMood, 1); }
 }
+/* v0.362: everything people can do, in one plain shape and sorted by the hours it's done in, so choosing is quick. Built once from data/life.json */
+let ACTF = null; function actsAt(lh) {
+  if (!ACTF || ACTF.d !== D.life.acts) { const WD0 = id => { const i = D.life.needs.findIndex(x => x.id === id); return { i, word: (i >= 0 && D.life.needs[i].word) || id }; }, L = D.life.acts.filter(A => !A.special).map(A => ({ A, id: A.id, minAge: A.minAge || 0, maxAge: A.maxAge || 0, lowMood: !!A.lowMood, odd: !!(A.with || A.pet || A.sub || A.id === 'stims' || A.id === 'gamble' || A.orbit || A.changed || A.sickOnly), here: !!A.here, rooms: A.rooms || [], bias: A.bias || 0,
+      fx: Object.keys(A.fx || {}).map(n => { const w = WD0(n); return { n, fx: A.fx[n], i: w.i, word: w.word, tires: n === 'energy' }; }), sleep: A.id === 'sleep', nap: A.id === 'nap', interest: A.interest || '', social: !!A.social, barRoom: (A.rooms || []).some(t => t === 'lounge' || t === 'lease_shop' || t === 'rec_deck'), fit: !!A.fit, art: !!A.art, sub: !!A.sub, comfort: !!A.comfort, chore: !!A.chore, tw: A.tw ? Object.entries(A.tw) : null, with: !!A.with }));
+    ACTF = { d: D.life.acts, at: Array.from({ length: 24 }, (_, h) => L.filter(q => !q.A.hours || (h >= q.A.hours[0] && h < q.A.hours[1]))) }; } return ACTF.at[lh]; }
+let OPENC = null; function openNow(t, h, hrs) { if (!OKC) return hrs ? okR(t).some(r => roomOpen(r, h)) : okR(t).length > 0; if (!OPENC || OPENC.of !== OKC) OPENC = { of: OKC, m: new Map() }; let v = OPENC.m.get(t); if (v == null) { v = hrs ? okR(t).some(r => roomOpen(r, h)) : okR(t).length > 0; OPENC.m.set(t, v); } return v; }
 function decideLife(p) {
   const h = hourNow(), lh = localHour(p, h), I = lifeIdx(), L = D.life;
   if (p.guest && p.guest.confined > S.t) return setAct(p, { id: 'brig', label: 'Confined to quarters', emo: '🔒', pose: 'sit' }, homeRoom(p), 180, ['the captain’s orders']);
@@ -2269,43 +2276,47 @@ function decideLife(p) {
     return setAct(p, WORK, rm, Math.min(left, 240), [p.shift + ' shift'], du ? du.label : 'Working');
   }
   if (HRS() && !p.guest && p.needs.energy > 30 && p.needs.hunger > 25 && lh >= 7 && lh < 23) { const b = myBizNow(p, h); if (b && hstr(p.id + ':' + Math.floor(S.t / 60)) % 100 < (isHelper(b, p.id) ? 85 : 70)) { const rm = S.rooms.find(r => r.uid === b.room) || homeRoom(p); setAct(p, lifeIdx().run_business || { id: 'run_business', label: 'Running their business', emo: '🧾' }, rm, 60, [isHelper(b, p.id) ? 'helping out' : 'their own business'], (isHelper(b, p.id) ? 'Helping at ' : 'Running ') + (b.name || bizKind(b.kind).label || 'their business')); p.act.biz = b.id; return; } }
-  const out = [], age = ageOf(p);
-  for (const A of L.acts) {
-    if (A.special) continue;
-    if (A.minAge && age < A.minAge) continue; if (A.maxAge && age > A.maxAge) continue;
-    if (A.hours && !(lh >= A.hours[0] && lh < A.hours[1])) continue;
-    if (A.lowMood && p.morale > 40) continue;
-    if (A.with === 'partner' && !p.partner) continue;
-    if (A.with === 'pet' || A.pet) { if (!p.pet || !PET.fits(p, A)) continue; }   // v0.338: the right kind of pet, and only a few out at once
-    if (A.with === 'sick' && p.health > 60) continue;
-    if ((A.sub || A.id === 'stims' || A.id === 'gamble') && ageOf(p) < 18) continue;   // v0.311
-    if (A.with === 'sleeper' && !(p.family || []).length) continue;
-    if (A.orbit && !(S.map && S.map.here)) continue;
-    if (A.changed && !(p.exposure && mutations(p).length)) continue;
-    if (A.sickOnly && p.health > 50) continue;
-    if ((A.id === 'stims' || A.id === 'gamble') && !(DP() && (A.id === 'gamble' || (p.dep && p.dep.stims > 0) || (tr(p, 'vice') > 78 && hstr(p.id + 'stims') % 4 === 0)))) continue;   // v0.210: only with the habits switch (and stims only for a few)
-    const room = A.here ? null : A.rooms.find(t => t === 'quarters' || (HRS() ? okR(t).some(r => roomOpen(r, h)) : okR(t).length));
-    if (!A.here && !room) continue;
-    let s = A.bias || 0; const why = [];
-    for (const n in A.fx) { const def = 100 - (p.needs[n] == null ? 60 : p.needs[n]), fx = A.fx[n]; if (fx <= 0) { if (n === 'energy' && p.needs.energy < 30) s -= 18; continue; } const c = Math.min(fx, def) * def / 100 * 0.9; s += c; if (def > 55 && c > 8) why.push((L.needs.find(x => x.id === n) || {}).word || n); }
-    if (A.id === 'sleep') { s = (100 - p.needs.energy) * 0.8 + (lh >= 22 || lh < 6 ? 45 : 0) - (lh >= 9 && lh < 20 ? 50 : 0); why.length = 0; if (p.needs.energy < 35) why.push('exhausted'); if (lh >= 22 || lh < 6) why.push('it’s late'); }
-    if (A.interest && (p.interests || []).includes(A.interest)) { s += 14; why.push('loves ' + A.interest); }
-    if (A.social && S.station && barNightNow() && (A.rooms || []).some(t => t === 'lounge' || t === 'lease_shop' || t === 'rec_deck')) { s += 25; why.push('it’s bar night'); }
-    if (A.social) { s += (tr(p, 'social') - 50) / 4; if (tr(p, 'social') > 68) why.push('outgoing'); }
-    else if (room === 'quarters' && tr(p, 'social') < 32) { s += 6; why.push('homebody'); }
-    if (A.fit) { s += (tr(p, 'drive') - 50) / 3; if (tr(p, 'drive') > 65) why.push('fitness-driven'); }
-    if (A.art) s += (tr(p, 'creativity') - 50) / 5;
-    if (A.sub && DP()) { const dp = depOf(p, A.sub), DR = DP().rules; s += dp * DR.cravingWeight + (p.quitting && p.quitting[A.sub] ? -12 : 0); if (dp > DR.cravingShowAt) why.push('craving ' + DP().subs[A.sub].hooked + ' (' + Math.round(dp) + '% hooked)'); }
-    if (A.sub) { s += (tr(p, 'vice') - 45) / 6; if (p.morale < 38) { s += (38 - p.morale) * 0.5 * (tr(p, 'vice') / 55); why.push('feeling low'); } if (tr(p, 'vice') < 40) s -= 10; }
-    if (A.comfort && p.morale < 40 && !A.sub) { s += (40 - p.morale) * 0.6; why.push('feeling low'); }
-    if (A.chore) s += (tr(p, 'drive') - 50) / 8;
-    if (A.tw) for (const k in A.tw) s += (tr(p, k) - 50) * A.tw[k];
-    if (A.with === 'friend') { const fr = Object.keys(p.rel || {}).map(P).filter(q => q && q.state === 'active' && p.rel[q.id].a > 25); if (!fr.length) continue; s += 8; why.push('misses a friend'); }
-    if (A.with === 'partner') { s += 22 + tr(p, 'romance') / 6; why.push('wants time with ' + (P(p.partner) ? P(p.partner).name.first : 'their partner')); }
-    if (A.with === 'party') { const fr = Object.values(p.rel || {}).filter(r => r.a > 25).length; if (fr < 3) continue; s += fr * 2 - 6; why.push('feels like celebrating'); }
-    if (A.with === 'sleeper') { s += 6; why.push('misses family in cryo'); }
-    s -= (p.recent || []).filter(x => x === A.id).length * L.repeatPenalty;
-    if ((lh >= 23 || lh < 6) && A.id !== 'sleep' && A.id !== 'nap') s -= 15;
+  /* v0.362: the same choice as before, step by step, only quicker: the things to do are sorted by hour once (actsAt), and what doesn't change between them is worked out once */
+  const out = [], age = ageOf(p), N = p.needs, NK = L.needs, NV = NK.map(n => (N[n.id] == null ? 60 : N[n.id])), social = tr(p, 'social'), low = p.morale, station = S.station, bar = station && barNightNow(), habits = !!DP(), hrs = !!HRS(); let friends = null, party = null; const rec = p.recent || [];
+  for (const q of actsAt(lh)) {
+    const A = q.A;
+    if (q.minAge && age < q.minAge) continue; if (q.maxAge && age > q.maxAge) continue;
+    if (q.lowMood && low > 40) continue;
+    if (q.odd) {
+      if (A.with === 'partner' && !p.partner) continue;
+      if (A.with === 'pet' || A.pet) { if (!p.pet || !PET.fits(p, A)) continue; }   // v0.338: the right kind of pet, and only a few out at once
+      if (A.with === 'sick' && p.health > 60) continue;
+      if ((A.sub || A.id === 'stims' || A.id === 'gamble') && age < 18) continue;   // v0.311
+      if (A.with === 'sleeper' && !(p.family || []).length) continue;
+      if (A.orbit && !(S.map && S.map.here)) continue;
+      if (A.changed && !(p.exposure && mutations(p).length)) continue;
+      if (A.sickOnly && p.health > 50) continue;
+      if ((A.id === 'stims' || A.id === 'gamble') && !(habits && (A.id === 'gamble' || (p.dep && p.dep.stims > 0) || (tr(p, 'vice') > 78 && hstr(p.id + 'stims') % 4 === 0)))) continue;   // v0.210: only with the habits switch (and stims only for a few)
+    }
+    let room = null; if (!q.here) { for (const t of q.rooms) if (t === 'quarters' || openNow(t, h, hrs)) { room = t; break; } if (!room) continue; }
+    let s = q.bias; const why = [];
+    for (const f of q.fx) { if (f.fx <= 0) { if (f.tires && N.energy < 30) s -= 18; continue; } const def = 100 - (f.i < 0 ? (N[f.n] == null ? 60 : N[f.n]) : NV[f.i]), c = Math.min(f.fx, def) * def / 100 * 0.9; s += c; if (def > 55 && c > 8) why.push(f.word); }
+    if (q.sleep) { s = (100 - N.energy) * 0.8 + (lh >= 22 || lh < 6 ? 45 : 0) - (lh >= 9 && lh < 20 ? 50 : 0); why.length = 0; if (N.energy < 35) why.push('exhausted'); if (lh >= 22 || lh < 6) why.push('it’s late'); }
+    if (q.interest && (p.interests || []).includes(q.interest)) { s += 14; why.push('loves ' + q.interest); }
+    if (q.social && bar && q.barRoom) { s += 25; why.push('it’s bar night'); }
+    if (q.social) { s += (social - 50) / 4; if (social > 68) why.push('outgoing'); }
+    else if (room === 'quarters' && social < 32) { s += 6; why.push('homebody'); }
+    if (q.fit) { s += (tr(p, 'drive') - 50) / 3; if (tr(p, 'drive') > 65) why.push('fitness-driven'); }
+    if (q.art) s += (tr(p, 'creativity') - 50) / 5;
+    if (q.sub) {
+      if (habits) { const dp = depOf(p, A.sub), DR = DP().rules; s += dp * DR.cravingWeight + (p.quitting && p.quitting[A.sub] ? -12 : 0); if (dp > DR.cravingShowAt) why.push('craving ' + DP().subs[A.sub].hooked + ' (' + Math.round(dp) + '% hooked)'); }
+      s += (tr(p, 'vice') - 45) / 6; if (low < 38) { s += (38 - low) * 0.5 * (tr(p, 'vice') / 55); why.push('feeling low'); } if (tr(p, 'vice') < 40) s -= 10; }
+    if (q.comfort && low < 40 && !q.sub) { s += (40 - low) * 0.6; why.push('feeling low'); }
+    if (q.chore) s += (tr(p, 'drive') - 50) / 8;
+    if (q.tw) for (const [k, w] of q.tw) s += (tr(p, k) - 50) * w;
+    if (q.with) {
+      if (A.with === 'friend') { if (friends == null) friends = Object.keys(p.rel || {}).map(P).filter(x => x && x.state === 'active' && p.rel[x.id].a > 25).length; if (!friends) continue; s += 8; why.push('misses a friend'); }
+      if (A.with === 'partner') { s += 22 + tr(p, 'romance') / 6; why.push('wants time with ' + (P(p.partner) ? P(p.partner).name.first : 'their partner')); }
+      if (A.with === 'party') { if (party == null) party = Object.values(p.rel || {}).filter(x => x.a > 25).length; if (party < 3) continue; s += party * 2 - 6; why.push('feels like celebrating'); }
+      if (A.with === 'sleeper') { s += 6; why.push('misses family in cryo'); }
+    }
+    { let n = 0; for (const x of rec) if (x === q.id) n++; s -= n * L.repeatPenalty; }
+    if ((lh >= 23 || lh < 6) && !q.sleep && !q.nap) s -= 15;
     s += rand() * 6;
     out.push({ A, s, why, room });
   }
@@ -2371,15 +2382,16 @@ function interact(a, b, room) {
   void before2;
 }
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+let NFAST = null; function needsFast() { if (!NFAST || NFAST.d !== D.life) NFAST = { d: D.life, NEEDS: D.life.needs.map(n => ({ id: n.id, perHour: n.perHour, energy: n.id === 'energy', social: n.id === 'social' })), FXS: new Map(D.life.acts.filter(a => a.fx).map(a => [a.id, Object.entries(a.fx)])) }; return NFAST; }
 function lifeStep(dt) {
   if (!LIFEON() || S.offlineRun) return;   // catch-up skips the hour-by-hour detail (too slow over many days); life resumes on return
   OKC = new Map(); const L = D.life, ppl = S.order.map(P).filter(p => p && !p.robot && (p.state === 'active' || p.state === 'reviving' || (p.state === 'colony' && p.visitDay === Math.floor(S.t / DAY) && visitHours()))).concat(guestsHere().map(P).filter(Boolean)), occ = new Map();
-  bizHourTick();
+  bizHourTick(); const { NEEDS, FXS } = needsFast();
   for (const p of ppl) {
     lifeInit(p); const sleeping = p.act && (p.act.id === 'sleep' || p.act.id === 'reviving');
-    for (const n of L.needs) { let dec = n.perHour; if (sleeping) dec = n.id === 'energy' ? 0 : dec * 0.35; if (n.id === 'social') dec *= 0.5 + tr(p, 'social') / 100; p.needs[n.id] -= dec * dt / 60; }
-    if (p.act) { const A = lifeIdx()[p.act.id]; if (A && A.fx) for (const n in A.fx) p.needs[n] += A.fx[n] * dt / 60; if (p.act.id === 'work') { p.needs.fun -= 0.5 * dt / 60; p.needs.social += 1 * dt / 60; } }
-    for (const n of L.needs) p.needs[n.id] = clamp(p.needs[n.id], 0, 100);
+    const Nd = p.needs; for (const n of NEEDS) { let dec = n.perHour; if (sleeping) dec = n.energy ? 0 : dec * 0.35; if (n.social) dec *= 0.5 + tr(p, 'social') / 100; Nd[n.id] -= dec * dt / 60; }
+    if (p.act) { const fx = FXS.get(p.act.id); if (fx) for (const f of fx) Nd[f[0]] += f[1] * dt / 60; if (p.act.id === 'work') { Nd.fun -= 0.5 * dt / 60; Nd.social += 1 * dt / 60; } }
+    for (const n of NEEDS) { const v = Nd[n.id]; if (v < 0) Nd[n.id] = 0; else if (v > 100) Nd[n.id] = 100; else if (v !== v) Nd[n.id] = clamp(v, 0, 100); }
     if (p.needs.hunger < 8 && p.act && !/eat|food|breakfast|lunch|dinner|meal|snack|takeout|fridge/.test(p.act.id) && rand() < 0.05) p.act.until = S.t;
     if (p.injured && p.act && p.act.id !== 'recovering') p.act.until = S.t;
     if (!p.injured && p.act && p.act.id !== 'work' && p.act.id !== 'reviving' && p.act.id !== 'brig' && p.act.id !== 'captain_meeting' && !(p.leaveUntil > S.t) && p.duty && onShift(p, hourNow()) && p.needs.hunger > 15 && p.needs.energy > 8 && !(p.act.id === 'sleep' && p.needs.energy < 25)) { if (p.act.id === 'sleep') plog(p, 'Dragged themselves out of bed for their shift.'); p.act.until = S.t; }   // the shift calls
@@ -4278,7 +4290,7 @@ function flows() {
 }
 function day() {
   { const dn = Math.floor(S.t / DAY); if (dn > 0 && dn % 100 === 0 && S.lastHundred !== dn) { S.lastHundred = dn; newsMood('dayHundred'); } }
-  SSC = null; printPaper(); MCH.scan(); TRI.trialDay(); for (const c of S.fleet) if (/^the /i.test(c.name || '')) c.name = craftName(c.name); try { MOS.monDay(); } catch (e) { console.warn('monsters', e); } amDay(); amWearDay(); amWorldDay(); mindDay(); awareDay(); compDay(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); minglingDay(); barNightDay(); trafficDay(); villagesDay(); factionsDay(); try { gatherDay(); } catch (e) {} try { jobsDay(); } catch (e) {} try { heatDay(); } catch (e) {} try { ransomDay(); } catch (e) {} try { shadyDay(); } catch (e) {} npcVisitsDay(); raidsDay(); try { crewChangesDay(); } catch (e) {} farFamilyDay(); cultureDay(); colonyVisitors(Math.min(20, S.visitCap != null ? S.visitCap : 8)); leaseDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); try { serviceDay(); } catch (e) {} dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
+  SSC = null; DUTX = null; printPaper(); MCH.scan(); TRI.trialDay(); for (const c of S.fleet) if (/^the /i.test(c.name || '')) c.name = craftName(c.name); try { MOS.monDay(); } catch (e) { console.warn('monsters', e); } amDay(); amWearDay(); amWorldDay(); mindDay(); awareDay(); compDay(); relaysDay(); contractsDay(); colonyCraftDay(); freightDay(); minglingDay(); barNightDay(); trafficDay(); villagesDay(); factionsDay(); try { gatherDay(); } catch (e) {} try { jobsDay(); } catch (e) {} try { heatDay(); } catch (e) {} try { ransomDay(); } catch (e) {} try { shadyDay(); } catch (e) {} npcVisitsDay(); raidsDay(); try { crewChangesDay(); } catch (e) {} farFamilyDay(); cultureDay(); colonyVisitors(Math.min(20, S.visitCap != null ? S.visitCap : 8)); leaseDay(); dnaDay(); mishapDay(); planDay(); econDay(); runsDay(); captiveDay(); ordersDay(); hiresDay(); try { serviceDay(); } catch (e) {} dropsDay(); if (STX() && sp('gym_staff') > 0) { const hh = effAmt('gym_staff', 'healthAll') * 4; for (const p of working()) if (p.health < 100) p.health = Math.min(100, p.health + hh); }
   const sw = S.cfg.switches, aw = awake(), work = working(), n = aw.length;
   const offline = !!S.offlineRun;
   const out = id => shiftOutput(id);
@@ -4316,6 +4328,7 @@ function day() {
   const SST = shipStats(), MOODX = Math.min(D.hs.windows.viewCap, SST.val.view) * D.hs.windows.viewMorale + (SST.heat.hot ? D.hs.heat.hotMorale : 0);
   if (SST.heat.hot && !S.flags.hotWarned) { S.flags.hotWarned = true; log('The ship is running hot (' + SST.heat.pct + '% of what the hull can shed). Every room slows down. Add coolers like a water reservoir, or more hull.', 'bad'); }
   if (!SST.heat.hot) S.flags.hotWarned = false;
+  DUTX = byDuty();
   for (const p of work) {
     if (p.robot) { p.morale = p.robot.aware >= 40 ? p.morale : 70; continue; }   // v0.250: AutoMachs hold steady (until they're aware)
     let target = 60 + (cooks > 0 ? 5 : -5) + (roomOk('mess_hall') ? 5 : 0) + (S.power.short ? -8 : 0) + MOODX + (p.pet ? D.hb.pets.moraleOwner : 0) + decorMorale(p) + crewMood(p) + lifeMood(p) + stationMorale(p) + (p.griefUntil && p.griefUntil > Math.floor(S.t / DAY) ? D.hb.pets.griefMorale : 0);
@@ -4327,6 +4340,7 @@ function day() {
     if (CO()) target += cSum('morale') + (councilSeatOf(p.id) ? CO().mood.seatMoodlet : 0) + (p.isCaptain ? cSum('captainMorale') : 0);
     p.morale = clamp(p.morale + (target - p.morale) * 0.15, 0, 100);
   }
+  DUTX = null;
   exposureDay(work);
   studyDay(out);
   herdDay(out); labJobsDay(); looseDay(); breedSalesWeek();
@@ -9276,7 +9290,8 @@ const lnDay = () => Math.floor(S.t / DAY);
 const lnT = (k, o) => fill((D.lines.text || {})[k] || k, o || {});
 const pairKey = (a, b) => a < b ? a + '~' + b : b + '~' + a;
 function lnS() { if (!S.lines) S.lines = {}; return S.lines; }
-function lnFind(key) { let best = null; for (const s of Object.values(lnS())) if (s.key === key && (!best || s.d0 > best.d0)) best = s; return best; }
+let LNX = null; function lnFind(key) {   // v0.362: looked up by key; the index is made again whenever a line is opened or cleared away
+  const A = lnS(), n = Object.keys(A).length; if (!LNX || LNX.of !== A || LNX.n !== n || LNX.seq !== S.lineSeq) { LNX = { of: A, n, seq: S.lineSeq, m: new Map() }; for (const s of Object.values(A)) { const b = LNX.m.get(s.key); if (!b || s.d0 > b.d0) LNX.m.set(s.key, s); } } return LNX.m.get(key) || null; }
 function lnOpen(type, key, title, ids, o) {
   const R = LN().rules; let s = lnFind(key);
   if (s && s.st !== 'open') { if (lnDay() - (s.endD || s.last) <= R.reopenWithinDays && !(o && o.fresh)) { s.st = 'open'; s.end = null; } else s = null; }

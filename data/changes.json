@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.362.0",
+   "date": "Dec 30, 2026",
+   "title": "Smoother big ships",
+   "items": [
+    "Big ships run smoother. Everyday life aboard takes about half the computing it did. We ran 30 days on a ship of 380 people, before and after, and every single thing came out the same.",
+    "The pause at midnight is shorter. The new day’s sums take about a third less time, and the redraw and the save no longer land in the same instant.",
+    "Leaving or hiding the page still saves straight away."
+   ]
+  },
+  {
    "v": "v0.361.0",
    "date": "Dec 29, 2026",
    "title": "Mutation powers, Flash Doses and more places to fight",

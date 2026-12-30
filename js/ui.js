@@ -7483,7 +7483,7 @@ function tick() {
   const d = Math.floor(S.t / SIM.DAY);
   updateTop(); helmBar(); followText(); try { ixWatch(); } catch (e) {} hazardWatch(); cmdWatch(); paperWatch(); eventWatch(); fpWatch(); chalWatch(); fleetWatch(); monsterWatch();
   if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; window.TOUCH.free('cam', renderCam); const ae = document.activeElement, typing = ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName) && $('#main') && $('#main').contains(ae); if (!UI.sheet && !typing && (UI.tab === 'log' || UI.tab === 'missions')) window.TOUCH.free('main', renderMain); }
-  if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) window.TOUCH.free('main', renderMain); save(); }
+  if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) setTimeout(() => { if (!UI.sheet && UI.tab !== 'menu') window.TOUCH.free('main', renderMain); }, 90); clearTimeout(UI.daySave); UI.daySave = setTimeout(() => window.TOUCH.idle(save, 200), 700); }   // v0.362: the new day, the redraw and the save each get their own moment, so big ships don't freeze at midnight (leaving the page still saves at once)
 }
 UI.closeTurn = () => closeSheet(); UI.watchMonster = p => { const r = S.rooms.find(q => q.uid === p.monster.room); UI.tab = 'ship'; B().view = 'deck'; if (r) B().deck = r.deck || 0; UI.follow = p.id; renderGame(); };
 boot();

@@ -925,3 +925,8 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **When it shows:** non-human shapes always, except in a space suit or as a loose monster. On human parts, off shift only. Human parts keep their own clothes underneath; children too.
 - **Marks, never announced (no tip, no log):** `p.fights` (battles they were in, counted from this version) on a Cindrak shell, up to 12; years aboard as blooms on a Thallin, up to 8; close friends as light on a Lumari, up to 8. By body part, so a mixed person can have more than one kind. One quiet line on their page for screen readers.
 - **Fights on foot:** `ALIENS.fall` is how each body goes down. Low poses use a two-bone solve so feet stay on the floor. `V3D.hold` puts two-handed things where each body can hold them.
+
+## Speed on big ships (v0.362)
+- Same results, less work: the hour-by-hour life of a ship with 380 people takes about half the time, checked by running 30 days of the showcase ship before and after and comparing the whole save (`identical`).
+- `actsAt(hour)` holds the activities in one plain shape, sorted by hour; `openNow` remembers which rooms are open for one step; `byDuty()`/`DUTX` is who does what, only while the morale loop runs; `lnFind` uses an index; `HAB.day` works out each herd's size once.
+- At midnight the sums, the redraw and the save each get their own moment (`tick()` in `js/ui.js`). Hiding or leaving the page still saves at once.

@@ -63,7 +63,7 @@ For a night when Mat can't test or scope: many small versions in a row, each tes
 7. **Watch, not a confirmed bug:** Mat remembers an earlier human and Lumari tank child that isn't in the lab, on the parents or on the Children card (Dec 28). No cause found in the code. Recheck when his current one is born, 22 game days from Dec 28.
 
 ## Small annoyances (fix as we go)
-- Big ships pause for a fraction of a second once each game day.
+- Midnight on a very big ship still takes longer than any other moment (about two thirds of what it was, v0.362). If Mat still notices it on his phone, the next step is spreading the day's sums over several moments, which needs care with saves.
 
 ## Before the public sees it
 - **Unlocking (Mat, Dec 22):** new players shouldn't see everything on day one. Systems open up as they're earned, at least through the tutorial. Leading idea: the scanner or drive is broken, so you're stuck at Landfall until you repair it, which holds back markets, factions and far travel. To decide: whether new players can link with friends straight away (the fleet portal is at Landfall). Needs an "everything open" switch for testing, and existing saves stay open. Scope it once the menus settle.

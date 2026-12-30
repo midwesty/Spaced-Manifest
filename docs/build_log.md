@@ -1,5 +1,10 @@
 # Build log
 
+## v0.362.0 — Smoother big ships (Dec 30, 2026)
+- **Big ships run smoother.** Everyday life aboard takes about half the computing it did. We ran 30 days on a ship of 380 people, before and after, and every single thing came out the same.
+- **The pause at midnight is shorter.** The new day’s sums take about a third less time, and the redraw and the save no longer land in the same instant.
+- Leaving or hiding the page still saves straight away.
+
 ## v0.361.0 — Mutation powers, Flash Doses and more places to fight (Dec 29, 2026)
 - **Mutations are fighting powers now** in away-team fights (Menu → Prototypes → Away team). Anyone on your crew with a level 2 change or higher brings theirs.
   - **Volcanic** throws magma and walks through fire. **Magnetic** hurls crates and yanks guns away. **Bioelectric** stuns by touch, and it jumps to others nearby.
