@@ -1841,11 +1841,13 @@ def seg_fleet(pg, name):
         pg.click('#flchalnew'); pg.wait_for_selector('#cngo'); pg.select_option('#cnstat', 'meals'); pg.click('#cngo'); pg.wait_for_timeout(300)
         if pg.locator('#flchal li').count() < 1: errors.append(f'{name}: the new challenge is not listed')
     else: errors.append(f'{name}: no fleet records card')
+    held = pg.evaluate('!!UI_DEBUG.paused'); pg.evaluate('UI_DEBUG.paused = true')   # time stands still, so nobody eats while we count the gift
     food = pg.evaluate('SIM.S.res.food'); n0 = pg.evaluate('SIM.S.order.length')
     pg.locator('[data-flview]').first.click(); pg.wait_for_selector('#arok'); shot_loc(pg, pg.locator('.sheet'), f'{SHOTS}/{name}_13a_arrivals.png'); pg.click('#arok'); pg.wait_for_timeout(500)
     if pg.evaluate('SIM.S.order.length') != n0 + 2: errors.append(f'{name}: the two crew did not come aboard')
     pg.locator('[data-flok]').first.click(); pg.wait_for_timeout(500)
-    if pg.evaluate('SIM.S.res.food') < food + 24: errors.append(f'{name}: the gift of food did not arrive')
+    if pg.evaluate('SIM.S.res.food') < food + 24: errors.append(f'{name}: the gift of food did not arrive: ' + str([food, pg.evaluate('SIM.S.res.food')]))
+    pg.evaluate(f"UI_DEBUG.paused = {'true' if held else 'false'}")
     # chatter and a gift back
     pg.fill('#flmsgin', 'Hello from the test'); pg.click('#flpost'); pg.wait_for_timeout(700)
     if 'Hello from the test' not in pg.inner_text('#main'): errors.append(f'{name}: the fleet message did not post')
