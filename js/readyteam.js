@@ -6,7 +6,7 @@ const ROLES = ['security', 'medic', 'captain', 'engineer', 'spacewalker'];
 const BASE = { security: u => Math.max(u.sk.aim, u.sk.melee) + 0.35 * Math.min(u.sk.aim, u.sk.melee), medic: u => u.sk.med + 0.2 * u.sk.aim, engineer: u => u.sk.tech + 0.2 * u.sk.aim, spacewalker: u => u.sk.eva + 0.35 * u.sk.aim, captain: u => (u.lead ? 6 + 0.3 * u.sk.aim : -99) };
 const LIKE = { alive: { security: u => u.sk.melee * 1.2 + 0.3 * u.sk.aim }, loud: { security: u => u.sk.aim * 1.2 + 0.2 * u.sk.melee } };
 const PLANS = {
-  balanced: { name: 'Balanced', about: 'One of everything.', roles: ['security', 'medic', 'captain', 'engineer', 'spacewalker'] },
+  balanced: { name: 'Balanced', about: 'One of everything.', roles: ['security', 'medic', 'captain', 'engineer', 'spacewalker'], stun: true },
   alive: { name: 'Take them alive', about: 'Strong hands, cuffs and stun weapons.', roles: ['security', 'medic', 'captain', 'security', 'spacewalker'], stun: true, items: ['flash', 'foam'] },
   loud: { name: 'Go in loud', about: 'The best shots, lethal weapons, and fire.', roles: ['security', 'medic', 'captain', 'security', 'engineer'], stun: false, items: ['ember', 'shock'] },
   mutants: { name: 'Mutants', about: 'Everyone with powers of their own goes first.', roles: ['security', 'medic', 'captain', 'engineer', 'spacewalker'], powers: true } };

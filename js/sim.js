@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.367.0';
+const VERSION = '0.368.0';
 const KIT = (n, f) => root[n] || (typeof require !== 'undefined' ? require(f) : null);   // engine parts kept in their own files; a station's or seed ship's copy of this file uses the page's
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added

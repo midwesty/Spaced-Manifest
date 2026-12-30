@@ -446,7 +446,10 @@ def away_check(pg, name):   # v0.351, second version v0.359: the away team proto
         pg.evaluate("UI_DEBUG.openProtos()"); pg.wait_for_selector('#praw', timeout=8000); before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res, SIM.S.order.map(i => SIM.S.people[i].health)])"); pg.click('#praw'); pg.wait_for_selector('#awstart', timeout=8000)
         ready_check(pg, name); pg.click('[data-rr="job"]'); pg.click('[data-aws="foes:4"]'); pg.wait_for_timeout(200); pg.click('[data-rr="jobdone"]'); pg.click('#awstart'); pg.wait_for_selector('#away #awgo', timeout=12000); pg.wait_for_timeout(1200)
         if not pg.evaluate("!!(UI_DEBUG.awNow && UI_DEBUG.awNow.V)"): errors.append(f'{name}: the away team board has no 3D view')
-        pg.screenshot(path=f'{SHOTS}/{name}_80_away_place.png'); pg.evaluate("UI_DEBUG.awNow.st.speed = 0"); pg.click('#awgo'); pg.wait_for_function(idle, timeout=20000)
+        pg.screenshot(path=f'{SHOTS}/{name}_80_away_place.png')
+        if not pg.evaluate("!!(UI_DEBUG.awNow.V && UI_DEBUG.awNow.V.moves)"): errors.append(f'{name}: nobody comes and goes in away fights (js/awaymoves.js)')
+        if pg.evaluate("(() => { const A = UI_DEBUG.awNow, u = A.B.units.filter(u => u.side === 'us'); let told = 0; A.caption('Critical hit', 'x'); const on = !document.querySelector('#awshot').hidden && !document.querySelector('#awnow').hidden; document.querySelector('#awnow').click(); return on && document.querySelector('#awshot').hidden && A.st.hurry; })()") is not True: errors.append(f'{name}: an action shot has no words, or Show me now does not skip it')
+        pg.evaluate("UI_DEBUG.awNow.st.hurry = false; UI_DEBUG.awNow.V.moves.calmDown(); UI_DEBUG.awNow.st.speed = 0"); pg.click('#awgo'); pg.wait_for_function(idle, timeout=20000)
         for _ in range(9):   # their places first, if they go first
             if pg.evaluate("UI_DEBUG.awNow.B.phase") != 'them': break
             pg.click('#awgo'); pg.wait_for_function(idle, timeout=20000)

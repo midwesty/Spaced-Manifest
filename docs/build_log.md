@@ -1,5 +1,13 @@
 # Build log
 
+## v0.368.0 — Coming, going and action shots (Dec 30, 2026)
+- **Raiders break in.** The hull glows as they cut, the panel blows in, and they climb through one at a time. The second group does the same somewhere else. Your team climbs into their ship the same way, and runs into place on yours.
+- **People leave the way they came,** carrying whoever or whatever they took.
+- **You can see who's carrying what:** a crate in their arms, or a person over the shoulder. Charges sit on the floor and blink, doors slide, and caught raiders kneel, then get walked off at the end.
+- **People pulled into space float outside the hull,** and the rescue line hauls them back in.
+- **Action shots in away fights:** critical hits, rushes that land, a room blowing out, the rescue line, a revive, raiders breaking in, someone getting away, and the last raider. Never while you're choosing. "Show me now" skips ahead, and the Action shots setting turns them off here, at the card tables and at pool.
+- **Heading out:** the team walks out through the airlock when you press Head out.
+
 ## v0.367.0 — The Ready Room (Dec 30, 2026)
 - **The Ready Room** replaces the small away-team pop-up. Whoever is going stands on five pads in front of the airlock, each with a card that says what they do in plain words.
 - **It picks a team for you.** Press Head out if you like it. Or tap Balanced, Take them alive, Go in loud or Mutants, or one of your saved teams.

@@ -9,6 +9,7 @@ node tests/mp_test.js
 node tests/mp_games_test.js
 node tests/battle_test.js
 node tests/away_test.js
+node tests/awaymoves_test.js
 node tests/animals_test.js
 node tests/sim_test.js
 python3 -u tests/browser.py

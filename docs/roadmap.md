@@ -5,7 +5,7 @@ Older scope notes for many of these items are in `archive/roadmap_to_v0.290.md`;
 
 How to keep it short: when something is built, **delete it here** (the build log has it). When something is scoped or held, add one line.
 
-Updated: Dec 28, 2026 (v0.346).
+Updated: Dec 30, 2026 (v0.368).
 
 ## Next
 0. Mat tests v0.300 to v0.305 (herds, splicing, who lives aboard, homes, children), then a tuning pass on his notes: rent and fees, how fast guardians step up, splice odds.
@@ -43,9 +43,10 @@ Flat 2D mode stays as it is.
 ## The endgame batch (stage A greenlit Dec 29, 10:29; stop before boarding)
 Battles in the main game, fleet craft builder, circuits, away teams, the Rift, the outer region, the ancient station and the Eye. What's settled so far is in `decisions.md` (Dec 29).
 - Mockups: `archive/mockups/endgame/` (pictures and their source).
-- **Away teams, second version (scoped Dec 29, waits for GO; before boarding):** the three pushes and rules in `decisions.md` (Dec 29, 22:15 to 22:48).
+- **Away teams:** built through v0.368 (new turns, roles, powers, the Ready Room, coming and going, action shots). Waiting for Mat's test before boarding.
+- **Boarding, scoped with Mat Dec 30 (needs his GO):** lead the fight yourself, or let the team handle it (a real fight with the same people, gear and odds, with a report you can watch), or hand over partway. Playing pays more from what you do; the main result is the same. When raiders board us: the On call team plus anyone already in that part of the ship. The mission sets where, how many and why; difficulty is a setting; the full setup lives on in the training room. Teams of five for now. Details in `decisions.md`, Dec 30.
 - Later: AutoMachs and pets on away teams.
-- **Order.** A is built (v0.347 to v0.355) and waits for Mat's verdict on the away-team prototype. B, next, after that verdict: boarding both ways, stakes. C: the anomaly and relics, Rift Drive, the barrier and Shallows, four pockets, STOP. D: the station, the Ark wreck, sections and Echoes, grafting at home, the Deep Reach, STOP. E: the Eye, deep runs. Then films, circuits.
+- **Order.** A is built (v0.347 to v0.368) and waits for Mat's verdict on away teams. B, next, after that verdict: boarding both ways, stakes. C: the anomaly and relics, Rift Drive, the barrier and Shallows, four pockets, STOP. D: the station, the Ark wreck, sections and Echoes, grafting at home, the Deep Reach, STOP. E: the Eye, deep runs. Then films, circuits.
 
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
 For a night when Mat can't test or scope: many small versions in a row, each tested. Two bodies of work:
