@@ -69,6 +69,10 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 07:14 (two ways out there; still HOLDING)
+- **His picture, confirmed:** two routes. Over the barrier in normal space (map, relays, 12-hour crossing), for the Gale and any ship of ours with a Rift Drive. Through the Rift, both ways between Landfall and the Hollow, for the Gale and other ships we can take the helm of that have a Rift Drive. The Ark's descendants trade in the Shallows but can't cross.
+- *Claude's details, his to change:* the tunnel opens end to end once all four pockets are cleared, and takes 6 hours; seed ships and flying headquarters build the Drive as a room, like the Gale; freighters and gunships use the part and go over the barrier only; stations stay on their side. Until Mark V, the Hollow is reached and left only by the tunnel. The Deep Reach has no trade until the station is restored, then a little traffic at the Hollow.
+
 ### Dec 31, 2026, 07:08 (Rift, stage C scope agreed; still HOLDING for his GO)
 - **Yes:** scanning the Rift up close starts the story; crossing the barrier takes 12 hours, hops on one side stay 6; freighters and gunships can fit a Rift Drive after pocket 1. The four mockups are approved. The Rift looks different enough from friends' portals.
 - **Sounds:** Claude makes the six pillar notes; Mat may drop in his own files later (leave a place for them).
