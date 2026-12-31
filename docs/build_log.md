@@ -1,5 +1,12 @@
 # Build log
 
+## v0.369.0 — Seed ships that last, and relays (Dec 30, 2026)
+- **Founding a colony never costs the seed ship.** Before, if everyone went down, the empty ship was counted as lost and deleted. Now it waits in orbit, safe, for as long as you like.
+- **A seed ship can be used again.** When our ship is in the same system, Colonies → Seed ships has Bring alongside. Send people and supplies over, and launch it again.
+- **Seed ships and flying headquarters are relay points only with a relay array on the hull,** like our own ship. Stations still are one by themselves.
+- **A permanent relay can be built where only a ship is acting as one,** by our ship, a settlement or a relay pod. The star map says when a relay point is only there while a ship is parked.
+- **Break up says exactly what you get and what you lose,** and that you never need to do it to found a colony.
+
 ## v0.368.0 — Coming, going and action shots (Dec 30, 2026)
 - **Raiders break in.** The hull glows as they cut, the panel blows in, and they climb through one at a time. The second group does the same somewhere else. Your team climbs into their ship the same way, and runs into place on yours.
 - **People leave the way they came,** carrying whoever or whatever they took.

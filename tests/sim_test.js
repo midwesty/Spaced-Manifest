@@ -3760,6 +3760,16 @@ SIM.advance(1440 * 2); sane(SIM.S);
   X.S.map.here = H.S.map.here; ok(H.seedRejoinWhy(r.id, X.S.map.here) === '' && X.seedComeAlong('Gale', H.S.map.here) === '' && H.seedRejoin(r.id, X.S.map.here) === '', 'comes back alongside');
   ok(X.S.seedShip.alongside && !X.S.seedShip.voyage && H.S.seedYard && H.S.seedYard.alongside === r.id && /alongside/.test(H.seedRejoinWhy(r.id, X.S.map.here)), 'riding alongside again; only one at a time');
   { const sp = H.leaseSpotsAll ? true : false; ok(sp, 'leaseSpotsAll exported'); }
+  // v0.369: founding never costs the ship; relay arrays; a real relay where only a ship is parked
+  X.S.seedShip.alongside = null; X.S.colonies = [{ id: 'colNew', name: 'New Leaf', sys: X.S.map.here, res: {}, buildings: [] }]; for (const id of X.S.order) { const p = X.S.people[id]; if (!p.isCaptain) { p.state = 'colony'; p.colony = 'colNew'; } }
+  const pk = X.seedHandover(); ok(pk && pk.people.length >= 12 && X.seedWaiting(), 'everyone went down: the empty ship waits in orbit'); H.S.seedYard = null;
+  ok(H.adoptSeedColony(pk) === '' && !H.S.seedShips.find(x => x.id === r.id).gone, 'home gets the colony and keeps the ship');
+  ok(H.seedRejoinWhy(r.id, X.S.map.here) === '' && X.seedComeAlong('Gale', H.S.map.here) === '' && H.seedRejoin(r.id, X.S.map.here) === '' && !X.S.seedShip.founded && X.S.seedShip.before.includes('colNew') && !X.seedWaiting(), 'and it can ride alongside again');
+  ok(/at least one awake/.test(X.seedReadyWhy()), 'it needs people before it goes again'); ok(X.seedBreakGives().metals === 360 && X.seedBreakGives().parts === 160 && X.seedBreakGives().silicates === 80, 'what breaking it up gives');
+  const at = H.S.map.here; H.S.relays = []; H.S.localSt = { [r.id]: { kind: 'seed', name: 'Sprout', sys: at } }; ok(!H.relayPoints()[at], 'a seed ship isn’t a relay point by itself');
+  H.S.localSt[r.id].relay = true; ok(H.relayPoints()[at] === 'the Sprout' && !H.fixedRelays()[at], 'with an array it is, while it’s parked'); Object.assign(H.S.res, { metals: 9000, parts: 9000, silicates: 9000 });
+  ok(H.canBuildRelay() === '', 'and a permanent relay can still be built: ' + H.canBuildRelay()); H.S.localSt.hqg = { kind: 'hq', ground: true, name: 'Office', sys: at }; ok(/already/.test(H.canBuildRelay()), 'a ground headquarters still counts as before'); H.S.localSt.hqg.ground = false; ok(H.canBuildRelay() === '' , 'a flying one needs its own array'); H.S.localSt = { s1: { name: 'Hub', sys: at } }; ok(/station Hub/.test(H.canBuildRelay()), 'stations are relay points by themselves'); H.S.localSt = {};
+  { const sp = (() => { for (let d = 0; d < X.S.decks.length; d++) for (const f of ['top', 'bottom']) for (let y = 0; y < X.S.decks[d].h; y++) for (let x = 0; x < X.S.decks[d].w; x++) if (/^$|Need|enough|more/.test(X.canMount('relay_array', d, x, y, f))) return true; return false; })(); ok(sp, 'a relay array fits on a seed ship'); }
 }
 // ---- 163. v0.163: attacking a raider we hailed ----
 {

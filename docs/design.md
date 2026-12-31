@@ -359,6 +359,8 @@ No good/evil meter. Who likes you depends on who you've helped or hurt, where, a
 
 ### Seed ship states (decided Dec 16, 2026, v0.162)
 - Riding alongside: follows the Gale everywhere, drawn at a set distance off our side (not in the docking bay), people and supplies cross at once. No separate "docked" state: alongside does that job without using a bay.
+- **v0.369: founding never costs the ship.** `seedShip.founded` is set at the handover; with nobody left aboard `seedWaiting()` is true and its clock stands still. `seedsTick` only counts a ship as lost if it died before founding. Coming alongside moves `founded` into `seedShip.before` so it can go again.
+- **v0.369: relay points.** `relayPoints()` is everything you can hop to; `fixedRelays()` leaves out ships parked with a relay array (ours by `localSt[id].relay`, fleetmates by `info.rsh`), so a real relay can still be built there. Seed ships and flying headquarters need `relay_array` on the hull; stations and ground headquarters count by themselves.
 - Launched: a vessel of its own, flown from its helm. In the Gale's system it can come back alongside (only one seed ship alongside or in the bay at a time). Docking with fleet ships happens from the Gale's helm only, for now.
 
 ### Fronts as built (v0.165, part 1)

@@ -886,7 +886,7 @@
    "id": "panel:seedships",
    "cat": "colonies",
    "title": "Seed ships",
-   "text": "Build a seed ship in the docking bay, then load it: a few awake crew to fly it, up to 16 sleepers, and supplies from your stores. It needs at least 12 people aboard. It flies at about the Gale’s pace as its own little ship: take its helm from 🚢 Vessels. It can’t grow, so build carefully inside the space it has. It can pick up people on the way. When it founds a colony, the colony is yours. If the colony dies, everyone back home feels it. Break it up at one of your colonies to get its people, stores and part of its cost back.",
+   "text": "Build a seed ship in the docking bay, then load it: a few awake crew to fly it, up to 16 sleepers, and supplies from your stores. It needs at least 12 people aboard. It flies at about the Gale’s pace as its own little ship: take its helm from 🚢 Vessels. It can’t grow, so build carefully inside the space it has. It can pick up people on the way. When it founds a colony, the colony is yours and the ship waits in orbit, even if everyone went down: bring it back alongside when you're there, load it up and send it again. If the colony dies, everyone back home feels it. If you'd rather have the materials, its helm can break it up at one of your colonies. A relay array on its hull makes it a relay point wherever it's parked.",
    "go": {
     "tab": "missions",
     "sub": "colonies"
@@ -1274,6 +1274,12 @@
    "title": "Attacking a raider",
    "text": "A raider you hail won't talk, but you can take the fight to it: Attack them opens Battle stations against that ship (sometimes with a wingmate). It counts as one of the day's fights. Win and it's gone from the system for good, and a disabled ship stays behind as a prize. Lose or break off and it's still out there.",
    "_placeholder": true
+  },
+  {
+   "id": "panel:seedorbit",
+   "cat": "colonies",
+   "title": "The seed ship is still yours",
+   "text": "Founding a colony never costs the seed ship. It waits in orbit, safe, even with nobody aboard. When our own ship is in the system, Colonies → Seed ships has Bring alongside: send people and supplies over and it can go again. Mount a relay array on its hull and it's also a relay point wherever it's parked."
   },
   {
    "id": "panel:comealong",
