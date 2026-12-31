@@ -159,6 +159,11 @@ How to keep it:
 - **Nobody should have to pick again because a friend was faster.** *Why:* it rewards rushing and knowing the game already, and punishes thinking. *Doubts:* the Dec 29, 22:48 rule (a friend's move spoils yours, you pick again).
 - *Claude's proposal, waiting for his yes:* friends never act at the same moment. Turns alternate between players in a rolled order, and you plan yours while the other plays; a ready plan runs by itself when your turn comes, and if the fight has changed you simply choose on your own turn. Works in both orders, Two waves and Mixed.
 
+### Dec 30, 2026, 19:51 (LOCKED IN except friend turns; still HOLDING)
+- **Everything else in the six pushes is locked in:** seed ships and relays; his notes and the colors; raiders board you; you board them; rewards and Flash Doses; friends. Only how friends take turns is open.
+- He doesn't want multiplayer timing reworked over and over, and asked why friends would play at the same time at all, and how this differs from racing and ship battles.
+- *Claude's simplified proposal, waiting for his yes:* the solo turn order, unchanged. Our places are dealt out evenly between players, one person acts at a time (the way fleet ship battles already work), and you can plan yours while you wait. A plan reserves nothing. *Withdrawn:* Two waves and the lobby choice, since neither saves time once turns are strict.
+
 ### Dec 30, 2026, 18:10 (LOCKED IN: first version of the next batch; still HOLDING while Mat tests)
 - **Seed ships:** founding a colony never costs the ship, even if everyone goes down (it waits in orbit for a crew); it can ride alongside again after founding; it needs the exterior relay array to be a relay point, and so do flying headquarters ships; stations stay automatic; a permanent relay can be built where a parked ship is the only relay point; Break up stays, with wording that lists what you get and lose. Turning a ship into an advanced settlement is on the roadmap.
 - **No free array for ships already parked.** *Why:* the only seed ship in the game is Mat's, and he'll mount one himself. *Replaced:* Claude's suggestion to grant it.
