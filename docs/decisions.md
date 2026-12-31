@@ -69,6 +69,11 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 07:08 (Rift, stage C scope agreed; still HOLDING for his GO)
+- **Yes:** scanning the Rift up close starts the story; crossing the barrier takes 12 hours, hops on one side stay 6; freighters and gunships can fit a Rift Drive after pocket 1. The four mockups are approved. The Rift looks different enough from friends' portals.
+- **Sounds:** Claude makes the six pillar notes; Mat may drop in his own files later (leave a place for them).
+- *Claude's answer on traders, his to change:* trader ships from the home cluster never cross and none fly around out there. Raiders do. The small people descended from Ark crew live out there and trade at their own place, so the Shallows aren't without trade.
+
 ### Dec 31, 2026, 06:59 (Rift scoping; still HOLDING)
 - **Every game has the sleeping Rift in its Landfall system,** acting like a planet: it orbits, and players can fly to it.
 - **Losing a pocket: yes to Claude's answer.** The Rift throws you back to Landfall with damage and injuries; the difficulty setting decides the rest; cleared pockets stay cleared.
