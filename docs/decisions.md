@@ -69,6 +69,10 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 07:31 (every ship moves on in the tunnel; HOLDING for his GO)
+- **Stations and seed ships move on 6 hours in the tunnel even if they're set to wait.** *Why:* the Gale isn't paused, so the rest of the fleet shouldn't be; being out of touch is the catch. *Replaces* Claude's 07:27 "ones set to wait stay waiting". Outside the tunnel their settings work as now; he likes that nothing happens when his game isn't running.
+- *Claude's addition:* they go back to their own setting on arrival. A station a friend has the helm of runs on the friend's game and isn't touched.
+
 ### Dec 31, 2026, 07:27 (pushes 1 to 4 locked in; six hours in the tunnel; HOLDING for his GO)
 - **Pushes 1 to 4 locked in; "everything else sounds really good"** (barrier events, the Mark V rule, the 07:22 proposals).
 - **The tunnel is seconds for the people aboard and 6 hours for everyone else in our fleet.** On arrival, what we missed is in the log or Needs you; some things will be over, such as a raid we weren't there to help with.
