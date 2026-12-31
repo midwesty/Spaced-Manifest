@@ -9,22 +9,126 @@
  "gapDays": 6,
  "maxTaken": 2,
  "bystanders": 3,
- "foes": { "_about": "how many come: [their strength over ours, raiders, second group]. pod: the small one that slips past even when we win", "by": [[0, 4, 0], [1.25, 5, 0], [1.6, 5, 2], [2.2, 6, 3]], "pod": 3, "podOdds": 0.12, "most": 8 },
- "match": { "_about": "raiders partly keep up with how good our team is: their aim and fists move by share of the difference from 'par', between min and max", "par": 3, "share": 0.4, "min": -1, "max": 2 },
+ "foes": {
+  "_about": "how many come: [their strength over ours, raiders, second group]. pod: the small one that slips past even when we win",
+  "by": [
+   [
+    0,
+    4,
+    0
+   ],
+   [
+    1.25,
+    5,
+    0
+   ],
+   [
+    1.6,
+    5,
+    2
+   ],
+   [
+    2.2,
+    6,
+    3
+   ]
+  ],
+  "pod": 3,
+  "podOdds": 0.12,
+  "most": 8
+ },
+ "match": {
+  "_about": "raiders partly keep up with how good our team is: their aim and fists move by share of the difference from 'par', between min and max",
+  "par": 3,
+  "share": 0.4,
+  "min": -1,
+  "max": 2
+ },
  "noBlow": {
   "_about": "rooms that can't be blown out into space, and why. sleepers, animals and children are also checked by who is really in the room",
-  "types": { "husbandry": "There are animals in here.", "aviary": "There are animals in here.", "xeno_lab": "There are animals in here.", "habitat": "Someone lives in here.", "nursery": "This is the nursery.", "schoolroom": "This is the schoolroom.", "cloning_lab": "Someone could be growing in here.", "aquaculture": "There are animals in here." },
+  "types": {
+   "husbandry": "There are animals in here.",
+   "aviary": "There are animals in here.",
+   "xeno_lab": "There are animals in here.",
+   "habitat": "Someone lives in here.",
+   "nursery": "This is the nursery.",
+   "schoolroom": "This is the schoolroom.",
+   "cloning_lab": "Someone could be growing in here.",
+   "aquaculture": "There are animals in here."
+  },
   "sleepers": "People are asleep in here.",
   "children": "Children live in here."
  },
- "ask2": { "bridge": "the bridge", "reactor": "the reactor", "ai_core": "CAM’s own room" },
- "blown": { "_about": "what a room blown out into space costs besides repairs: a share of these stores", "stores": { "cargo_hold": { "metals": 0.06, "parts": 0.06 }, "quartermaster": { "food": 0.05, "metals": 0.04, "parts": 0.04 }, "commissary": { "food": 0.08 }, "galley": { "food": 0.05 }, "medbay": { "medicine": 0.1 }, "hydroponics": { "food": 0.04 }, "workshop": { "parts": 0.05 }, "lab": { "research": 0.03 } } },
- "wear": { "thing": 12, "lost": 20, "lostRooms": 2 },
- "hurt": { "_about": "health lost: whole = losing all your health in the fight; down = where someone who went down ends up", "whole": 45, "down": 28, "floor": 15 },
- "missing": { "_about": "Standard: lost in space with a few days to find them. day: the chance each day they're found; search: added once a day by sending someone out, plus per point of flying or spacewalking skill", "days": 3, "day": 0.25, "search": 0.35, "perSkill": 0.05 },
- "ransom": [220, 420],
- "xp": { "fight": 5, "won": 3, "role": 4 },
- "win": { "parts": [4, 10] },
+ "ask2": {
+  "bridge": "the bridge",
+  "reactor": "the reactor",
+  "ai_core": "CAM’s own room"
+ },
+ "blown": {
+  "_about": "what a room blown out into space costs besides repairs: a share of these stores",
+  "stores": {
+   "cargo_hold": {
+    "metals": 0.06,
+    "parts": 0.06
+   },
+   "quartermaster": {
+    "food": 0.05,
+    "metals": 0.04,
+    "parts": 0.04
+   },
+   "commissary": {
+    "food": 0.08
+   },
+   "galley": {
+    "food": 0.05
+   },
+   "medbay": {
+    "medicine": 0.1
+   },
+   "hydroponics": {
+    "food": 0.04
+   },
+   "workshop": {
+    "parts": 0.05
+   },
+   "lab": {
+    "research": 0.03
+   }
+  }
+ },
+ "wear": {
+  "thing": 12,
+  "lost": 20,
+  "lostRooms": 2
+ },
+ "hurt": {
+  "_about": "health lost: whole = losing all your health in the fight; down = where someone who went down ends up",
+  "whole": 45,
+  "down": 28,
+  "floor": 15
+ },
+ "missing": {
+  "_about": "Standard: lost in space with a few days to find them. day: the chance each day they're found; search: added once a day by sending someone out, plus per point of flying or spacewalking skill",
+  "days": 3,
+  "day": 0.25,
+  "search": 0.35,
+  "perSkill": 0.05
+ },
+ "ransom": [
+  220,
+  420
+ ],
+ "xp": {
+  "fight": 5,
+  "won": 3,
+  "role": 4
+ },
+ "win": {
+  "parts": [
+   4,
+   10
+  ]
+ },
  "reports": 6,
  "words": {
   "raid": "They beat our guns. Raiders are coming aboard.",
@@ -32,5 +136,148 @@
   "witness": "They turned on us, and they’re coming aboard.",
   "hunter": "The bounty hunter’s crew is coming aboard to collect.",
   "pod": "We beat them, but a small pod slipped past in the confusion. Three raiders are cutting in."
+ },
+ "foot": {
+  "_about": "v0.372: missions that end in a fight on foot. where: decks from away.json maps. at: how far through the mission it happens (1 = as it ends). odds: a well-planned mission meets fewer raiders and no second group. goal: what we came for",
+  "oddsFoes": [
+   [
+    70,
+    -1
+   ],
+   [
+    45,
+    0
+   ],
+   [
+    0,
+    1
+   ]
+  ],
+  "waveUnder": 45,
+  "most": 7,
+  "least": 3,
+  "blownCut": 0.12,
+  "cozyLeft": 2,
+  "kinds": {
+   "board": {
+    "where": [
+     "raider"
+    ],
+    "big": [
+     "raider",
+     "liner"
+    ],
+    "at": 1,
+    "foes": 4,
+    "title": "We’re at their airlock",
+    "place": "Aboard the {name}",
+    "why": "The {name} is dead in space, but her crew aren’t giving up.",
+    "brief": "Get aboard the {name} and take her bridge. She’s ours if we do.",
+    "goal": {
+     "say": "Take the bridge",
+     "rooms": [
+      "bridge"
+     ]
+    }
+   },
+   "raider_base": {
+    "where": [
+     "rig",
+     "post"
+    ],
+    "at": 0.5,
+    "foes": 6,
+    "title": "The raider base",
+    "place": "The raider base",
+    "why": "The team is outside the raiders’ base.",
+    "brief": "Get in, reach their reactor and shut the place down.",
+    "goal": {
+     "say": "Shut down the reactor",
+     "rooms": [
+      "reactor",
+      "bridge"
+     ]
+    }
+   },
+   "track_raiders": {
+    "where": [
+     "hulk",
+     "post",
+     "raider"
+    ],
+    "at": 0.5,
+    "foes": 5,
+    "title": "We found them",
+    "place": "Where the trail ends",
+    "why": "The trail ended here, and what they took from us is inside.",
+    "brief": "What they took is in there. Get to it and get out.",
+    "goal": {
+     "say": "Take our things back",
+     "rooms": [
+      "cargo_hold",
+      "quartermaster",
+      "strongroom",
+      "bridge"
+     ]
+    }
+   },
+   "breakout": {
+    "where": [
+     "post"
+    ],
+    "at": 0.5,
+    "foes": 5,
+    "title": "We’re in position",
+    "place": "Where they’re holding {who}",
+    "why": "The team is outside, and {who} is somewhere in there.",
+    "brief": "Reach the cells and get {who} out. The guards are only doing a job, so stun them if you can.",
+    "goal": {
+     "say": "Free {who}",
+     "rooms": [
+      "brig",
+      "bridge"
+     ]
+    },
+    "word": "guard",
+    "letGo": true
+   },
+   "rescue": {
+    "where": [
+     "post",
+     "rig"
+    ],
+    "at": 1,
+    "foes": 5,
+    "title": "The raiders’ camp",
+    "place": "The raiders’ camp",
+    "why": "We’re in orbit over the camp where they’re holding {who}.",
+    "brief": "Get to where they’re holding {who} and bring them home.",
+    "goal": {
+     "say": "Free {who}",
+     "rooms": [
+      "brig",
+      "quarters",
+      "bridge"
+     ]
+    }
+   },
+   "trap": {
+    "where": [
+     "hulk"
+    ],
+    "at": 1,
+    "foes": 4,
+    "title": "It was a trap",
+    "place": "Inside the wreck",
+    "why": "There was nobody to save. Raiders were waiting inside the wreck, and our people are already aboard.",
+    "brief": "Fight through to the bridge, wake the airlock controls and get everyone out.",
+    "goal": {
+     "say": "Open the airlocks",
+     "rooms": [
+      "bridge"
+     ]
+    }
+   }
+  }
  }
 }

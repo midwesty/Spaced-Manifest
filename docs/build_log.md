@@ -1,5 +1,15 @@
 # Build log
 
+## v0.372.0 — We board them (Dec 30, 2026)
+- **You board them.** Boarding a disabled ship, assaulting a raider base, tracking raiders and breaking someone out all end in a fight on foot now, with the people you sent. Time waits when they get there: lead it, or let the team handle it.
+- **Go and get our people back.** When raiders are holding someone, from our ship or from a settlement, fly to their camp and storm it on foot. You can call it off before you go in, and try again if it fails.
+- **A distress call can be a trap for real:** the rescue team is already inside the wreck, and has to fight its way out.
+- **Planning matters.** Better odds when you plan a mission mean fewer raiders waiting, and no second group.
+- **Each has its own place and its own aim,** such as freeing someone from the cells or taking back what was stolen.
+- **If it goes badly,** the team comes home hurt. Anyone left behind is held by raiders, and you can go after them. On Cozy that's two people at most.
+- **Blowing rooms out into space over there** means less to bring home.
+- **Prisoners are the raiders you caught,** plus anyone aboard who gave up.
+
 ## v0.371.0 — Raiders come aboard (Dec 30, 2026)
 - **Raiders come aboard.** When a raid beats our guns, they no longer just take supplies and leave: they cut their way in, and it's a real fight on our own deck with our own people. The same goes when you take command and lose, when you step in for someone and it goes wrong, and when a bounty hunter wins. Now and then a pod of three slips past even when we win.
 - **Time stops while you decide.** Lead the defense, or let the team handle it. The team plays the same fight with the same people and the same risks. Leave partway and you can come back later, even after closing the game, or let the team finish it.

@@ -1288,6 +1288,12 @@
    "text": "When raiders beat our guns, they don't just take supplies any more: they come aboard, and time stops while you decide. Lead the defense and you pick who fights, on our own deck, with whoever is really in that part of the ship. Or let the team handle it: the same fight, with the same risks. You can hand it over partway, or leave and come back. They can take some supplies and up to two people, and rooms can be damaged. They never take the ship or the captain. People on call are first in line. Turn it off in Settings, Game."
   },
   {
+   "id": "panel:awayreal",
+   "cat": "missions",
+   "title": "The team is there",
+   "text": "Boarding a disabled ship, hitting a raider base, following raiders, breaking someone out and storming the camp where our people are held all end in a fight on foot. Time waits when the team gets there. Lead it, or let the team handle it. Only the people you sent can fight, so pick them well: better odds when you plan mean fewer raiders waiting. If it goes badly, anyone left behind is held by raiders and you can go after them. Blowing out rooms over there means less to bring home."
+  },
+  {
    "id": "panel:awayback",
    "cat": "missions",
    "title": "Getting people back",
