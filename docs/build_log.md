@@ -1,5 +1,12 @@
 # Build log
 
+## v0.373.0 — Flash Doses, and what a fight earns (Dec 30, 2026)
+- **Flash Doses are made in the Mutation Lab.** Pick a mutation we've seen, on a person or an animal, and press Make one. It takes exotics, a lab slot and a day or two. Crew → Mutations has them, with a link from the lab's own card.
+- **Keep some on hand.** Set how many of each, and the lab restocks them by itself when a slot is free.
+- **Hand them out in the Ready Room.** Any that aren't used come back. Whoever takes one is worn out for a couple of days, and nothing about it is permanent.
+- **Leading a fight yourself earns more:** extra parts and metals for nobody going down, catching raiders alive, losing no supplies, being quick and leaving the place in one piece. Hand it over partway and you get half. The main result is the same either way.
+- **People get better at what they actually did out there.** Shooting, treating someone, taking a terminal, hauling someone in: each teaches its own skill, and more when you're leading.
+
 ## v0.372.0 — We board them (Dec 30, 2026)
 - **You board them.** Boarding a disabled ship, assaulting a raider base, tracking raiders and breaking someone out all end in a fight on foot now, with the people you sent. Time waits when they get there: lead it, or let the team handle it.
 - **Go and get our people back.** When raiders are holding someone, from our ship or from a settlement, fly to their camp and storm it on foot. You can call it off before you go in, and try again if it fails.

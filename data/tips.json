@@ -1288,6 +1288,12 @@
    "text": "When raiders beat our guns, they don't just take supplies any more: they come aboard, and time stops while you decide. Lead the defense and you pick who fights, on our own deck, with whoever is really in that part of the ship. Or let the team handle it: the same fight, with the same risks. You can hand it over partway, or leave and come back. They can take some supplies and up to two people, and rooms can be damaged. They never take the ship or the captain. People on call are first in line. Turn it off in Settings, Game."
   },
   {
+   "id": "panel:flash",
+   "cat": "crew",
+   "title": "Flash Doses",
+   "text": "A Flash Dose is a mutation that lasts one fight. The Mutation Lab can make any kind we've seen, on a person or an animal, out of exotics. Make one now, or set how many to keep on hand and the lab restocks them by itself when a slot is free. Hand them out in the Ready Room. One that isn't used comes back. Whoever takes one is worn out for a couple of days, and nothing about it is permanent."
+  },
+  {
    "id": "panel:awayreal",
    "cat": "missions",
    "title": "The team is there",

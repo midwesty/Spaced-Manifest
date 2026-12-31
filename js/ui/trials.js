@@ -2,6 +2,7 @@
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
 import { D, S, UI, esc, focusSel, nameFor, pic, renderAll, renderMain, tip, toast } from '../ui.js';
 import { bodySVG, expChip, strainChip } from './art.js';
+import { flashHTML } from './doses.js';
 import { monsterCount, monstersHTML, wireMonsters } from './monsters.js';
 export { mutAttention, perkText, viewMutations };
 const lbl = (list, id) => (list.find(x => x.id === id) || {}).label || id, missionName = id => lbl(Array.isArray(D.missions) ? D.missions : D.missions.missions || [], id).toLowerCase(), skillName = id => lbl(D.skills, id).toLowerCase(), typ = t => D.exposures.types.find(x => x.id === t) || {}, zon = z => D.exposures.zones.find(x => x.id === z) || {}, sig = v => (v > 0 ? '+' : '−') + Math.abs(v), andList = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
@@ -35,7 +36,7 @@ function trialsHTML() {
       <h4 style="margin:8px 0 4px">Signed up (${L.length})</h4><div class="muvols">${L.map(p => subjectCard(p, V, p.trialRest && S.t < p.trialRest ? 'resting' : (p.trials || 0) ? (p.trials || 0) + ' doses so far' : 'first time')).join('')}${cap && cap.state === 'active' ? subjectCard(cap, V, 'the captain') : ''}</div>${L.length ? '' : '<p class="muted small" style="margin:4px 0">Nobody has signed up yet. Look again in a few days, raise the pay, or go first yourself.</p>'}` : ''}
     ${on && T.brig().length ? `<h4 style="margin:8px 0 4px">In the brig (${T.brig().length})</h4><div class="muvols">${T.brig().map(p => subjectCard(p, V, T.prisoner(p.id) ? 'captured raider' : 'our own')).join('')}</div>` : ''}${on ? planHTML() : ''}</section>`; }
 const mutAttention = () => monsterCount() > 0;
-function viewMutations(m) { if (!SIM.trials || !D.life.trials) { m.innerHTML = ''; return; } m.innerHTML = `<h2 class="sr-only">Mutations</h2><div class="mugrid"><div>${monstersHTML()}${trialsHTML()}</div><div>${peopleHTML()}</div></div>`; wireMutations(m); }
+function viewMutations(m) { if (!SIM.trials || !D.life.trials) { m.innerHTML = ''; return; } m.innerHTML = `<h2 class="sr-only">Mutations</h2><div class="mugrid"><div>${monstersHTML()}${trialsHTML()}${flashHTML()}</div><div>${peopleHTML()}</div></div>`; wireMutations(m); }
 function wireMutations(m) {
   wireMonsters(m); const V = MU(), T = SIM.trials, on = (s, ev, f) => { const x = m.querySelector(s); if (x) x[ev] = f; };
   m.querySelectorAll('[data-muf]').forEach(b => b.onclick = () => { V.f = b.dataset.muf; renderMain(); focusSel(`[data-muf="${V.f}"]`); }); on('#mugood', 'onchange', e => { V.good = e.target.value; renderMain(); focusSel('#mugood'); }); on('#mumore', 'onclick', () => { V.more = true; renderMain(); });

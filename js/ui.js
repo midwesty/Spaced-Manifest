@@ -7,6 +7,7 @@ import { amBuildOf, amCardRowsHTML, amSVG, amStatBars, initAutomachs, viewAutoma
 import { awayCards, awayPrefHTML, awayTodo, boardBar, boardWatch, campGo, wireAway } from './ui/boarding.js';
 import { initChart, peopleRows } from './ui/chart.js';
 import { cmdBar, cmdPrefHTML, cmdWatch, hazardCmdHTML, squadHTML, wireCmd, wireSquad } from './ui/command.js';
+import { flashLink } from './ui/doses.js';
 import { elsewhereOn, openElsewhere } from './ui/elsewhere.js';
 import { gamesInfo, gamesMail, gamesSync, openFleetGames } from './ui/fleetgames.js';
 import { captureHint, initHerdInfo } from './ui/herdinfo.js';
@@ -4827,7 +4828,7 @@ function roomExtra(r) {   // v0.87: honest coverage for shared duties, the brig'
     return `<p style="font-size:.9rem">${gd ? gd + ' guard' + (gd > 1 ? 's' : '') + ' covering every brig' : '<span class="bad">No guard on duty: prisoners can escape</span>'} · ${ps.length} of ${cap} cells in use.</p>
      <h3>Prisoners</h3>${ps.length ? '<ul class="plain">' + ps.map(x => `<li><span>${esc(x.name.first + ' ' + x.name.last)} <span class="muted" style="font-size:.85rem">· ${esc(x.mood)} · from the ${esc(x.from || 'raiders')}</span></span>${x.mood === 'willing' ? `<button class="btn small" data-rpris="${esc(x.id)}|join">Welcome aboard</button>` : ''}</li>`).join('') + '</ul><p class="muted" style="font-size:.85rem">More options in Crew → Authority → Prisoners.</p>' : '<p class="muted">Empty.</p>'}`; }
   if (r.type === 'robotics_bay') { const R = SIM.automachs(), J = S.amJobs || []; return `<h3>AutoMachs</h3><p>${R.length} built · ${J.length} being built · ${SIM.amCap()} places in all.</p><button class="btn small primary" id="ramopen">🤖 Build and manage AutoMachs</button>`; }
-  if (SIM.labs && ['husbandry', 'aquaculture', 'aviary', 'xeno_lab', 'mutation_lab'].includes(r.type)) return labLineHTML(r.type) + (r.type === 'mutation_lab' ? '<p class="muted small">People can volunteer too: Crew → Mutations.</p>' : '');
+  if (SIM.labs && ['husbandry', 'aquaculture', 'aviary', 'xeno_lab', 'mutation_lab'].includes(r.type)) return labLineHTML(r.type) + (r.type === 'mutation_lab' ? '<p class="muted small">People can volunteer too: Crew → Mutations.</p>' + flashLink('Make Flash Doses') : '');
   if (r.type === 'cloning_lab') { const J = S.cloneJobs || [];
     return `${labLineHTML('cloning_lab')}<h3>Tanks</h3>${J.length ? '<ul class="plain">' + J.map(j => `<li><span>${esc(j.label)}</span><span class="muted">${j.queued ? 'waiting for a tank' : Math.max(0, Math.ceil((j.done - S.t) / SIM.DAY)) + ' days left' + (j.start != null ? ' · ' + Math.min(99, Math.round((S.t - j.start) / Math.max(1, j.done - j.start) * 100)) + '%' : '')}</span></li>`).join('') + '</ul>' : '<p class="muted">Nothing growing.</p>'}<button class="btn small" id="rclone">🧬 Clone from the gene vault…</button>${D.life && D.life.splice ? ` <button class="btn small" data-tankfor="">👶 Gestation tank: grow a child from two people…</button>${SIM.gestTanks() ? '' : `<p class="muted small" style="margin:4px 0 0">The tank comes with Mk ${D.life.splice.mk} of this lab.</p>`}` : ''}`; }
   return '';

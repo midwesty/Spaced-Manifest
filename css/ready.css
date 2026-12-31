@@ -25,3 +25,6 @@
 /* v0.368: heading out */
 #ready.going .rrbody, #ready.going .rrtop { opacity: 0; pointer-events: none; transition: opacity .25s; } #ready.going .rrbody > * { pointer-events: none; } #ready.going .rrgo { width: auto; } #ready.going .rrgo .btn { width: auto; min-height: 42px; font-size: 15.5px; background: #1b212c; color: #f3ead8; border-color: #ffffff40; }
 @media (max-width: 760px) { #ready.going .rrbody { display: none; } #ready.going .rrstage { flex: 1 1 auto; } }
+
+/* v0.373: Flash Doses, on Crew → Mutations */
+.fllist { display: grid; gap: 2px; } .flrow { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line, #ffffff22); flex-wrap: wrap; } .flic { font-size: 26px; width: 34px; text-align: center; } .fltx { flex: 1 1 210px; min-width: 0; } .flhave { font-size: .85rem; color: #aeb4bf; margin-left: 4px; } .flhave.on { color: #c49aff; font-weight: 700; } .flbt { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .flwant { display: inline-flex; gap: 6px; align-items: center; } .flwant b { min-width: 1.2em; text-align: center; }

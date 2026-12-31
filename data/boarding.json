@@ -279,5 +279,118 @@
     }
    }
   }
+ },
+ "flash": {
+  "_about": "v0.373: Flash Doses. cost and days for one; aloneMul: how much longer with nobody working in the lab; max: how many of each kind will keep; worn: how long the taker needs, and the health it costs",
+  "cost": {
+   "exotics": 2,
+   "chemicals": 4,
+   "medicine": 1
+  },
+  "days": 1.5,
+  "aloneMul": 2,
+  "max": 5,
+  "wornDays": 2,
+  "wornHealth": 10
+ },
+ "earn": {
+  "_about": "v0.373: extras for a fight you lead yourself. The main result is the same either way. shared: the share you get if you hand it over partway",
+  "shared": 0.5,
+  "xpMul": 1.5,
+  "defend": [
+   {
+    "id": "alldown",
+    "text": "Nobody of ours went down",
+    "parts": 4
+   },
+   {
+    "id": "nostolen",
+    "text": "Every crate stayed where it was",
+    "metals": 15
+   },
+   {
+    "id": "alive",
+    "text": "Three or more caught alive",
+    "parts": 4
+   },
+   {
+    "id": "quick",
+    "text": "Over in five rounds",
+    "parts": 3
+   }
+  ],
+  "attack": [
+   {
+    "id": "alldown",
+    "text": "Nobody of ours went down",
+    "parts": 5
+   },
+   {
+    "id": "sweep",
+    "text": "We beat every one of them",
+    "metals": 25,
+    "parts": 4
+   },
+   {
+    "id": "alive",
+    "text": "Three or more caught alive",
+    "parts": 4
+   },
+   {
+    "id": "whole",
+    "text": "We left the place in one piece",
+    "metals": 15
+   }
+  ]
+ },
+ "did": {
+  "_about": "what people get better at, by what they did in the fight: event in the record, skill, points each",
+  "events": {
+   "shot": [
+    "marksmanship",
+    1
+   ],
+   "rush": [
+    "security",
+    1
+   ],
+   "cuffed": [
+    "security",
+    2
+   ],
+   "heal": [
+    "medicine",
+    1
+   ],
+   "revive": [
+    "medicine",
+    3
+   ],
+   "hack": [
+    "repair",
+    2
+   ],
+   "gunset": [
+    "electrical",
+    2
+   ],
+   "line": [
+    "eva",
+    3
+   ],
+   "charge": [
+    "repair",
+    2
+   ],
+   "goal": [
+    "leadership",
+    2
+   ],
+   "grapple": [
+    "eva",
+    1
+   ]
+  },
+  "cap": 8
  }
 }
