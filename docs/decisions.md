@@ -155,6 +155,10 @@ How to keep it:
 - **Settlement fights may wait until after the Rift.** He's excited for the Rift; decide at the stop after boarding. *Replaces:* settlements next, then the Rift.
 - *Claude's addition:* friends see each other's current pick (a marker on the square or raider), so clashes are rare. A clash only happens when a move can't be done any more; that player picks again and loses nothing.
 
+### Dec 30, 2026, 19:44 (boarding, friends; still HOLDING)
+- **Nobody should have to pick again because a friend was faster.** *Why:* it rewards rushing and knowing the game already, and punishes thinking. *Doubts:* the Dec 29, 22:48 rule (a friend's move spoils yours, you pick again).
+- *Claude's proposal, waiting for his yes:* friends never act at the same moment. Turns alternate between players in a rolled order, and you plan yours while the other plays; a ready plan runs by itself when your turn comes, and if the fight has changed you simply choose on your own turn. Works in both orders, Two waves and Mixed.
+
 ### Dec 30, 2026, 18:10 (LOCKED IN: first version of the next batch; still HOLDING while Mat tests)
 - **Seed ships:** founding a colony never costs the ship, even if everyone goes down (it waits in orbit for a crew); it can ride alongside again after founding; it needs the exterior relay array to be a relay point, and so do flying headquarters ships; stations stay automatic; a permanent relay can be built where a parked ship is the only relay point; Break up stays, with wording that lists what you get and lose. Turning a ship into an advanced settlement is on the roadmap.
 - **No free array for ships already parked.** *Why:* the only seed ship in the game is Mat's, and he'll mount one himself. *Replaced:* Claude's suggestion to grant it.
