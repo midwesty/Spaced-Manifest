@@ -164,6 +164,11 @@ How to keep it:
 - He doesn't want multiplayer timing reworked over and over, and asked why friends would play at the same time at all, and how this differs from racing and ship battles.
 - *Claude's simplified proposal, waiting for his yes:* the solo turn order, unchanged. Our places are dealt out evenly between players, one person acts at a time (the way fleet ship battles already work), and you can plan yours while you wait. A plan reserves nothing. *Withdrawn:* Two waves and the lobby choice, since neither saves time once turns are strict.
 
+### Dec 30, 2026, 19:56 (friend turns, simplest version; still HOLDING for the go)
+- **Take the solo game into multiplayer as it is:** on your turn you just play, moving before, between or after your action, and your friend waits (his suggestion; Claude agrees). *Withdrawn:* the planning layer. *Why:* it adds a second way to play every turn and gets in the way of move, act, move.
+- New on screen, only: names on our side's places, a color per player, a sound and pulse when it's your turn, who we're waiting on, the friend's moves playing as they happen, and the optional timer. While waiting: small moves, looking around, cards and odds, all of which exist already.
+- If it drags when he and his partner play it, first use fewer people or raiders, then think about planning.
+
 ### Dec 30, 2026, 18:10 (LOCKED IN: first version of the next batch; still HOLDING while Mat tests)
 - **Seed ships:** founding a colony never costs the ship, even if everyone goes down (it waits in orbit for a crew); it can ride alongside again after founding; it needs the exterior relay array to be a relay point, and so do flying headquarters ships; stations stay automatic; a permanent relay can be built where a parked ship is the only relay point; Break up stays, with wording that lists what you get and lose. Turning a ship into an advanced settlement is on the roadmap.
 - **No free array for ships already parked.** *Why:* the only seed ship in the game is Mat's, and he'll mount one himself. *Replaced:* Claude's suggestion to grant it.
