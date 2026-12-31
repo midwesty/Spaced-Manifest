@@ -122,6 +122,11 @@ How to keep it:
 - **Open:** how strong the color is. He likes the solid purple of the mutation powers and asked if every button could look like that. Claude made a comparison picture and now recommends the whole-button color, same six kinds for small moves too.
 - He asked what's in the boarding pushes, when friends join away teams (decided Dec 29, 22:55: with boarding), and whether the Rift follows straight on (there's a test stop after boarding first).
 
+### Dec 30, 2026, 19:00 (still HOLDING, scoping boarding)
+- **Move colors: the whole button colored** by kind (picture: `archive/mockups/away_move_colors.png`, number 3). Moves of one kind sit together. **Nothing may be lost and the layout must not change otherwise:** same panels, same buttons, same sizes and words.
+- **He wants the boarding questions settled up front,** so it can be built through without a stop to test in the middle.
+- *Claude's proposed answers, waiting for his:* boarding replaces the automatic loss when a raid beats our defenses; the captain can be hurt but never taken; friends' people come home hurt at worst; places in the turn order are shared out evenly between friends; the four pushes run without a stop, then one test before the Rift.
+
 ### Dec 30, 2026, 18:10 (LOCKED IN: first version of the next batch; still HOLDING while Mat tests)
 - **Seed ships:** founding a colony never costs the ship, even if everyone goes down (it waits in orbit for a crew); it can ride alongside again after founding; it needs the exterior relay array to be a relay point, and so do flying headquarters ships; stations stay automatic; a permanent relay can be built where a parked ship is the only relay point; Break up stays, with wording that lists what you get and lose. Turning a ship into an advanced settlement is on the roadmap.
 - **No free array for ships already parked.** *Why:* the only seed ship in the game is Mat's, and he'll mount one himself. *Replaced:* Claude's suggestion to grant it.
