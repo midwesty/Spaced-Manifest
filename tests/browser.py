@@ -1601,7 +1601,7 @@ def seg_starmap(pg, name):
     if pg.locator('[data-fly]').count() < 1: errors.append(f'{name}: no Fly here buttons')
     else:
         pg.evaluate('SIM.recallLeave && SIM.recallLeave()')   # (v0.247: civilians may be ashore; leaving would ask first)
-        pg.locator('[data-fly]').first.click(); pg.wait_for_timeout(100)
+        pg.locator('[data-fly]:not([data-fly="landfall_rift"])').first.click(); pg.wait_for_timeout(100)
         if not pg.evaluate('!!SIM.S.map.hop'): errors.append(f'{name}: flying to another world did not start')
         else:
             pg.evaluate('SIM.advance(SIM.S.map.hop.end - SIM.S.t + 5)'); pg.click('[data-msub="missions"]'); pg.click('[data-msub="map"]')
