@@ -112,6 +112,11 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 30, 2026, 18:50 (Mat's test of v0.366 to v0.368; scoping, HOLDING)
+- **Verdict:** "really good! A big improvement, and I had fun playing it." The new animations and the team picker land well. "Relatively ready to implement and move on."
+- **His notes:** Sprint can't be cancelled and leaves you stuck; Carry on should pulse in time with the next raider's place in the turn order; what happens to a real room that's blown out; moves are hard to scan because only small moves (blue) and mutation powers (purple) have a color; clipped-on people still seem to get pulled into space.
+- **Found in the code:** Sprint spends the action the moment it's pressed. A clipped-on person holds only while they're up: if they're down, `blow()` pulls them out anyway, and the warning before the charge leaves people who are down off its list.
+
 ### Dec 30, 2026, 18:10 (LOCKED IN: first version of the next batch; still HOLDING while Mat tests)
 - **Seed ships:** founding a colony never costs the ship, even if everyone goes down (it waits in orbit for a crew); it can ride alongside again after founding; it needs the exterior relay array to be a relay point, and so do flying headquarters ships; stations stay automatic; a permanent relay can be built where a parked ship is the only relay point; Break up stays, with wording that lists what you get and lose. Turning a ship into an advanced settlement is on the roadmap.
 - **No free array for ships already parked.** *Why:* the only seed ship in the game is Mat's, and he'll mount one himself. *Replaced:* Claude's suggestion to grant it.
