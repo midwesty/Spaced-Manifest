@@ -150,6 +150,7 @@ For a night when Mat can't test or scope: many small versions in a row, each tes
 - Factions capturing outposts and spreading on their own. Resettling ruins. Crew leaving or mutinying over dirty work.
 - Our company: its freighters as real traffic, routes through the portal, a charter that founds a colony. More laws; councils voting against us.
 - Each ark's own currency with exchange rates; trade runs to native peoples.
+- New app icon for the installed game (desktop and phone home screens, browser tab): the current ship in the current look. Not urgent (Mat, Dec 31).
 - Colonists opening shops; managers for company businesses; captain spending ideas; loans.
 - Fleet money comparison. Whether instant fleet gifts stay in the real game.
 

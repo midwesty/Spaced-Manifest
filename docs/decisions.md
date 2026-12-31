@@ -69,6 +69,13 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 14:41 (Mat's test notes on boarding and the Choir; scoping, no GO yet)
+- **Boarding, single player: works great, lots of fun.** The ending is anticlimactic: no cutscene, camera move or banner, and the wrap-up is hard to read.
+- **Quick patch twice in one turn:** he asked if that's by design. It is (three or fewer of us standing at the start of a round means two small moves each), but the screen should say so.
+- **The Choir:** level and Strain off buttons don't look picked; Hear all six should pulse the pillar and its button as each plays; the people picker should show faces, skills, normal job, pregnancy and a way to open the full card, and keep offering only people good at the needed skills; wants an opening scene with the team, an ending scene, and zoom (fixed camera otherwise is fine). Open: a fuller loading screen in 3D.
+- **His photo of a "solved" puzzle was not a bug:** Tide was on 2 and had to be 4 (Crown and Tide match). "CAM keeps track" has to show a wrong note much more clearly.
+- **App icon:** needs redoing with the current ship and look. Not urgent.
+
 ### Dec 31, 2026 (while building Rift pushes 1 to 4: Claude's calls, all Mat's to change)
 - **The Drive:** 3 by 3, under Engineering, 8 power, one is enough; hidden from the build lists and the Handbook until CAM has the plans. Waking the Rift costs 20 fuel. A "look inside" (8 fuel) plays the jump and comes straight back, because the pockets aren't built yet.
 - **The five far stars are kept in their own list,** so factions, villages, traffic and ship names in the cluster can't change. No native villages or trader ships out there. They show on the map once the Rift is awake.
