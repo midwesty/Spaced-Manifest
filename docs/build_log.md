@@ -1,5 +1,13 @@
 # Build log
 
+## v0.378.0 — The Choir, a prototype (Dec 31, 2026)
+- **The Choir, a prototype** (Menu → Prototypes, and the main menu): the Rift's puzzle, played for real. Six bone pillars each sing a note from 1 to 5, and you set all six the way the Choir wants them.
+- **A turn:** each person moves one voice (raise it, lower it, or hold it still) and makes one small move (bleed off strain, listen for a clue, or shoo off something that woke up). You're told how many are right, never which.
+- **Clues** come one at a time as people listen, and there's always exactly one answer. Someone with keen ears (good at arts, comms or xenobiology) hears two at once. "CAM keeps track" shows which notes each pillar could still be.
+- **Strain** goes up every round and throws you out at 10. Three levels, and Strain off if you'd rather not lose. Things wake up as you go: you can see which pillar each one is on and which way it will push it.
+- **Two to five of your own crew,** walking about the ring in 3D. Nothing is timed. It all works from buttons too, on a phone and without 3D, and nothing here touches your save.
+- **Six pillar sounds** made in the game for now. Each has its own place in the audio data: drop in one steady note and the game shifts it up for the rest.
+
 ## v0.377.0 — Over the barrier, into the Shallows (Dec 31, 2026)
 - **The barrier can be crossed.** With the Rift awake and a Rift Drive aboard, five stars show up past the edge of the cluster, on the star map and in its list. Flying there takes the usual time for the distance. A relay hop across takes 12 hours, 6 on one side, and has no trouble at the barrier.
 - **Something to decide at the barrier.** The ship stops there and waits for you, as long as you like. The first crossing is a full scene. After that: push through, or read the currents for 4 hours to make trouble less likely. A good pilot on Helm watch, sensors and later Marks of Drive help. Four kinds of trouble, each with two ways to handle it: rough water, something that came aboard, a lost ship, and a slip in time. There's a setting to push straight through without asking.

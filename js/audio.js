@@ -60,6 +60,7 @@ const SYNTH = {
   cheer: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'triangle', 0.1, i * 0.07)); noise(0.5, 0.08, 0.05, 2500); },   // v0.192: people on the deck
   argue: () => { for (let i = 0; i < 4; i++) tone(180 + Math.random() * 120, 0.12, 'sawtooth', 0.04, i * 0.15, 140); },
   fight: () => { for (let i = 0; i < 3; i++) { noise(0.08, 0.25, i * 0.22, 600); tone(90, 0.1, 'sine', 0.2, i * 0.22, 50); } },
+  choir: () => tone(220, 1.5, 'sine', 0.16),
   riftwake: () => { for (const [f, a] of [[41, 0], [61.7, 1.2], [82.4, 2.6], [123.5, 4], [185, 5.2]]) tone(f, 8.4 - a, 'sine', 0.16, a, f * 1.01); noise(7, 0.05, 0.5, 300); },
   riftjump: () => { tone(48, 9, 'sawtooth', 0.05, 0, 190); tone(96, 9, 'sine', 0.12, 0.4, 370); tone(144, 7, 'triangle', 0.05, 1.6, 540); noise(9, 0.07, 0.6, 900); tone(65, 3, 'sine', 0.2, 9, 49); },
   impact: () => { tone(70, 0.6, 'sine', 0.5, 0, 32); noise(0.35, 0.45, 0, 2400); noise(1.2, 0.18, 0.05, 500); tone(140, 0.25, 'triangle', 0.15, 0.02, 60); },
@@ -118,6 +119,12 @@ async function play(id, mul) {   // mul (0..1): quieter when it happens further 
   }
   if (SYNTH[s.synth]) { const g0 = sfxGain.gain.value; sfxGain.gain.value = g0 * k; SYNTH[s.synth](); setTimeout(() => { if (sfxGain) sfxGain.gain.value = vol.sfx; }, 1500); }
 }
+
+/* one note of a scale (v0.378, the Choir): n is 1 to 5. A file in data/audio.json is played faster or slower to fit; without one we hum it */
+const SCALE = [0, 2, 4, 7, 9], HUM = { choir_crown: [440, 'triangle'], choir_tide: [220, 'sine'], choir_thorn: [330, 'triangle'], choir_ember: [261.6, 'sine'], choir_root: [110, 'sine'], choir_hush: [165, 'triangle'] };
+async function sing(id, n) {
+  if (!ctx || !M || vol.muted) return; const s = M.sfx[id] || {}, k = Math.pow(2, SCALE[Math.max(0, Math.min(4, (n || 1) - 1))] / 12), v = s.volume == null ? 1 : s.volume; if (s.file) { const b = await fileBuffer(s.file); if (b) { const q = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = v; q.buffer = b; q.playbackRate.value = k; q.connect(g); g.connect(sfxGain); q.start(); return; } }
+  const [f, w] = HUM[id] || [220, 'sine']; tone(f * k, 1.7, w, 0.16 * v); tone(f * k * 2, 1.3, 'sine', 0.05 * v, 0.03); tone(f * k * 1.005, 1.9, 'sine', 0.07 * v, 0.02); }
 
 /* ---- music: a file on loop, or a slow generated pad ---- */
 function stopMusic() {
@@ -220,5 +227,5 @@ function ambientOff() { for (const k of Object.keys(AMB)) ambStop(k); duck = 1; 
 function roomDuck(on) { clearTimeout(rdT); const apply = v => { rduck = v; if (musicGain && ctx) musicGain.gain.setTargetAtTime(vol.music * duck * rduck, ctx.currentTime, 0.8); };
   if (on) { if (rduck !== 0) apply(0); } else if (rduck !== 1) rdT = setTimeout(() => apply(1), 3000); }
 function pluck(f) { if (!ctx || vol.muted) return; blip(ambBus(), f, f * 0.985, 0.5, 0.35, 'triangle'); burst(ambBus(), 0.03, 0.12, 900, 'lowpass'); }   // v0.355: the hollow log
-root.AUDIO = { pluck, init, unlock, play, music, stopMusic, roomDuck, setVolume, setMuted, settings, ambient, ambientOff, ambientInfo: () => Object.keys(AMB) };
+root.AUDIO = { pluck, init, unlock, play, note: sing, music, stopMusic, roomDuck, setVolume, setMuted, settings, ambient, ambientOff, ambientInfo: () => Object.keys(AMB) };
 })(window);

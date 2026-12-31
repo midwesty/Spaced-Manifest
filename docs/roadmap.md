@@ -5,10 +5,10 @@ Older scope notes for many of these items are in `archive/roadmap_to_v0.290.md`;
 
 How to keep it short: when something is built, **delete it here** (the build log has it). When something is scoped or held, add one line.
 
-Updated: Dec 31, 2026 (v0.374).
+Updated: Dec 31, 2026 (v0.378).
 
 ## Next
-00. **Mat tests v0.369 to v0.374** (seed ships, move colors, boarding both ways, Flash Doses, friends), then a tuning pass. **The Rift is next** (his words, Dec 31), settlement raids after it. Later ideas: a broken-up seed ship becomes an advanced settlement; up to six players in an away team; planning ahead with friends, only if waiting drags.
+00. **Mat tests v0.369 to v0.374** (seed ships, move colors, boarding both ways, Flash Doses, friends) **and v0.375 to v0.378** (the Rift wakes, the Drive, the Shallows, the Choir), then a tuning pass. Rift pushes 5 to 7 need his boarding notes first, settlement raids after the Rift. Later ideas: a broken-up seed ship becomes an advanced settlement; up to six players in an away team; planning ahead with friends, only if waiting drags.
 0. Mat tests v0.300 to v0.305 (herds, splicing, who lives aboard, homes, children), then a tuning pass on his notes: rent and fees, how fast guardians step up, splice odds.
 1. Mat tests the Dec 26 run (v0.296 to v0.299: Pit fixes and Take off, two arenas, the runner builder, fleet multiplayer). Then a tuning pass on his notes, and scoping circuits together: a season across both games, how it fits the real game, and progression.
 2. File splitting: the first seven are out (v0.291). From here, split a screen only when we're about to work on it. Good next ones: settings, photos and saved games; staffing and room cards; voice notes and fleet music. Leave colonies, stations and seed ships, and `js/sim.js` (stations and seed ships run their own copy of it).
@@ -49,11 +49,12 @@ Battles in the main game, fleet craft builder, circuits, away teams, the Rift, t
 - Later: AutoMachs and pets on away teams.
 - **Order.** A (v0.347 to v0.368) and B, boarding (v0.369 to v0.374) are built; Mat is testing B. Next is **C, the Rift opens**, then D, then E. Settlement raids come after the Rift. Then films and circuits; the trailer after the Eye.
 
-### The Rift plan (scoped with Mat Dec 28 and 29; written down in full Dec 31. No GO yet)
+### The Rift plan (scoped with Mat Dec 28 and 29; written down in full Dec 31. Pushes 1 to 4 built as v0.375 to v0.378; 5 to 7 wait for his boarding notes and a GO)
 Mat's rule for these rounds: anything he didn't question, he agreed with. Numbers are starting points. Story text goes in flagged for him to rewrite.
 
 **C. The Rift opens.** Scope agreed Dec 31, 07:08. Pushes: 1 Landfall wakes and the relics; 2 Rift Drive and the jump; 3 the barrier and the Shallows; 4 Resonance prototype; 5 pockets 1 and 2; 6 pockets 3 and 4; 7 friends; STOP. 1 to 4 don't need his boarding verdict; 5 to 7 do.
 - **The Rift acts like a planet at Landfall** in every game: it orbits, and you can fly to it and scan it. The scan starts the story. Mockups: `archive/mockups/endgame/rift_*.jpg`.
+- **Left over from pushes 1 to 4:** Rift Drives for seed ships, flying headquarters, freighters and gunships (push 5); supply ships that only get delays at the barrier (with them); friends each seeing different clues in the Choir (push 7); the way into the first pocket replaces the "look inside" (push 5).
 - **Three relics, each found a different way:** a power cell in a derelict, circuitry held by a faction (trade, talk, steal or fight), a keystone in a native nest or a planet anomaly. CAM decodes each in the AI Core over time (upgrades and staff speed it up), which points to the next.
 - **Rift Drive** (a room). Mark I: three relics, 300 metals, 150 parts; opens pocket 1 and the Shallows. Marks II to IV: one real adventure and 6 Shearglass each; each opens the next pocket. Mark V: after the station is restored; crosses the second barrier (the Deep Reach can be explored from the Hollow before that). No grinding between Marks.
 - **The jump:** 8 to 15 seconds, skippable, a gentle version for reduced motion, a cap on flashing.

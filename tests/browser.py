@@ -498,6 +498,22 @@ def shal_check(pg, name):   # v0.377: over the barrier, the choice there, and th
     if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('main').textContent)"): errors.append(f'{name}: a hole in the Shallows screens')
     pg.evaluate("() => { delete SIM.S.shal; SIM.S.map.visited = SIM.S.map.visited.filter(x => !/^out/.test(x)); UI_DEBUG.mapMode = null; UI_DEBUG.sysSel = null; }")
 
+def choir_check(pg, name):   # v0.378: the Choir prototype: pick, move, listen, win and leave; the save must not change
+    try:
+        before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])"); pg.evaluate("UI_DEBUG.openProtos()"); pg.click('#prch'); pg.wait_for_selector('#chset [data-chl="hard"]', timeout=8000); no_overflow(pg, name, 'Choir setup'); pg.evaluate("UI_DEBUG.choirSeed = 77"); pg.click('#chgo'); pg.wait_for_selector('#choir .chpil button', timeout=12000); pg.wait_for_timeout(1500)
+        if not pg.evaluate("!!CHOIRVIEW.live.V"): errors.append(f'{name}: the Choir has no 3D view')
+        n0 = pg.evaluate("CHOIRVIEW.live.B.known.length"); pg.click('#choir [data-ch="p2"]'); pg.locator('#choir [data-ch="up"]:not([aria-disabled]), #choir [data-ch="down"]:not([aria-disabled])').first.click(); pg.click('#choir [data-ch="listen"]'); pg.click('#choir [data-ch="track"]'); pg.wait_for_timeout(900)
+        if pg.evaluate("CHOIRVIEW.live.B.known.length") <= n0 or pg.evaluate("CHOIRVIEW.live.B.turn") != 1: errors.append(f'{name}: a turn in the Choir did not go through')
+        pg.screenshot(path=f'{SHOTS}/{name}_92_choir.png')
+        if pg.evaluate("document.querySelector('#choir').scrollWidth > innerWidth + 1"): errors.append(f'{name}: the Choir is wider than the screen')
+        for _ in range(3): pg.click('#choir [data-ch="end"]')
+        pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_93_choir_awake.png')
+        if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('#choir').textContent)"): errors.append(f'{name}: a hole in the Choir screen')
+        pg.evaluate("(() => { const L = CHOIRVIEW.live, B = L.B; B.v = B.goal.slice(); const a = B.v.findIndex(n => n > 1); B.v[a]--; B.voice = 1; L.st.sel = a; L.draw(); })()"); pg.click('#choir [data-ch="up"]'); pg.wait_for_selector('.chend [data-chq="again"]', timeout=9000); pg.screenshot(path=f'{SHOTS}/{name}_94_choir_won.png'); pg.locator('.chend [data-chq=""]').click(); pg.wait_for_timeout(400)
+        if pg.locator('#choir').count(): errors.append(f'{name}: the Choir did not close')
+        if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])") != before: errors.append(f'{name}: the Choir changed the save')
+    except Exception as ex: errors.append(f'{name}: the Choir: {str(ex)[:300]}')
+
 def away_check(pg, name):   # v0.351, second version v0.359: the away team prototype, start to finish at skip speed; the save must not change
     idle = "() => document.querySelector('#awend') || (UI_DEBUG.awNow && !UI_DEBUG.awNow.st.busy)"
     try:
@@ -2704,7 +2720,7 @@ def seg_battles(pg, name):
         pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.events = false; }")
     except Exception as e: errors.append(f'{name}: take command broke: {str(e)[:200]}')
     boarding_check(pg, name)
-    rift_check(pg, name)
+    rift_check(pg, name); choir_check(pg, name)
     # v0.350: save a team, put it on call, pick it for a mission; pick temp crew
     try:
         pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_selector('#squads', timeout=8000); pg.click('[data-tmnew]'); pg.wait_for_selector('#tmname', timeout=8000); pg.fill('#tmname', 'Test Team')

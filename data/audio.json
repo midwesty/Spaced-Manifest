@@ -86,6 +86,12 @@
       "about": "Cryo pod unseals (opening)"
     },
     "rift_wake": { "file": "", "synth": "riftwake", "volume": 0.7, "about": "The Rift waking: low notes gathering into a chord" },
+    "choir_crown": { "file": "", "synth": "choir", "volume": 0.8, "about": "The Choir: Crown’s voice. Drop in one steady note (its note 1); the game shifts it up for notes 2 to 5" },
+    "choir_tide": { "file": "", "synth": "choir", "volume": 0.8, "about": "The Choir: Tide’s voice. Drop in one steady note (its note 1); the game shifts it up for notes 2 to 5" },
+    "choir_thorn": { "file": "", "synth": "choir", "volume": 0.8, "about": "The Choir: Thorn’s voice. Drop in one steady note (its note 1); the game shifts it up for notes 2 to 5" },
+    "choir_ember": { "file": "", "synth": "choir", "volume": 0.8, "about": "The Choir: Ember’s voice. Drop in one steady note (its note 1); the game shifts it up for notes 2 to 5" },
+    "choir_root": { "file": "", "synth": "choir", "volume": 0.8, "about": "The Choir: Root’s voice. Drop in one steady note (its note 1); the game shifts it up for notes 2 to 5" },
+    "choir_hush": { "file": "", "synth": "choir", "volume": 0.8, "about": "The Choir: Hush’s voice. Drop in one steady note (its note 1); the game shifts it up for notes 2 to 5" },
     "rift_jump": { "file": "", "synth": "riftjump", "volume": 0.7, "about": "The jump: a long rising hum, then release" },
     "impact": {
       "file": "",

@@ -1,0 +1,36 @@
+{
+ "_about": "v0.378: the Choir, a prototype of the Rift’s puzzle (Resonance). Six pillars each sing a note from 1 to 5; set all six the way the Choir wants them. levels: dist: how far off the pillars start (total steps); clues: known from the start; wake: the rounds a creature wakes up; rise: strain each round, one more every ‘step’ rounds. Names and text are Mat’s to rewrite.",
+ "_placeholder": true,
+ "rules": { "notes": 5, "max": 10, "bleed": 2, "bleedAgain": 1, "shooRounds": 2, "keenEar": 3, "maxClues": 9 },
+ "pillars": [
+  { "id": "crown", "name": "Crown", "color": "#ffb03a", "icon": "▲", "shape": "triangle", "sound": "choir_crown" },
+  { "id": "tide", "name": "Tide", "color": "#5fe0d8", "icon": "●", "shape": "circle", "sound": "choir_tide" },
+  { "id": "thorn", "name": "Thorn", "color": "#c79aff", "icon": "◆", "shape": "diamond", "sound": "choir_thorn" },
+  { "id": "ember", "name": "Ember", "color": "#ff7a6a", "icon": "■", "shape": "square", "sound": "choir_ember" },
+  { "id": "root", "name": "Root", "color": "#9fe06a", "icon": "★", "shape": "star", "sound": "choir_root" },
+  { "id": "hush", "name": "Hush", "color": "#7ab8ff", "icon": "⬟", "shape": "pentagon", "sound": "choir_hush" }
+ ],
+ "levels": [
+  { "id": "gentle", "name": "Gentle", "about": "More clues to start, slower strain, one creature.", "dist": [6, 8], "clues": 4, "rise": 1, "step": 3, "wake": [3] },
+  { "id": "standard", "name": "Standard", "about": "The way the Choir would be in the Rift.", "dist": [8, 11], "clues": 2, "rise": 2, "step": 2, "wake": [2, 4] },
+  { "id": "hard", "name": "Hard", "about": "One clue, fast strain, three creatures.", "dist": [11, 14], "clues": 1, "rise": 2, "step": 1, "wake": [1, 3, 4] }
+ ],
+ "clues": {
+  "is": "{a} is {n}", "isnt": "{a} isn’t {n}", "higher": "{a} sings higher than {b}", "match": "{a} and {b} match", "apart": "{a} and {b} are {n} apart", "sum": "{a} and {b} add up to {n}", "low": "{a} is 2 or lower", "high": "{a} is 4 or higher"
+ },
+ "text": {
+  "intro": "Six pillars, singing the wrong notes. Set all six the way the Choir wants them before the strain gets to 10.",
+  "won": "All six. The Choir held the chord for a long time, and then it let us pass.",
+  "wonHead": "The Choir is in tune",
+  "lost": "The strain got to 10 and the Rift threw us out. In the real thing we’d wake up back at Landfall, bruised.",
+  "lostHead": "Thrown out",
+  "calm": "Strain is off, so there’s no way to lose. Take all the time you like.",
+  "wakes": "Something woke up. It’s climbing onto {a}.",
+  "pushes": "It leaned on {a}: note {from} to {to}.",
+  "held": "It leaned on {a}, but {a} was being held still.",
+  "back": "It came back, and it’s climbing onto {a}.",
+  "asleep": "It went back to sleep for a while.",
+  "heard": "{who} heard it: {clue}.", "nothing": "{who} heard nothing new.",
+  "round": "Round {n}. Strain went up {s}."
+ }
+}

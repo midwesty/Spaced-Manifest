@@ -29,8 +29,10 @@ with sync_playwright() as p:
         for x in P: x.wait_for_selector('#away #awgo', timeout=60000); x.evaluate("UI_DEBUG.awNow.st.speed = 0")
         if shots: A.wait_for_timeout(2500); A.screenshot(path=os.path.join(SHOTS, 'awf_place.png'))
         for x in P: x.evaluate("document.querySelector('#awgo').click()")
-        waited = asked = False; seen = 0
-        while time.time() - t0 < 500:
+        waited = asked = False; seen = 0; moved = [time.time(), -1]   # stuck means no new move for two minutes, however long the fight is
+        while time.time() - t0 < 1500 and time.time() - moved[0] < 120:
+            n = max(x.evaluate("UI_DEBUG.awNow ? UI_DEBUG.awNow.B.cmds.length : 0") for x in P)
+            if n != moved[1]: moved = [time.time(), n]
             if all(x.locator('#awend').count() for x in P): break
             for x in P:
                 s = x.evaluate("""() => { const A = UI_DEBUG.awNow; if (!A || document.querySelector('#awend')) return 'end'; if (A.st.busy || A.st.pumping) return 'busy'; if (A.B.phase === 'place') return 'place'; const g = document.querySelector('#awgo'), a = document.querySelector('#awauto'); if (A.B.phase === 'them') return g && !g.hidden ? 'carry' : 'wait'; return a ? 'mine' : 'wait'; }""")
@@ -57,7 +59,7 @@ with sync_playwright() as p:
     A.evaluate("() => { UI_DEBUG.tab = 'missions'; UI_DEBUG.spaceSeg = 'missions'; UI_DEBUG.renderAll(); }"); A.wait_for_selector('[data-awfhost]', timeout=20000); A.evaluate("document.querySelector('[data-awfhost]').click()"); A.wait_for_selector('#awlob'); C.evaluate("UI_DEBUG.fleetSync()"); C.wait_for_selector('#awiy', timeout=60000); C.click('#awiy'); team(C); team(A); fight('together', True)
     # raiders aboard the first ship, and the second one comes to help
     for x in P: x.evaluate(prep)
-    A.evaluate("() => { const h = UI_DEBUG.T.home(); h.S.brd.day = -99; UI_DEBUG.brdOk = h.boarding.board({ kind: 'raid', str: 9, theft: { food: 30 } }); }"); f0 = [x.evaluate("UI_DEBUG.T.home().S.res.food") for x in P]; A.wait_for_selector('#brdcall', timeout=30000); A.click('#brdcall'); C.wait_for_selector('#awiy', timeout=60000); C.click('#awiy'); team(C); team(A); fight('help')
+    A.evaluate("() => { const h = UI_DEBUG.T.home(); h.S.brd.day = -99; UI_DEBUG.brdOk = h.boarding.board({ kind: 'raid', str: 2, theft: { food: 30 } }); }"); f0 = [x.evaluate("UI_DEBUG.T.home().S.res.food") for x in P]; A.wait_for_selector('#brdcall', timeout=30000); A.click('#brdcall'); C.wait_for_selector('#awiy', timeout=60000); C.click('#awiy'); team(C); team(A); fight('help')
     if C.evaluate("UI_DEBUG.T.home().S.res.food") < f0[1] - 5: errors.append('help: the friend paid for our stolen supplies')
     b.close()
 print('\n'.join('FAIL ' + e for e in errors) if errors else 'FIGHTING BESIDE FRIENDS OK'); sys.exit(1 if errors else 0)

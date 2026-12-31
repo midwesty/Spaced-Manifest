@@ -69,6 +69,16 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026 (while building Rift pushes 1 to 4: Claude's calls, all Mat's to change)
+- **The Drive:** 3 by 3, under Engineering, 8 power, one is enough; hidden from the build lists and the Handbook until CAM has the plans. Waking the Rift costs 20 fuel. A "look inside" (8 fuel) plays the jump and comes straight back, because the pockets aren't built yet.
+- **The five far stars are kept in their own list,** so factions, villages, traffic and ship names in the cluster can't change. No native villages or trader ships out there. They show on the map once the Rift is awake.
+- **Seed ships and flying headquarters can't cross yet.** They come with the freighter and gunship Drives after pocket 1 (push 5). Relay pods and couriers stay on their side too.
+- **At the barrier the ship stops and waits as long as he likes.** Push through: 38% chance of trouble before pilot, sensors and Mark; read the currents: 4 hours and under half of that. A setting pushes through without asking.
+- **Three new animals and two new enemy kinds went into the Shallows;** the rest (3 animals, 2 crops, 1 enemy kind, the boss) are kept for the Deep Reach.
+- **Holdfast** (the people descended from the Ark's crew) is a place with its own small trade and trust, not a village in the factions system. Names are flagged for him.
+- **Quickbone has a use now:** one piece mends the most worn room completely. **Hollow exposure** out there is small: about 80 days to reach the first level.
+- **The Choir:** strain rises 2 a round on Standard, one more every second round, and one more for each person past three. A computer player that works only from the clues wins about 80% on Standard.
+
 ### Dec 31, 2026, 07:37 (GO: Rift pushes 1 to 4)
 - **GO:** Landfall wakes and the relics; the Rift Drive and the jump; the barrier and the Shallows; the Resonance prototype. Each goes live once it passes the full test. Build the next while tests run; don't overtest. Then **STOP** for his boarding notes, or sooner for an issue or a question only he can answer.
 - **The While you were gone page** after the tunnel (push 6) is new; agreed, and it also replaces the seven-second "While you were away" message.

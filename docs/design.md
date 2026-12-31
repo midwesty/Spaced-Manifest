@@ -989,3 +989,10 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **Crossing by flying:** `trip.cross = { k, side, done }`; at share `k` of the way `trip.held = 'cross'` until the captain answers (`go(read)`, `choose(id)`). The first crossing is always clean. `S.cfg.crossing: 'push'` skips the question, never the trouble.
 - **Places** are worlds to fly to, not planets (`<system>_place`), like the Rift. Their missions are contracts with `rift: 'shal'`, always there while the ship is in the system. `stockOf` refills by the clock, nothing to tick.
 - **`S.shal`:** `mats`, `stock`, `met`, `trust`, `sold`, `crops`, `crossed`.
+
+## The Choir (Resonance), a prototype (v0.378)
+- **Files:** rules `js/choir.js` (CHOIR, plain data, same number same puzzle), screen and 3D `js/choirview.js`, setup `js/ui/choir.js`, words and numbers `data/choir.json`, looks `css/choir.css`. Tests: `tests/choir_test.js`, `choir_check` in the browser test. Opens from Prototypes; the pockets will open the same screen.
+- **The puzzle:** a hidden note for each pillar, and just enough clues (`puzzle`) that only one answer fits. `open(B)` lists what each pillar could be from the clues known so far.
+- **`why(B, move)`** says what's allowed and is the only gate, so buttons, tests and friends' moves later all follow the same rules. `act` returns events; the screen turns those into words, sounds and walking.
+- **Tuning:** `bot(B, { plain: true })` plays like a careful person who works from the clues alone. It wins about 85% on Gentle, 80% on Standard, and 40 to 75% on Hard, for 2 to 5 people. The test keeps it in that range.
+- **Sounds:** `AUDIO.note(id, n)` plays a pillar's file (`choir_*` in data/audio.json) at the right pitch, or hums it.

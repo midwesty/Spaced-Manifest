@@ -13,6 +13,7 @@ node tests/away_test.js
 node tests/boarding_test.js
 node tests/rift_test.js
 node tests/shallows_test.js
+node tests/choir_test.js
 node tests/awaymoves_test.js
 node tests/animals_test.js
 node tests/sim_test.js
