@@ -69,6 +69,14 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 07:22 (crossing times, the tunnel, trouble at the barrier; still HOLDING)
+- **Relay jumps:** 6 hours on one side of a barrier, 12 when the jump crosses it. **Flying across takes the normal time for the distance;** you only need the right Drive. *Replaces* Claude's "crossing takes 12 hours" for flying.
+- **The tunnel skips both barriers and anything that happens there.** The animation is seconds; the ship's clock moves on 6 hours, and the Gale can't answer calls meanwhile.
+- **After the last pocket you can explore the Deep Reach from the Hollow straight away,** using the tunnel to go home; a higher Mark is only for crossing the second barrier. *Replaces* Claude's "Mark V opens the rest of the Reach".
+- **He wants crossing a barrier by flying to be an event,** a small obstacle each time.
+- The Hollow is the same for everyone; the systems around it differ per player. Traffic starts once the station is restored.
+- *Claude's proposals, waiting for his yes:* the second barrier needs Mark V (II to IV open the pockets); a jump over both barriers takes 18 hours; every ship's Drive works at the Gale's Mark. Crossings: the first is a big scene; after that push through, or read the currents (a few hours, safer); about 1 in 3 brings something (rough water, a stowaway creature, a lost ship, a time slip); a good pilot, sensors and a higher Mark help; supply ships only get delays; relay jumps and the tunnel skip it. A warning before the tunnel if something will run out in those 6 hours; nothing attacks the Gale inside.
+
 ### Dec 31, 2026, 07:14 (two ways out there; still HOLDING)
 - **His picture, confirmed:** two routes. Over the barrier in normal space (map, relays, 12-hour crossing), for the Gale and any ship of ours with a Rift Drive. Through the Rift, both ways between Landfall and the Hollow, for the Gale and other ships we can take the helm of that have a Rift Drive. The Ark's descendants trade in the Shallows but can't cross.
 - *Claude's details, his to change:* the tunnel opens end to end once all four pockets are cleared, and takes 6 hours; seed ships and flying headquarters build the Drive as a room, like the Gale; freighters and gunships use the part and go over the barrier only; stations stay on their side. Until Mark V, the Hollow is reached and left only by the tunnel. The Deep Reach has no trade until the station is restored, then a little traffic at the Hollow.
