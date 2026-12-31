@@ -28,3 +28,7 @@
 
 /* v0.373: Flash Doses, on Crew → Mutations */
 .fllist { display: grid; gap: 2px; } .flrow { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line, #ffffff22); flex-wrap: wrap; } .flic { font-size: 26px; width: 34px; text-align: center; } .fltx { flex: 1 1 210px; min-width: 0; } .flhave { font-size: .85rem; color: #aeb4bf; margin-left: 4px; } .flhave.on { color: #c49aff; font-weight: 700; } .flbt { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .flwant { display: inline-flex; gap: 6px; align-items: center; } .flwant b { min-width: 1.2em; text-align: center; }
+
+/* v0.379: our usual icons beside a name, and Pick from everyone in plain sight */
+.rrbd { display: block; font-size: 14px; line-height: 1.35; } .rrbd:empty { display: none; } .rrbd .badge { font-size: 11.5px; padding: 1px 6px; } .rrlist .rrbd { display: inline; margin-left: 4px; } .rrlist b { display: inline-block !important; } .rrlist .rrbd::after { content: ''; display: block; } .rrlist b + .rrbd:empty { display: block; } #ready .rrfill .rrpills .btn { flex: 1 1 auto; }
+@media (max-width: 760px) { .rrplate .rrbd { font-size: 12px; max-height: 1.4em; overflow: hidden; } .rrplate .rrbd .badge { display: none; } }

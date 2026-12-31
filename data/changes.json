@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.379.0",
+   "date": "Dec 31, 2026",
+   "title": "How a fight ends, the Ready Room, and a new icon",
+   "items": [
+    "Fights on foot end properly. The last one goes down in slow motion, then a big banner and a short camera move: your team comes together and cheers, anyone hurt is helped up, and whoever you caught is walked off. Losing has its own quieter version. Show me now skips it, and calm mode shows one still picture instead.",
+    "A new last page. Our people with their faces and how each came out of it, who we caught, what we got, and what it cost, each in its own box.",
+    "\"2 small moves: short-handed\" now shows on a person's card. It was always the rule: with three or fewer standing, everyone gets two small moves a round.",
+    "Ready Room: our usual icons (married, expecting, big name and the rest) sit beside each name, a Their card button opens anyone's full card, and Pick from everyone is in plain sight beside Fill it for me.",
+    "Expecting: teams the game picks leave out anyone who's expecting. They go only if you pick them, put them on call, or have them on a team you saved, and the Ready Room says so.",
+    "A new app icon: the Virgin Gale in front of a ringed planet, for the home screen, the taskbar and the browser tab."
+   ]
+  },
+  {
    "v": "v0.378.0",
    "date": "Dec 31, 2026",
    "title": "The Choir, a prototype",

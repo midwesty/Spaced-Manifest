@@ -69,6 +69,10 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 15:20 (GO: boarding push with the new icon, then the Choir push)
+- App icon: **number 4, the Virgin Gale** in front of the ringed planet, "for now". (He was shown a station, the First Ark and a helmet too.)
+- GO for both pushes, pipeline full, then stop for his multiplayer notes.
+
 ### Dec 31, 2026, 15:07 (two-push plan agreed; HOLDING for the icon pick and his GO)
 - Agreed as suggested: **boarding push** (slow last blow, banner, short camera move, own version for a loss, skippable, calm version; results page in clear groups; "2 small moves: short-handed" on the card), then **Choir push** (picked buttons light up, normal people picker, Hear all names each pillar, a clear mark on notes that can't be right while CAM keeps track, zoom, intro and endings). No rules changes in either.
 - The Ready Room is not reworked. Add: our little icons beside first names, a "Their card" button, "Pick from everyone" in plain sight.

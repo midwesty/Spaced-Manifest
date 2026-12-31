@@ -35,7 +35,7 @@ import { teamPickHTML, teamsHTML, tempBadge, wireTeamPick } from './ui/teams.js'
 import { mutAttention, perkText, viewMutations } from './ui/trials.js';
 import { marksLine } from './ui/wardrobe.js';
 import { guardRowsHTML, initWards, kidsCardHTML, wardItems, wireKids } from './ui/wards.js';
-export { $, B, CR, D, HOME, MINI, MV, PTV, S, SIM_sys, UI, announce, applySettings, atHelm, bar, closeSheet, consequences, costText, craftLine, craftStatus, creatureSVG, deckName, dutyLabel, engineFor, esc, favBtn, fitMark, fleetLive, fleetSendGift, focusSel, goTo, herdLabel, hopAndGo, isWide, keyOf, legTime, linkNames, liveUi, mainMenu, miniRender, mpCallMs, mpClock, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openBattlePrep, openGameMenu, openMarket, openMusic, openPerson, openSheet, openStaffPicker, openVault, openVenue, openVoiceRec, otherShips, personCols, pic, pickOneButton, pkReg, ptvPause, renderAll, renderGame, renderMain, roomPresence, save, saveSettings, setSides, shipName, stateText, stationData, stationList, tip, toast, traitsHTML, tvUi, walkRooms, walkTo, whoBtn, withAshore, withStation };
+export { $, B, CR, D, HOME, MINI, MV, PTV, S, SIM_sys, UI, announce, applySettings, atHelm, bar, closeSheet, consequences, costText, craftLine, craftStatus, creatureSVG, deckName, dutyLabel, engineFor, esc, favBtn, fitMark, fleetLive, fleetSendGift, focusSel, goTo, herdLabel, hopAndGo, isWide, keyOf, legTime, linkNames, liveUi, mainMenu, miniRender, mpCallMs, mpClock, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openBattlePrep, openGameMenu, openMarket, openMusic, openPerson, openSheet, openStaffPicker, openVault, openVenue, openVoiceRec, otherShips, personCols, pic, pickOneButton, pkReg, ptvPause, renderAll, renderGame, renderMain, roleBadges, roomPresence, save, saveSettings, setSides, shipName, stateText, stationData, stationList, tip, toast, traitsHTML, tvUi, walkRooms, walkTo, whoBtn, withAshore, withStation };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
@@ -4219,8 +4219,8 @@ window.addEventListener('appinstalled', () => { INSTALL = null; toast('Installed
 const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function installCard() {
-  if (standalone()) return `<section class="card installcard"><img src="assets/icons/icon-192.png" alt="" width="56" height="56"><div><strong>Installed</strong><br><span class="muted" style="font-size:.88rem">You're playing the home-screen app.</span></div></section>`;
-  return `<section class="card installcard"><img src="assets/icons/icon-192.png" alt="" width="56" height="56"><div style="flex:1"><strong>Play it like an app</strong><br><span class="muted" style="font-size:.88rem">Full screen, no browser bar, its own icon, and it opens even with a weak connection.</span></div><button class="btn primary" id="minstall">📲 Install</button></section>`;
+  if (standalone()) return `<section class="card installcard"><img src="assets/icons/gale-192.png" alt="" width="56" height="56"><div><strong>Installed</strong><br><span class="muted" style="font-size:.88rem">You're playing the home-screen app.</span></div></section>`;
+  return `<section class="card installcard"><img src="assets/icons/gale-192.png" alt="" width="56" height="56"><div style="flex:1"><strong>Play it like an app</strong><br><span class="muted" style="font-size:.88rem">Full screen, no browser bar, its own icon, and it opens even with a weak connection.</span></div><button class="btn primary" id="minstall">📲 Install</button></section>`;
 }
 function wireInstall(m) {
   const b = m.querySelector('#minstall'); if (!b) return;
@@ -4676,7 +4676,7 @@ function openOver(html, wire) {
   if (wire) wire(back);
   ([...back.querySelectorAll('.overbody button:not([disabled]), .overbody select:not([disabled])')].find(x => x.offsetParent !== null && !x.closest('details:not([open])')) || back.querySelector('[data-overclose]')).focus();   // v0.211: never a button hidden in a closed section
 }
-function wantOver() { if (UI.over) return true; if (document.querySelector('.pkdlg')) return true; const b = $('#sheetback'); return !!(b && !b.classList.contains('sideback') && UI.sheet && !UI.sheet.person && !UI.sheet.fromPerson); }
+function wantOver() { if (UI.over) return true; if (document.querySelector('.pkdlg, #ready')) return true; const b = $('#sheetback'); return !!(b && !b.classList.contains('sideback') && UI.sheet && !UI.sheet.person && !UI.sheet.fromPerson); }
 function closeSheet(silent) {
   if (UI.over) { const o = UI.over; UI.over = null; if (o.el) o.el.remove(); if (UI.vp) { UI.vp.dispose(); UI.vp = null; } if (silent === true) { /* a new window replaces everything */ } else { if (o.prevFocus && document.contains(o.prevFocus)) o.prevFocus.focus(); return; } }
   if (UI.vp) { UI.vp.dispose(); UI.vp = null; }

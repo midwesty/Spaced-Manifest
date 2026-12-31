@@ -2349,14 +2349,14 @@
    "id": "panel:away",
    "cat": "battle",
    "title": "Away teams (prototype)",
-   "text": "A fight on foot, on a real deck. The row across the top is the turn order: raiders have fixed places, and you pick which of us fills each of ours. Whoever goes gets movement and one action, in any order. Small moves are separate and can be used any time, even just before a raider goes. Blue squares are where you can walk; pale ones need a Sprint. Cover works from one side only. Hover over a move for what it does, or press What do these do? to read them all. Terminals glow: an engineer who takes one can run the doors, lights, air, gravity and guns around it. Tap anyone in the turn order to see them and their card. The camera leans in for big moments; Show me now skips ahead, and Settings turns the action shots off. Try it from Menu, Prototypes. Nothing here touches your save.",
+   "text": "A fight on foot, on a real deck. The row across the top is the turn order: raiders have fixed places, and you pick which of us fills each of ours. Whoever goes gets movement and one action, in any order. Small moves are separate and can be used any time, even just before a raider goes. With three or fewer of ours standing, everyone gets two a round. Blue squares are where you can walk; pale ones need a Sprint. Cover works from one side only. Hover over a move for what it does, or press What do these do? to read them all. Terminals glow: an engineer who takes one can run the doors, lights, air, gravity and guns around it. Tap anyone in the turn order to see them and their card. The camera leans in for big moments; Show me now skips ahead, and Settings turns the action shots off. Try it from Menu, Prototypes. Nothing here touches your save.",
    "_placeholder": true
   },
   {
    "id": "panel:ready",
    "cat": "battle",
    "title": "The Ready Room",
-   "text": "Whoever is going stands on the five pads. Tap one to see what they can do, change their job and pick what they carry. Swap shows the best few for that job. Fill it for me picks a whole team in one tap, and a saved team works here too. This team lists what they can manage and what is missing. A gap is fine if you like the team. When it looks right, press Head out.",
+   "text": "Whoever is going stands on the five pads. Tap one to see what they can do, change their job and pick what they carry. Swap shows the best few for that job. Pick from everyone opens the full list, and Their card tells you all about someone. Fill it for me picks a whole team in one tap, and a saved team works here too. Anyone expecting stays home unless you put them on the team. This team lists what they can manage and what is missing. A gap is fine if you like the team. When it looks right, press Head out.",
    "_placeholder": true
   },
   {

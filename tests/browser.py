@@ -431,6 +431,8 @@ def ready_check(pg, name):   # v0.367: the Ready Room, before a fight
     k = next(i for i, x in enumerate(a[0]) if x); pg.locator('.rrplate').nth(k).click(); pg.wait_for_timeout(150)
     if pg.locator('.rrmv li').count() < 1: errors.append(f'{name}: the card does not list their moves')
     if crew < 2: return pg.screenshot(path=f'{SHOTS}/{name}_79_ready.png')
+    pg.click('#rrcard [data-rr="person"]'); pg.wait_for_selector('#sheetover', timeout=5000); pg.keyboard.press('Escape'); pg.wait_for_timeout(150)   # v0.379: their card opens over the Ready Room, and closing it leaves you there
+    if pg.locator('#sheetover').count() or not pg.locator('#ready').count() or not pg.locator('#rrfill [data-rr="all"]').count(): errors.append(f'{name}: a card did not open and close over the Ready Room, or Pick from everyone is missing')
     pg.locator('#rrcard [data-rr="swap"]').click(); pg.wait_for_selector('.rrlist button', timeout=5000); b = pg.locator('.rrlist button[aria-pressed="false"]')
     if (b.count() > 0) != (crew > want): errors.append(f'{name}: Swap offers {b.count()} with {crew} aboard')
     if b.count():
@@ -453,7 +455,9 @@ def boarding_check(pg, name):   # v0.371: raiders come aboard for real: ask, put
             pg.click('#brdback'); pg.wait_for_selector('#brdgo', timeout=8000); pg.click('#brdgo'); pg.wait_for_selector('#away', timeout=12000); pg.wait_for_function(idle, timeout=30000)
             if pg.evaluate('UI_DEBUG.awNow.B.cmds.length') < n: errors.append(f'{name}: the fight did not pick up where it was')
             pg.click('[data-quit]'); pg.wait_for_selector('#awteamdo', timeout=5000); pg.click('#awteamdo')
-        pg.wait_for_selector('#awend', timeout=20000); pg.screenshot(path=f'{SHOTS}/{name}_83_boarded_end.png'); pg.click('#awclose'); pg.wait_for_timeout(800)
+        pg.wait_for_selector('#awend', timeout=20000); pg.screenshot(path=f'{SHOTS}/{name}_83_boarded_end.png')
+        if pg.locator('.aweg.us .awwho').count() < 2 or not pg.locator('.aweg.cost li').count() or 'undefined' in pg.inner_text('.awend'): errors.append(f'{name}: the last page of a fight is missing something: ' + pg.inner_text('.awend')[:200])
+        pg.click('#awclose'); pg.wait_for_timeout(800)
         if pg.evaluate("!!SIM.boarding.waiting() || !SIM.boarding.reports().length"): errors.append(f'{name}: the fight did not settle')
         pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.boarding = false; window.NO_COMMAND = true; }")
     except Exception as ex: errors.append(f'{name}: raiders aboard: {str(ex)[:300]}')
