@@ -112,6 +112,11 @@ How to keep it:
 - **Pool gets a visual remake later** (on the roadmap). *Why:* it's 3D, but from before the graphics got this good, and never got a second push.
 - **He wants the live view (mini player) to show the same live 3D as the big outside view,** big events included, and to interrupt follow and TV when one happens. Part of the ship events push if he says go.
 
+### Dec 30, 2026, 17:50 to 18:00 (seed ships, relays and testing; scoping, NOT greenlit)
+- **Mat wants:** seed ships need the exterior relay array to be a relay point, not automatic. Stations stay automatic. Founding a colony must leave the seed ship whole and able to fly on. Breaking it up can stay, but the game has to be clear about what it does; turning the ship into an advanced settlement is maybe later, not now. *Why:* the array exists now (v0.272), and there's little reason to break up a ship that can be reused.
+- **Found in the code:** founding already leaves the ship whole. But if nobody except the captain is left aboard, `seedsTick()` counts the ship as lost and deletes it. A founded seed ship can fly, but `seedRejoinWhy` and `seedComeAlong` refuse to let it ride alongside again. Any parked `localSt` vessel is a relay point (`relayPoints()`), headquarters ships too. `canBuildRelay` and `colonyRelayWhy` refuse a permanent relay while a ship is the relay point.
+- **Testing, proposed:** go back to the earlier rule (quick check per version, one full test per batch before it goes live), and rerun only the failed section when the fault is in the test and no game file changed. Mat wants enough testing to be safe, and none that's wasted.
+
 ### Dec 30, 2026, 10:51 to 10:54 (GO for v0.366 to v0.368, then stop before boarding)
 - **Order:** v0.366 Menu fix, readable moves, blowing out rooms, walkable blank floor, outlines; v0.367 the Ready Room and widescreen setup; v0.368 movement, then the action pass. One test list, then **STOP before boarding (stage B)**; he tests first.
 - **Boarding fights (for stage B): lead them yourself, or let the team handle it,** or hand over the rest partway. The simulated fight is the real one, played by the game with the same people, gear and odds, with a report, and can be watched.
