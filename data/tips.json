@@ -1282,6 +1282,18 @@
    "text": "Founding a colony never costs the seed ship. It waits in orbit, safe, even with nobody aboard. When our own ship is in the system, Colonies → Seed ships has Bring alongside: send people and supplies over and it can go again. Mount a relay array on its hull and it's also a relay point wherever it's parked."
   },
   {
+   "id": "panel:boarded",
+   "cat": "missions",
+   "title": "Raiders aboard",
+   "text": "When raiders beat our guns, they don't just take supplies any more: they come aboard, and time stops while you decide. Lead the defense and you pick who fights, on our own deck, with whoever is really in that part of the ship. Or let the team handle it: the same fight, with the same risks. You can hand it over partway, or leave and come back. They can take some supplies and up to two people, and rooms can be damaged. They never take the ship or the captain. People on call are first in line. Turn it off in Settings, Game."
+  },
+  {
+   "id": "panel:awayback",
+   "cat": "missions",
+   "title": "Getting people back",
+   "text": "Anyone raiders took is listed here with where their camp is, how long we have and what they want for them. Pay, or fly there and get them. Someone lost in space shows here too: we listen for them all the time, and can send someone out to look once a day. The last few fights are kept here, and the newest can be watched again."
+  },
+  {
    "id": "panel:comealong",
    "cat": "colonies",
    "title": "Coming back alongside",

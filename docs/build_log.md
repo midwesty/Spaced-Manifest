@@ -1,5 +1,15 @@
 # Build log
 
+## v0.371.0 — Raiders come aboard (Dec 30, 2026)
+- **Raiders come aboard.** When a raid beats our guns, they no longer just take supplies and leave: they cut their way in, and it's a real fight on our own deck with our own people. The same goes when you take command and lose, when you step in for someone and it goes wrong, and when a bounty hunter wins. Now and then a pod of three slips past even when we win.
+- **Time stops while you decide.** Lead the defense, or let the team handle it. The team plays the same fight with the same people and the same risks. Leave partway and you can come back later, even after closing the game, or let the team finish it.
+- **The Ready Room opens with the real job in it.** People on call are picked first. Anyone else who's really in that part of the ship hides there until it's over.
+- **What they can take:** some supplies, and up to two people. Never the ship, and never the captain. A room blown into space seals itself off until it's repaired, and keeps everything built into it. Bridge, reactor and CAM's room ask twice. Rooms with sleepers, animals or children can't be blown out at all.
+- **Getting people back:** Space → Missions lists anyone taken or lost in space, where they are and how long there is.
+- **Raiders we catch go to the brig.** If it's full or there isn't one, you're told before the fight.
+- **Watch it back:** the last fight can be watched again from its report.
+- **Settings → Game:** turn boarding off, always let the team handle it, and choose Cozy, Standard or Hard. Everyone starts on Cozy, where nobody dies and nobody is lost for good.
+
 ## v0.370.0 — Move colors, Sprint and clipping on (Dec 30, 2026)
 - **Every move has a color for what it does.** Red attacks, blue moves, green helps someone, gold sets up or protects, teal is terminals and tools, and purple is mutation powers. Kinds sit together. It's the same buttons, panels and words as before, all 57 moves.
 - **Sprint can be cancelled.** Press it, see the squares you could run to, and nothing is spent until you pick one.

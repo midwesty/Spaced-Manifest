@@ -1,0 +1,36 @@
+{
+ "_about": "v0.371: away fights in the real game (js/boarding.js). Raiders board us, we board them. The fighting itself is data/away.json.",
+ "_placeholder": true,
+ "minTeam": 3,
+ "minShip": 7,
+ "_minShip": "nobody boards us until this many people aboard are fit to fight: enough for a team and somebody to spare",
+ "minHealth": 40,
+ "startDay": 5,
+ "gapDays": 6,
+ "maxTaken": 2,
+ "bystanders": 3,
+ "foes": { "_about": "how many come: [their strength over ours, raiders, second group]. pod: the small one that slips past even when we win", "by": [[0, 4, 0], [1.25, 5, 0], [1.6, 5, 2], [2.2, 6, 3]], "pod": 3, "podOdds": 0.12, "most": 8 },
+ "match": { "_about": "raiders partly keep up with how good our team is: their aim and fists move by share of the difference from 'par', between min and max", "par": 3, "share": 0.4, "min": -1, "max": 2 },
+ "noBlow": {
+  "_about": "rooms that can't be blown out into space, and why. sleepers, animals and children are also checked by who is really in the room",
+  "types": { "husbandry": "There are animals in here.", "aviary": "There are animals in here.", "xeno_lab": "There are animals in here.", "habitat": "Someone lives in here.", "nursery": "This is the nursery.", "schoolroom": "This is the schoolroom.", "cloning_lab": "Someone could be growing in here.", "aquaculture": "There are animals in here." },
+  "sleepers": "People are asleep in here.",
+  "children": "Children live in here."
+ },
+ "ask2": { "bridge": "the bridge", "reactor": "the reactor", "ai_core": "CAM’s own room" },
+ "blown": { "_about": "what a room blown out into space costs besides repairs: a share of these stores", "stores": { "cargo_hold": { "metals": 0.06, "parts": 0.06 }, "quartermaster": { "food": 0.05, "metals": 0.04, "parts": 0.04 }, "commissary": { "food": 0.08 }, "galley": { "food": 0.05 }, "medbay": { "medicine": 0.1 }, "hydroponics": { "food": 0.04 }, "workshop": { "parts": 0.05 }, "lab": { "research": 0.03 } } },
+ "wear": { "thing": 12, "lost": 20, "lostRooms": 2 },
+ "hurt": { "_about": "health lost: whole = losing all your health in the fight; down = where someone who went down ends up", "whole": 45, "down": 28, "floor": 15 },
+ "missing": { "_about": "Standard: lost in space with a few days to find them. day: the chance each day they're found; search: added once a day by sending someone out, plus per point of flying or spacewalking skill", "days": 3, "day": 0.25, "search": 0.35, "perSkill": 0.05 },
+ "ransom": [220, 420],
+ "xp": { "fight": 5, "won": 3, "role": 4 },
+ "win": { "parts": [4, 10] },
+ "reports": 6,
+ "words": {
+  "raid": "They beat our guns. Raiders are coming aboard.",
+  "command": "The fight went against us. Raiders are coming aboard.",
+  "witness": "They turned on us, and they’re coming aboard.",
+  "hunter": "The bounty hunter’s crew is coming aboard to collect.",
+  "pod": "We beat them, but a small pod slipped past in the confusion. Three raiders are cutting in."
+ }
+}

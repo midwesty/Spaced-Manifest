@@ -950,3 +950,12 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - Same results, less work: the hour-by-hour life of a ship with 380 people takes about half the time, checked by running 30 days of the showcase ship before and after and comparing the whole save (`identical`).
 - `actsAt(hour)` holds the activities in one plain shape, sorted by hour; `openNow` remembers which rooms are open for one step; `byDuty()`/`DUTX` is who does what, only while the morale loop runs; `lnFind` uses an index; `HAB.day` works out each herd's size once.
 - At midnight the sums, the redraw and the save each get their own moment (`tick()` in `js/ui.js`). Hiding or leaving the page still saves at once.
+
+## Boarding: away fights in the real game (v0.371)
+- **Files:** rules `js/boarding.js` (BOARDKIT, `SIM.boarding`), screens `js/ui/boarding.js`, numbers and words `data/boarding.json`, test `tests/boarding_test.js`. The fight itself is still `js/away.js` and `js/awayview.js`.
+- **State:** `S.brd` = `{ n, day, wait, now, reports, missing }`. `wait` is the job the clock is waiting on, `now` is a fight under way: its setup and its record (`cmds`, the same array as `B.cmds`, so any save has it). `resume()` replays the record.
+- **The clock:** `advance()` stops while `BRD.gate()` says so. If nobody is there to answer (game closed, another helm, `NO_COMMAND`, or "The team always handles it"), `auto()` plays the same fight with `AWAY.bot`.
+- **When:** `board({ kind, str, theft, credits })` returns true if they come aboard, and the caller then takes nothing. Called where a raid beats our guns, a Take Command fight is lost or broken off, a rescue goes wrong, a hunter wins, and by `podRoll` after a win. It says no when the switch is off, there's nobody to field, or it's under `gapDays` since the last.
+- **Where:** `shipMap(deck)` marks rooms with `keep` (can't be blown: sleepers, animals, children, `noBlow.types`) and `ask` (bridge, reactor, CAM's room: asks twice). No animals are drawn during a fight.
+- **What it costs:** `settle(B, by)`. Taken people become `S.captives` entries with `ship: true`; on Cozy they're never sold on. Lost in space: Cozy comes home hurt or is taken; Standard is missing for `missing.days` (`p.adrift`); Hard is gone. The captain is never taken or lost.
+- **Playing a record:** `AWAY.apply(B, line)` does one line of a fight's record; the view's `act(line)` does it and shows it. Used by Watch it.

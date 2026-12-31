@@ -440,6 +440,24 @@ def ready_check(pg, name):   # v0.367: the Ready Room, before a fight
     if pg.evaluate("UI_DEBUG.awb.stun") is not False: errors.append(f'{name}: Go in loud did not pick lethal weapons')
     pg.click('[data-rr="plan:balanced"]'); pg.wait_for_timeout(900); pg.locator('.rrplate').nth(k).click(); pg.wait_for_timeout(200); pg.screenshot(path=f'{SHOTS}/{name}_79_ready.png')
     if pg.evaluate("[...document.querySelectorAll('#ready .btn, #ready .rrplate')].some(b => b.offsetParent && b.scrollWidth > b.clientWidth + 2)"): errors.append(f'{name}: something in the Ready Room does not fit its button')
+def boarding_check(pg, name):   # v0.371: raiders come aboard for real: ask, put it off, lead it, leave partway, let the team finish, and the report
+    try:
+        pg.evaluate("() => { window.NO_COMMAND = false; const S = SIM.S, B = SIM.boarding; S.cfg.switches.boarding = true; S.brd = null; S.t = Math.max(S.t, 30 * 1440); let n = B.fit().length; for (const i of S.order) { const p = S.people[i]; if (n >= 9) break; if (p.state === 'asleep' || p.injured) { p.state = 'active'; p.injured = false; p.health = 90; p.duty = null; n = B.fit().length; } } document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; }")
+        if not pg.evaluate("SIM.boarding.board({ kind: 'raid', str: 9, theft: { food: 10 } })"): errors.append(f'{name}: raiders could not come aboard'); return
+        t0 = pg.evaluate('SIM.S.t'); pg.wait_for_selector('#brdgo', timeout=8000); pg.keyboard.press('Escape'); pg.wait_for_selector('#brdback', timeout=8000); pg.click('#brdback'); pg.wait_for_selector('#brdgo', timeout=8000); pg.click('#brdgo'); pg.wait_for_selector('#ready #awstart', timeout=12000)
+        if pg.locator('[data-rr="job"]').count(): errors.append(f'{name}: a real job can be changed in the Ready Room')
+        pg.screenshot(path=f'{SHOTS}/{name}_82_boarded_ready.png'); pg.click('#awstart'); pg.wait_for_selector('#away #awgo', timeout=20000); pg.wait_for_timeout(1000); pg.evaluate("UI_DEBUG.awNow.st.speed = 0"); pg.click('#awgo'); idle = "() => document.querySelector('#awend') || (UI_DEBUG.awNow && !UI_DEBUG.awNow.st.busy)"; pg.wait_for_function(idle, timeout=30000)
+        if not pg.locator('#awend').count():
+            pg.click('[data-quit]'); pg.wait_for_selector('#awlater', timeout=5000); pg.click('#awlater'); pg.wait_for_selector('#brdback', timeout=8000); n = pg.evaluate('SIM.S.brd.now.cmds.length')
+            if pg.evaluate('SIM.S.t') != t0: errors.append(f'{name}: time moved while a fight was waiting')
+            pg.click('#brdback'); pg.wait_for_selector('#brdgo', timeout=8000); pg.click('#brdgo'); pg.wait_for_selector('#away', timeout=12000); pg.wait_for_function(idle, timeout=30000)
+            if pg.evaluate('UI_DEBUG.awNow.B.cmds.length') < n: errors.append(f'{name}: the fight did not pick up where it was')
+            pg.click('[data-quit]'); pg.wait_for_selector('#awteamdo', timeout=5000); pg.click('#awteamdo')
+        pg.wait_for_selector('#awend', timeout=20000); pg.screenshot(path=f'{SHOTS}/{name}_83_boarded_end.png'); pg.click('#awclose'); pg.wait_for_timeout(800)
+        if pg.evaluate("!!SIM.boarding.waiting() || !SIM.boarding.reports().length"): errors.append(f'{name}: the fight did not settle')
+        pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.boarding = false; window.NO_COMMAND = true; }")
+    except Exception as ex: errors.append(f'{name}: raiders aboard: {str(ex)[:300]}')
+
 def away_check(pg, name):   # v0.351, second version v0.359: the away team prototype, start to finish at skip speed; the save must not change
     idle = "() => document.querySelector('#awend') || (UI_DEBUG.awNow && !UI_DEBUG.awNow.st.busy)"
     try:
@@ -2634,7 +2652,7 @@ def seg_battles(pg, name):
     pg.evaluate('UI_DEBUG.paused = true'); ships_check(pg, name); craft_check(pg, name); elsewhere_check(pg, name); wardrobe_check(pg, name); title_menu(pg, name); away_check(pg, name)
     # v0.347 and v0.348: raiders reach us; intel on the card; the clock waits; take command, back out of the prep, then let the crew handle it
     try:
-        pg.evaluate("() => { window.NO_COMMAND = false; const S = SIM.S; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; S.cfg.switches.events = true; S.hazard = null; SIM.spawnHazard('raiders', 1); UI_DEBUG.hazSeen = S.hazard.uid; S.hazard.picks = { posture: 'fight' }; SIM.advance(120); }")
+        pg.evaluate("() => { window.NO_COMMAND = false; const S = SIM.S; S.cfg.switches.boarding = false; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; S.cfg.switches.events = true; S.hazard = null; SIM.spawnHazard('raiders', 1); UI_DEBUG.hazSeen = S.hazard.uid; S.hazard.picks = { posture: 'fight' }; SIM.advance(120); }")
         pg.wait_for_selector('#cmdgo', timeout=8000); t0 = pg.evaluate('SIM.S.t')
         if pg.locator('.sheet .intel').count() < 1: errors.append(f'{name}: no intel on the Take command pop-up')
         pg.click('#cmdgo'); pg.wait_for_selector('#bpgo', timeout=8000)
@@ -2645,6 +2663,7 @@ def seg_battles(pg, name):
         if pg.evaluate('!!SIM.S.cmdWait || !!SIM.S.hazard'): errors.append(f'{name}: letting the crew handle it did not settle the fight')
         pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.events = false; }")
     except Exception as e: errors.append(f'{name}: take command broke: {str(e)[:200]}')
+    boarding_check(pg, name)
     # v0.350: save a team, put it on call, pick it for a mission; pick temp crew
     try:
         pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_selector('#squads', timeout=8000); pg.click('[data-tmnew]'); pg.wait_for_selector('#tmname', timeout=8000); pg.fill('#tmname', 'Test Team')
