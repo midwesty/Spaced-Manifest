@@ -491,9 +491,10 @@ def shal_check(pg, name):   # v0.377: over the barrier, the choice there, and th
     if pg.locator('[data-sysl^="out"]').count() != 5: errors.append(f'{name}: the five far stars are not in the list')
     pg.click('#setcourse'); pg.wait_for_timeout(300)
     if not pg.evaluate("!!(SIM.S.map.trip && SIM.S.map.trip.cross)"): return errors.append(f'{name}: no course over the barrier: ' + pg.evaluate("SIM.canTravel('out1')"))
-    pg.evaluate("() => { SIM.shallows.jump('edge'); SIM.advance(20); UI_DEBUG.crossSeen = null; UI_DEBUG.spaceSeg = 'missions'; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#crossbody [data-shal="push"], #crosscard [data-shal="push"]', timeout=8000); pg.screenshot(path=f'{SHOTS}/{name}_88_barrier.png')
-    pg.locator('#crossbody [data-shal="push"]' if pg.locator('#crossbody').count() else '#crosscard [data-shal="push"]').first.click(); pg.wait_for_selector('#riftjump canvas', timeout=12000); pg.evaluate('RIFTJUMP.live.at(4.6)'); pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_89_crossing.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
-    pg.evaluate("() => { const w = SIM.S.map.trip.cross; w.done = false; w.ev = 'lost'; SIM.S.map.trip.held = 'cross'; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; UI_DEBUG.crossSeen = null; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('[data-shal="pick:search"]', timeout=8000); pg.locator('[data-shal="pick:search"]').first.click(); pg.wait_for_timeout(300)
+    pg.evaluate("() => { SIM.shallows.jump('edge'); SIM.advance(20); UI_DEBUG.crossSeen = null; UI_DEBUG.spaceSeg = 'missions'; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#crossbody [data-shal="push"]', timeout=12000)   # the window opens a moment after the page, over the same button
+    pg.screenshot(path=f'{SHOTS}/{name}_88_barrier.png')
+    pg.locator('#crossbody [data-shal="push"]').first.click(); pg.wait_for_selector('#riftjump canvas', timeout=12000); pg.evaluate('RIFTJUMP.live.at(4.6)'); pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_89_crossing.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
+    pg.evaluate("() => { const w = SIM.S.map.trip.cross; w.done = false; w.ev = 'lost'; SIM.S.map.trip.held = 'cross'; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; UI_DEBUG.crossSeen = null; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#crossbody [data-shal="pick:search"]', timeout=12000); pg.locator('#crossbody [data-shal="pick:search"]').first.click(); pg.wait_for_timeout(300)
     if pg.evaluate("!!SIM.shallows.waiting()"): errors.append(f'{name}: the choice at the barrier did nothing')
     pg.evaluate("() => { SIM.shallows.jump('folk'); SIM.shallows.jump('mats'); UI_DEBUG.sysSel = null; UI_DEBUG.spaceSeg = 'map'; UI_DEBUG.mapMode = 'follow'; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#shalplace [data-shal="folk"]', timeout=8000); pg.click('#shalplace [data-shal="folk"]'); pg.click('#folkgo'); pg.wait_for_selector('#folkbody [data-shal^="give:"]', timeout=8000); no_overflow(pg, name, 'Holdfast'); pg.screenshot(path=f'{SHOTS}/{name}_90_holdfast.png'); t0 = pg.evaluate('SIM.shallows.trust()'); pg.click('#folkbody [data-shal="give:food"]')
     if pg.evaluate('SIM.shallows.trust()') <= t0: errors.append(f'{name}: selling food at Holdfast did nothing')
@@ -504,7 +505,7 @@ def shal_check(pg, name):   # v0.377: over the barrier, the choice there, and th
 
 def choir_check(pg, name):   # v0.378: the Choir prototype: pick, move, listen, win and leave; the save must not change
     try:
-        before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])"); pg.evaluate("UI_DEBUG.openProtos()"); pg.click('#prch'); pg.wait_for_selector('#chset [data-chl="hard"]', timeout=8000); no_overflow(pg, name, 'Choir setup'); pg.evaluate("UI_DEBUG.choirSeed = 77"); pg.click('#chgo'); pg.wait_for_selector('#choir .chpil button', timeout=12000); pg.wait_for_timeout(1500)
+        before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])"); pg.evaluate("UI_DEBUG.openProtos()"); pg.click('#prch'); pg.wait_for_selector('#chset [data-chl="hard"]', timeout=8000); no_overflow(pg, name, 'Choir setup'); pg.evaluate("UI_DEBUG.choirSeed = 77"); pg.click('#chgo'); pg.wait_for_selector('#choir .chstage canvas', timeout=12000); pg.wait_for_timeout(1500); pg.evaluate("CHOIRVIEW.live.skip()"); pg.wait_for_timeout(400)
         if not pg.evaluate("!!CHOIRVIEW.live.V"): errors.append(f'{name}: the Choir has no 3D view')
         n0 = pg.evaluate("CHOIRVIEW.live.B.known.length"); pg.click('#choir [data-ch="p2"]'); pg.locator('#choir [data-ch="up"]:not([aria-disabled]), #choir [data-ch="down"]:not([aria-disabled])').first.click(); pg.click('#choir [data-ch="listen"]'); pg.click('#choir [data-ch="track"]'); pg.wait_for_timeout(900)
         if pg.evaluate("CHOIRVIEW.live.B.known.length") <= n0 or pg.evaluate("CHOIRVIEW.live.B.turn") != 1: errors.append(f'{name}: a turn in the Choir did not go through')
@@ -513,8 +514,24 @@ def choir_check(pg, name):   # v0.378: the Choir prototype: pick, move, listen, 
         for _ in range(3): pg.click('#choir [data-ch="end"]')
         pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_93_choir_awake.png')
         if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('#choir').textContent)"): errors.append(f'{name}: a hole in the Choir screen')
-        pg.evaluate("(() => { const L = CHOIRVIEW.live, B = L.B; B.v = B.goal.slice(); const a = B.v.findIndex(n => n > 1); B.v[a]--; B.voice = 1; L.st.sel = a; L.draw(); })()"); pg.click('#choir [data-ch="up"]'); pg.wait_for_selector('.chend [data-chq="again"]', timeout=9000); pg.screenshot(path=f'{SHOTS}/{name}_94_choir_won.png'); pg.locator('.chend [data-chq=""]').click(); pg.wait_for_timeout(400)
+        pg.evaluate("(() => { const L = CHOIRVIEW.live, B = L.B; B.v = B.goal.slice(); const a = B.v.findIndex(n => n > 1); B.v[a]--; B.voice = 1; L.st.sel = a; L.draw(); })()"); pg.click('#choir [data-ch="up"]'); pg.wait_for_timeout(300); pg.evaluate("CHOIRVIEW.live.skip()"); pg.wait_for_selector('.chend [data-chq="again"]', timeout=9000); pg.screenshot(path=f'{SHOTS}/{name}_94_choir_won.png'); pg.locator('.chend [data-chq=""]').click(); pg.wait_for_timeout(400)
         if pg.locator('#choir').count(): errors.append(f'{name}: the Choir did not close')
+        # v0.380: the picker, hearing them one by one, zoom, a note that can't be right, and both short films, each skipped partway
+        pg.evaluate("UI_DEBUG.openProtos()"); pg.click('#prch'); pg.wait_for_selector('#chset [data-chl="standard"]', timeout=8000); pg.click('#chset [data-chl="standard"]')
+        if pg.evaluate("(() => { const a = getComputedStyle(document.querySelector('#chset [data-chl=\"standard\"]')).backgroundColor, b = getComputedStyle(document.querySelector('#chset [data-chl=\"hard\"]')).backgroundColor; return a === b; })()"): errors.append(f'{name}: the picked level does not look picked')
+        if pg.evaluate("SIM.S.order.filter(i => { const p = SIM.S.people[i]; return p.state === 'active' && !p.robot && SIM.ageOf(p) >= 18; }).length") >= 2 and not pg.locator('#chset .pktab').count(): errors.append(f'{name}: the Choir does not use the people picker')
+        pg.evaluate("UI_DEBUG.settings.calm = false"); pg.click('#chgo'); pg.wait_for_selector('#choir .chstage canvas', timeout=12000); pg.evaluate("CHOIRVIEW.live.skip()"); pg.wait_for_timeout(200)
+        pg.evaluate("(() => { const L = CHOIRVIEW.live; if (!L.st.track) L.st.track = true; L.B.known.push({ k: 'is', a: 0, n: L.B.v[0] === 1 ? 2 : 1 }); L.draw(); })()")
+        if 'can’t be right' not in pg.inner_text('#choir .chpil button >> nth=0'): errors.append(f'{name}: a note that cannot be right is not marked')
+        pg.evaluate("(() => { const L = CHOIRVIEW.live; L.B.known.pop(); L.draw(); document.querySelector('#choir [data-ch=\"hear\"]').click(); })()")
+        if not pg.locator('#choir .chpil .sing').count() or '♪' not in pg.inner_text('#choir .chsay'): errors.append(f'{name}: Hear all six does not show which one is singing')
+        pg.evaluate("document.querySelector('#choir [data-ch=\"zin\"]').click()")
+        for how in ('won', 'lost'):
+            on = pg.evaluate("how => { const L = CHOIRVIEW.live, B = L.B; if (how === 'won') { B.v = B.goal.slice(); const a = B.v.findIndex(n => n > 1); B.v[a]--; B.voice = 1; L.act({ k: 'up', a }); } else { B.strain = 9.9; B.turn = B.team.length - 1; L.act({ k: 'end', a: 0 }); } return !!L.st.film; }", how)
+            if not on: errors.append(f'{name}: no ending to the Choir when it is {how}')
+            pg.evaluate("CHOIRVIEW.live.skip()"); pg.wait_for_selector('.chend [data-chq="again"]', timeout=9000)
+            if how == 'won': pg.locator('.chend [data-chq="again"]').click(); pg.wait_for_selector('#choir .chpil button', timeout=12000); pg.wait_for_timeout(300)
+        pg.locator('.chend [data-chq=""]').click(); pg.wait_for_timeout(300); pg.evaluate("UI_DEBUG.settings.calm = true")
         if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])") != before: errors.append(f'{name}: the Choir changed the save')
     except Exception as ex: errors.append(f'{name}: the Choir: {str(ex)[:300]}')
 

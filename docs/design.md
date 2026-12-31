@@ -993,6 +993,8 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **`S.shal`:** `mats`, `stock`, `met`, `trust`, `sold`, `crops`, `crossed`.
 
 ## The Choir (Resonance), a prototype (v0.378)
+
+**v0.380:** the setup sheet uses the people picker (`pkReg`, key `choir`): keen ears first, everyone if fewer than two. `choirview.js` `film(kind, ms, title, sub, done)` runs the three short films (`in`, `won`, `lost`): the scene reads `mv` for the camera and the team, `done` draws the result, `skip()` ends one early, and calm mode never starts one. `V.pulse(i)` lights a pillar, `V.zoom(d)` moves the camera toward the picked one. No rules changed.
 - **Files:** rules `js/choir.js` (CHOIR, plain data, same number same puzzle), screen and 3D `js/choirview.js`, setup `js/ui/choir.js`, words and numbers `data/choir.json`, looks `css/choir.css`. Tests: `tests/choir_test.js`, `choir_check` in the browser test. Opens from Prototypes; the pockets will open the same screen.
 - **The puzzle:** a hidden note for each pillar, and just enough clues (`puzzle`) that only one answer fits. `open(B)` lists what each pillar could be from the clues known so far.
 - **`why(B, move)`** says what's allowed and is the only gate, so buttons, tests and friends' moves later all follow the same rules. `act` returns events; the screen turns those into words, sounds and walking.

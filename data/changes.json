@@ -2,6 +2,19 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.380.0",
+   "date": "Dec 31, 2026",
+   "title": "The Choir: pick, hear, and two endings",
+   "items": [
+    "The Choir has a beginning and an ending. Your team walks in while the pillars light up one by one. Win, and each note rises into a beam of light and the six of them make a chord. Lose, and the Rift throws everyone out. Show me now skips any of it, and calm mode leaves it out.",
+    "Pick your team with the normal people picker: pictures, skills and full cards. It starts with people who have keen ears, and Show everyone is right beside it.",
+    "Hear all six now goes one at a time. The pillar pulses, its button lights up, and the line below says which one it is and its note.",
+    "CAM keeps track puts a clear mark on any note that can't be right. It's still your choice to turn it on.",
+    "Zoom with the buttons, the mouse wheel or two fingers. It moves in on the pillar you've picked.",
+    "Buttons you've picked now look picked, here and everywhere else in the game."
+   ]
+  },
+  {
    "v": "v0.379.0",
    "date": "Dec 31, 2026",
    "title": "How a fight ends, the Ready Room, and a new icon",

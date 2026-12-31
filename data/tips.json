@@ -2295,7 +2295,7 @@
    "id": "panel:choir",
    "cat": "battle",
    "title": "The Choir",
-   "text": "Six pillars each sing a note from 1 to 5. Set all six the way the Choir wants them. On a turn, each person moves one voice (raise, lower, or hold it still) and makes one small move (bleed strain, listen for a clue, or shoo off something that woke up). The screen says how many are right, never which. “CAM keeps track” shows which notes each pillar could still be, going by the clues. Nothing is timed, and Strain off means you can’t lose.",
+   "text": "Six pillars each sing a note from 1 to 5. Set all six the way the Choir wants them. On a turn, each person moves one voice (raise, lower, or hold it still) and makes one small move (bleed strain, listen for a clue, or shoo off something that woke up). The screen says how many are right, never which. “CAM keeps track” shows which notes each pillar could still be, going by the clues, and marks any note that can’t be right. Hear all six plays them one at a time and names each one. Nothing is timed, and Strain off means you can’t lose.",
    "go": { "tab": "menu" },
    "_placeholder": true
   },

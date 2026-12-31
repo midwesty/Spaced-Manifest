@@ -1,5 +1,13 @@
 # Build log
 
+## v0.380.0 — The Choir: pick, hear, and two endings (Dec 31, 2026)
+- **The Choir has a beginning and an ending.** Your team walks in while the pillars light up one by one. Win, and each note rises into a beam of light and the six of them make a chord. Lose, and the Rift throws everyone out. Show me now skips any of it, and calm mode leaves it out.
+- **Pick your team with the normal people picker:** pictures, skills and full cards. It starts with people who have keen ears, and Show everyone is right beside it.
+- **Hear all six** now goes one at a time. The pillar pulses, its button lights up, and the line below says which one it is and its note.
+- **CAM keeps track** puts a clear mark on any note that can't be right. It's still your choice to turn it on.
+- **Zoom** with the buttons, the mouse wheel or two fingers. It moves in on the pillar you've picked.
+- **Buttons you've picked now look picked,** here and everywhere else in the game.
+
 ## v0.379.0 — How a fight ends, the Ready Room, and a new icon (Dec 31, 2026)
 - **Fights on foot end properly.** The last one goes down in slow motion, then a big banner and a short camera move: your team comes together and cheers, anyone hurt is helped up, and whoever you caught is walked off. Losing has its own quieter version. Show me now skips it, and calm mode shows one still picture instead.
 - **A new last page.** Our people with their faces and how each came out of it, who we caught, what we got, and what it cost, each in its own box.

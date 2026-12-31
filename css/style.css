@@ -21,6 +21,7 @@ h1 { font-size: 1.4rem; } h2 { font-size: 1.15rem; color: var(--sel); } h3 { fon
 .btn { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; min-height: 44px; }
 .btn:hover { border-color: var(--ice); }
 .btn.primary { background: var(--sel); color: var(--selink); border-color: var(--sel); font-weight: 600; }
+.btn[aria-pressed="true"] { background: var(--sel); color: var(--selink); border-color: var(--sel); font-weight: 600; } .btn[aria-pressed="true"] .muted { color: inherit; }   /* v0.380: a picked button looks picked, everywhere */
 .btn.danger { border-color: var(--red); color: var(--red); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .btn.small { min-height: 36px; padding: 4px 10px; font-size: .9rem; }
