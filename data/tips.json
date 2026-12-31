@@ -1294,6 +1294,18 @@
    "text": "A Flash Dose is a mutation that lasts one fight. The Mutation Lab can make any kind we've seen, on a person or an animal, out of exotics. Make one now, or set how many to keep on hand and the lab restocks them by itself when a slot is free. Hand them out in the Ready Room. One that isn't used comes back. Whoever takes one is worn out for a couple of days, and nothing about it is permanent."
   },
   {
+   "id": "panel:awayfriends",
+   "cat": "fleet",
+   "title": "Fighting beside your fleet",
+   "text": "One or two fleetmates can fight on foot beside you. Two of you bring three people each; with three, two each. Set up a fight together from Space, Missions, call for help when raiders are aboard your ship, or board one of their ships together after a fleet battle. Everyone's people take the same risks, and what happens to yours afterward follows your own difficulty setting."
+  },
+  {
+   "id": "panel:awayturns",
+   "cat": "fleet",
+   "title": "Taking turns with friends",
+   "text": "It plays just like it does on your own. Our side's places in the turn order are shared evenly, and each shows whose it is. In yours, do as much as you like: move, act, move again. While you wait you can use small moves, look around and check cards and odds. A small move you make while someone else is playing goes in as soon as their move is done. If someone drops out, the game plays their people until they're back."
+  },
+  {
    "id": "panel:awayreal",
    "cat": "missions",
    "title": "The team is there",

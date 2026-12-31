@@ -8,7 +8,7 @@ How to keep it short: when something is built, **delete it here** (the build log
 Updated: Dec 30, 2026 (v0.368).
 
 ## Next
-00. **Being built (GO Dec 30, 19:59):** v0.369 to v0.374, see `decisions.md`. After that: one test list, then stop. Next up, order to be decided then: settlement raids, and the Rift. Later ideas: a broken-up seed ship becomes an advanced settlement; up to six players in an away team.
+00. **Mat tests v0.369 to v0.374** (seed ships, move colors, boarding both ways, Flash Doses, friends), then a tuning pass. **Decide with him then:** settlement raids or the Rift first. Later ideas: a broken-up seed ship becomes an advanced settlement; up to six players in an away team; planning ahead with friends, only if waiting drags.
 0. Mat tests v0.300 to v0.305 (herds, splicing, who lives aboard, homes, children), then a tuning pass on his notes: rent and fees, how fast guardians step up, splice odds.
 1. Mat tests the Dec 26 run (v0.296 to v0.299: Pit fixes and Take off, two arenas, the runner builder, fleet multiplayer). Then a tuning pass on his notes, and scoping circuits together: a season across both games, how it fits the real game, and progression.
 2. File splitting: the first seven are out (v0.291). From here, split a screen only when we're about to work on it. Good next ones: settings, photos and saved games; staffing and room cards; voice notes and fleet music. Leave colonies, stations and seed ships, and `js/sim.js` (stations and seed ships run their own copy of it).

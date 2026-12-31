@@ -62,3 +62,7 @@ body:has(#away) .gmbtn { left: auto; bottom: auto; right: calc(20px + env(safe-a
 @keyframes awcarry { 0%, 100% { box-shadow: 0 0 0 2px #ff5a3c66, 0 0 3px #ff5a3c33; } 50% { box-shadow: 0 0 0 3px #ff5a3c, 0 0 24px #ff5a3ccc; } }
 .awgo .carry, .awtok.them.now[style] { animation: awcarry 1.2s ease-in-out infinite; } .calm .awgo .carry, .calm .awtok.them.now[style], [data-calm] .awgo .carry, [data-calm] .awtok.them.now[style] { animation: none; box-shadow: 0 0 0 3px #ff5a3c; }
 @media (prefers-reduced-motion: reduce) { .awgo .carry, .awtok.them.now[style] { animation: none !important; box-shadow: 0 0 0 3px #ff5a3c; } }
+/* v0.374: fights with friends: a colour for each player, and a pulse when it's your turn */
+.awlab.us.fr0 { border-color: #5fc8ff; } .awlab.us.fr1 { border-color: #c49aff; } .awlab.us.fr2 { border-color: #7ddc86; } .awmate.friend .awm .r i { font-weight: 700; } .awgo [hidden], .awgo button[hidden] { display: none; } #awwait { color: #f4e6c6; }
+@keyframes awyours { 0%, 100% { box-shadow: inset 0 0 0 0 #ffb34700; } 50% { box-shadow: inset 0 0 46px 6px #ffb347aa; } } #away.myturn::after { content: ''; position: absolute; inset: 0; z-index: 7; pointer-events: none; animation: awyours 1.2s ease-in-out 2; } .calm #away.myturn::after { animation: none; box-shadow: inset 0 0 0 5px #ffb347; } @media (prefers-reduced-motion: reduce) { #away.myturn::after { animation: none; box-shadow: inset 0 0 0 5px #ffb347; } }
+@media (max-width: 760px) { .awgo #awwait[role] { display: block; margin-right: 0; flex: 1 1 100%; } }

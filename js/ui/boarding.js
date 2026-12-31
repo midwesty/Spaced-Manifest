@@ -3,8 +3,9 @@
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
 import { D, HOME, S, UI, closeSheet, esc, focusSel, nameFor, openSheet, pic, renderAll, save, tip, toast } from '../ui.js';
 import { awayFight, awayFigure } from './away.js';
+import { awCallHelp, awCanCall } from './awayfriends.js';
 import { openReady } from './readyroom.js';
-export { awayCards, awayPrefHTML, awayTodo, boardBar, boardWatch, campGo, wireAway };
+export { awayCards, awayPrefHTML, awayTodo, boardBar, boardWatch, brdRun, campGo, wireAway };
 const BRDK = () => HOME && HOME.boarding, brdJob = () => (BRDK() ? BRDK().waiting() : null), brdCnt = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const brdHead = j => (j.mode === 'defend' ? (j.who === 'hunters' ? 'The bounty hunter’s crew is aboard' : 'Raiders are aboard') : j.title || 'The team is there'), brdPlace = j => (j.mode === 'defend' ? 'Our ' + ((BRDK().decks().find(d => d.i === j.deck) || { name: 'main deck' }).name || '').toLowerCase() : j.place || 'Their ship');
 /* a real screen, not a prototype: back to the ship when it's done */
@@ -13,16 +14,20 @@ function boardWatch() { if (!HOME || !HOME.S || !brdJob() || UI.inBattle || UI.s
 function boardBar(el) { const j = brdJob(); if (!j || window.SIM !== HOME || UI.brdLater !== j.id) return false; if (!el.querySelector('#brdback')) { el.innerHTML = `<div class="hazbar" role="status"><span class="hzicon" aria-hidden="true">⚔</span><span style="flex:1;min-width:0"><strong>${esc(brdHead(j))}.</strong> <span class="muted">Time stands still until you answer.</span></span><button class="btn small primary" id="brdback">Answer</button></div>`; el.querySelector('#brdback').onclick = () => { UI.brdLater = null; brdAsk(); }; } return true; }
 function brdBrig(j) { const cap = HOME.brigCap(), free = Math.max(0, cap - HOME.brigUsed()), n = j.foes + (j.wave || 0); return j.stun === false ? '' : cap ? (free >= n ? `The brig has room for ${free}.` : `The brig has room for ${free}. Any more we catch will be let go.`) : 'We have no brig, so anyone we catch will be let go.'; }
 function brdAsk() {
+  if (brdJob().friends) return brdLost();
   const j = brdJob(), had = !!BRDK().now(), def = j.mode === 'defend'; UI.brdLater = j.id; AUDIO.play('klaxon'); tip(def ? 'panel:boarded' : 'panel:awayreal');
   const T = BRDK().pickTeam(5, j.team).map(t => HOME.S.people[t.id]).filter(Boolean), lv = D.away.levels[BRDK().level()];
   openSheet(`<h2>⚔ ${esc(had ? 'The fight isn’t over' : brdHead(j))}</h2><p>${esc(had ? 'It’s just as you left it.' : j.why || '')} Time waits while you decide.</p>
     ${had ? '' : `<ul class="plain" style="line-height:1.6"><li><strong>${esc(brdPlace(j))}</strong></li><li>${j.vague ? esc(j.vague) : brdCnt(j.foes, j.word || 'raider') + (j.wave ? ', and more on the way' : '')}</li>${j.letGo ? '' : `<li>${esc(brdBrig(j))}</li>`}<li>${esc(lv.name)}: ${esc(brdLevelWord())}</li></ul>`}
     ${had ? '' : `<p style="margin:8px 0 4px"><strong>${def ? 'Ready to go' : 'The team'}</strong></p><div class="row" style="gap:10px;flex-wrap:wrap">${T.map(p => `<span style="text-align:center;font-size:.86rem">${pic(p, 48)}<br>${esc(p.name.first)}</span>`).join('')}</div>`}
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="brdgo">⚔ ${had ? 'Go back to it' : def ? 'Lead the defense' : 'Lead it'}</button><button class="btn" id="brdauto">${had ? 'Let the team finish it' : 'Let the team handle it'}</button>${j.cancel && !had ? '<button class="btn" id="brdnot">Not now</button>' : ''}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="brdgo">⚔ ${had ? 'Go back to it' : def ? 'Lead the defense' : 'Lead it'}</button><button class="btn" id="brdauto">${had ? 'Let the team finish it' : 'Let the team handle it'}</button>${def && !had && awCanCall() ? '<button class="btn" id="brdcall">📡 Call the fleet for help</button>' : ''}${j.cancel && !had ? '<button class="btn" id="brdnot">Not now</button>' : ''}</div>
     <p class="muted small" style="margin:8px 0 0">${had ? '' : def ? 'Lead it and you pick who fights, then fight it on our own deck. You can hand it over partway.' : 'Lead it and you pick what they carry, then fight it on foot. You can hand it over partway.'} The team fights the same fight with the same risks.</p>`, sh => {
+    const cb = sh.querySelector('#brdcall'); if (cb) cb.onclick = () => { closeSheet(); awCallHelp(); };
     const nb = sh.querySelector('#brdnot'); if (nb) nb.onclick = () => { closeSheet(); BRDK().cancel(); UI.brdLater = null; renderAll(); };
     sh.querySelector('#brdgo').onclick = () => { closeSheet(); if (had) brdFight(BRDK().resume()); else brdReady(); }; sh.querySelector('#brdauto').onclick = () => { closeSheet(); AUDIO.play('confirm'); brdReport(BRDK().auto()); }; }); }
 const brdLevelWord = () => ({ cozy: 'nobody dies, and anyone lost can be got back.', standard: 'someone lost in space can be found, for a few days.', hard: 'someone lost in space is gone unless we haul them in during the fight.' }[BRDK().level()] || '');
+/* a fight with friends that this game was closed on: they've gone on without us, so our copy of it gets finished */
+function brdLost() { const j = brdJob(); UI.brdLater = j.id; openSheet(`<h2>⚔ The fight went on without us</h2><p>The game was closed partway through a fight with your fleet. The team will finish it from where it was.</p><button class="btn primary" id="brdauto">See how it went</button>`, sh => { sh.querySelector('#brdauto').onclick = () => { closeSheet(); brdReport(BRDK().auto()); }; }); }
 /* ---------- the Ready Room, with the real job in it ---------- */
 function brdReady() {
   const j = brdJob(); if (!j) return; const B0 = BRDK(); if (!UI.awReal || UI.awReal.id !== j.id) UI.awReal = { id: j.id, slots: B0.pickTeam(5, j.team), kit: {}, plan: '', stun: j.stun !== false }; const U = UI.awReal; Object.assign(U, { mode: j.mode, foes: j.foes, wave: !!j.wave, level: B0.level() }); const M = B0.mapOf(j), T = HOME.teams;

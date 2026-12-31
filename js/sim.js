@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.373.0';
+const VERSION = '0.374.0';
 const KIT = (n, f) => root[n] || (typeof require !== 'undefined' ? require(f) : null);   // engine parts kept in their own files; a station's or seed ship's copy of this file uses the page's
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
@@ -3688,6 +3688,7 @@ function footDone(job, res, r, out) {
   const won = res === 'won', lines = r ? r.lines : [];
   if (job.kind === 'rescue') { const g = (S.captives || []).find(x => x.id === job.ref); if (g && won) { lines.push(g.people.map(id => fullName(P(id))).join(' and ') + (g.people.length > 1 ? ' are' : ' is') + ' free and coming home.'); freeCaptives(g, 'rescue'); } else if (g) lines.push('They still have ' + g.people.map(id => P(id).name.first).join(' and ') + '. We can try again.'); return; }
   if (job.kind === 'trap') { if (won) { const n = 5 + hstr(job.id) % 11; S.res.parts = (S.res.parts || 0) + n; lines.push('We stripped ' + n + ' parts out of the wreck on the way out.'); } return; }
+  if (job.kind === 'prize') { if (won && job.host) { const z = makePrize(null, false, { cls: null, name: job.name }); if (z) { z.boarded = true; z.crew = 0; z.cargoTaken = true; lines.push('The ' + z.name + ' is ours to strip or keep: Space → Missions.'); } } return; } if (job.friends) return;
   const m = S.missions.find(x => x.uid === job.ref); if (!m) return; m.fought = res; m.beaten = r ? r.beaten : 0; m.footFoes = job.foes + (job.wave || 0); m.clean = won && !(out.hurt || []).length; if (out.blown) m.yieldMul = (m.yieldMul || 1) * Math.max(0.4, 1 - out.blown * D.boarding.foot.blownCut); m.footBlown = out.blown || 0;
   m.team = m.team.filter(id => { const p = P(id); return p && p.state === 'mission'; }); if (!won && m.end - S.t > DAY * 0.5) m.end = S.t + Math.round((m.end - S.t) * 0.7);   // nothing to stay for
   if (S.t >= m.end || !m.team.length) { m.end = Math.min(m.end, S.t); resolveMission(m); if (m.got && m.got.length) lines.push('Afterwards: ' + m.got.join(', ') + '.'); } else lines.push(won ? 'The team is on the way home with what they came for.' : 'The team is on the way home.'); }

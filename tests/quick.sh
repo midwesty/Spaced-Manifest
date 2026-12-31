@@ -9,6 +9,7 @@ python3 tools/validate.py data
 node tests/mp_hub_test.js
 node tests/mp_test.js
 node tests/mp_games_test.js
+node tests/mp_away_test.js
 node tests/battle_test.js
 node tests/away_test.js
 node tests/boarding_test.js

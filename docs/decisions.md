@@ -169,6 +169,15 @@ How to keep it:
 - New on screen, only: names on our side's places, a color per player, a sound and pulse when it's your turn, who we're waiting on, the friend's moves playing as they happen, and the optional timer. While waiting: small moves, looking around, cards and odds, all of which exist already.
 - If it drags when he and his partner play it, first use fewer people or raiders, then think about planning.
 
+### Dec 30, 2026, evening (Claude's calls while building v0.369 to v0.374; Mat to say if any feel wrong)
+- **Nobody boards us until seven people aboard are fit to fight.** A test ship with four awake lost two of them on day 12, which was too cruel.
+- On Cozy, raiders who lose take one person at most (two if they win), and two at most are left behind on someone else's ship.
+- Raids are at least 6 days apart. The pod that slips past happens about 1 time in 8 after a win. Hidden people in the fight: up to three.
+- Better mission odds mean fewer raiders waiting; a badly planned mission meets a second group.
+- Flash Doses: 2 exotics, 4 chemicals, 1 medicine, a day and a half (twice that with nobody working in the lab), five of each kind at most. One of each kind restocked a day.
+- With friends: raiders' turns wait for the host to press Carry on, as in solo. After a fleet battle the ship goes to the host and everyone gets a share of the hold. Prisoners are split evenly.
+- Animals aren't drawn in their pens during a fight, so none are ever on the board.
+
 ### Dec 30, 2026, 19:59 (GO: six pushes, seed ships through friends)
 - **GO, his words:** "Let's go ahead and do all those pushes as you've described above. Please keep the pipeline full and moving. Stop as you planned above, or if you have any questions, issues, or need a response from me."
 - v0.369 seed ships and relays; v0.370 his notes and the colors (these two go live together); v0.371 raiders board you; v0.372 you board them; v0.373 rewards and Flash Doses; v0.374 friends. Boarding pushes change saves, so each gets its own full test. A restore point first, and a setting that turns boarding off. Then one test list and **STOP** before settlements or the Rift.

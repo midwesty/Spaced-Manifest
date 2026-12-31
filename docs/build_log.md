@@ -1,5 +1,14 @@
 # Build log
 
+## v0.374.0 — Fighting beside friends (Dec 30, 2026)
+- **Fight beside your fleet, on foot.** Two of you bring three people each; with three of you, two each. It's the same fight, screen and moves as on your own.
+- **You take turns, just like solo.** Our side's places in the turn order are shared evenly, and each shows whose it is. In yours, move, act and move again as much as you like. Everyone else watches it play out as it happens.
+- **New on screen:** a color for each player, names on our side's places, a sound and a pulse when it's your turn, and who we're waiting on. A timer of one or two minutes a turn, if you want one.
+- **While you wait:** use small moves, look around, and check cards and odds. A small move goes in as soon as the current move is done.
+- **Three ways in.** Set one up together from Space → Missions, with five places to choose from. When raiders are aboard, call the fleet for help. After a fleet battle, board one of their ships together.
+- **Everyone's people take the same risks,** and what happens to yours afterward follows your own setting. Helping on a friend's ship never costs you supplies or rooms.
+- **If someone drops out,** the game plays their people until they're back. If the host drops out, the game finishes the fight and everyone comes home.
+
 ## v0.373.0 — Flash Doses, and what a fight earns (Dec 30, 2026)
 - **Flash Doses are made in the Mutation Lab.** Pick a mutation we've seen, on a person or an animal, and press Make one. It takes exotics, a lab slot and a day or two. Crew → Mutations has them, with a link from the lab's own card.
 - **Keep some on hand.** Set how many of each, and the lab restocks them by itself when a slot is free.

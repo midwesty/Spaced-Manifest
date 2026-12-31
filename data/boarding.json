@@ -392,5 +392,70 @@
    ]
   },
   "cap": 8
+ },
+ "friends": {
+  "_about": "v0.374: fights with fleetmates. places: what a challenge set up together can be. foes: raiders for two players and for three. reward: what each player gets for winning; prize: extra out of the hold after a fleet battle",
+  "foes": [
+   6,
+   6
+  ],
+  "wave": 2,
+  "reward": {
+   "parts": [
+    8,
+    16
+   ],
+   "metals": [
+    20,
+    45
+   ]
+  },
+  "prize": {
+   "parts": [
+    6,
+    12
+   ],
+   "fuel": [
+    10,
+    25
+   ]
+  },
+  "places": [
+   {
+    "id": "freighter",
+    "name": "A raider freighter",
+    "place": "a raider freighter",
+    "where": "raider",
+    "about": "Take the bridge of a raider freighter."
+   },
+   {
+    "id": "rig",
+    "name": "A captured mining rig",
+    "place": "a captured mining rig",
+    "where": "rig",
+    "about": "Raiders hold a mining rig. Plenty of fuel tanks about."
+   },
+   {
+    "id": "liner",
+    "name": "A hijacked liner",
+    "place": "a hijacked liner",
+    "where": "liner",
+    "about": "Small cabins, a big lounge, and windows everywhere."
+   },
+   {
+    "id": "post",
+    "name": "A frontier outpost",
+    "place": "a frontier outpost",
+    "where": "post",
+    "about": "A wide yard with nowhere to hide."
+   },
+   {
+    "id": "hulk",
+    "name": "A dead ship",
+    "place": "a dead ship",
+    "where": "hulk",
+    "about": "The lights are out and so is the gravity."
+   }
+  ]
  }
 }
