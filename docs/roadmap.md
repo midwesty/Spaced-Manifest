@@ -5,10 +5,10 @@ Older scope notes for many of these items are in `archive/roadmap_to_v0.290.md`;
 
 How to keep it short: when something is built, **delete it here** (the build log has it). When something is scoped or held, add one line.
 
-Updated: Dec 30, 2026 (v0.368).
+Updated: Dec 31, 2026 (v0.374).
 
 ## Next
-00. **Mat tests v0.369 to v0.374** (seed ships, move colors, boarding both ways, Flash Doses, friends), then a tuning pass. **Decide with him then:** settlement raids or the Rift first. Later ideas: a broken-up seed ship becomes an advanced settlement; up to six players in an away team; planning ahead with friends, only if waiting drags.
+00. **Mat tests v0.369 to v0.374** (seed ships, move colors, boarding both ways, Flash Doses, friends), then a tuning pass. **The Rift is next** (his words, Dec 31), settlement raids after it. Later ideas: a broken-up seed ship becomes an advanced settlement; up to six players in an away team; planning ahead with friends, only if waiting drags.
 0. Mat tests v0.300 to v0.305 (herds, splicing, who lives aboard, homes, children), then a tuning pass on his notes: rent and fees, how fast guardians step up, splice odds.
 1. Mat tests the Dec 26 run (v0.296 to v0.299: Pit fixes and Take off, two arenas, the runner builder, fleet multiplayer). Then a tuning pass on his notes, and scoping circuits together: a season across both games, how it fits the real game, and progression.
 2. File splitting: the first seven are out (v0.291). From here, split a screen only when we're about to work on it. Good next ones: settings, photos and saved games; staffing and room cards; voice notes and fleet music. Leave colonies, stations and seed ships, and `js/sim.js` (stations and seed ships run their own copy of it).
@@ -47,7 +47,37 @@ Battles in the main game, fleet craft builder, circuits, away teams, the Rift, t
 - **Away teams:** built through v0.368 (new turns, roles, powers, the Ready Room, coming and going, action shots). Waiting for Mat's test before boarding.
 - **Boarding, scoped with Mat Dec 30 (needs his GO):** lead the fight yourself, or let the team handle it (a real fight with the same people, gear and odds, with a report you can watch), or hand over partway. Playing pays more from what you do; the main result is the same. When raiders board us: the On call team plus anyone already in that part of the ship. The mission sets where, how many and why; difficulty is a setting; the full setup lives on in the training room. Teams of five for now. Details in `decisions.md`, Dec 30.
 - Later: AutoMachs and pets on away teams.
-- **Order.** A is built (v0.347 to v0.368) and waits for Mat's verdict on away teams. B, next, after that verdict: boarding both ways, stakes. C: the anomaly and relics, Rift Drive, the barrier and Shallows, four pockets, STOP. D: the station, the Ark wreck, sections and Echoes, grafting at home, the Deep Reach, STOP. E: the Eye, deep runs. Then films, circuits.
+- **Order.** A (v0.347 to v0.368) and B, boarding (v0.369 to v0.374) are built; Mat is testing B. Next is **C, the Rift opens**, then D, then E. Settlement raids come after the Rift. Then films and circuits; the trailer after the Eye.
+
+### The Rift plan (scoped with Mat Dec 28 and 29; written down in full Dec 31. No GO yet)
+Mat's rule for these rounds: anything he didn't question, he agreed with. Numbers are starting points. Story text goes in flagged for him to rewrite.
+
+**C. The Rift opens**
+- **Three relics, each found a different way:** a power cell in a derelict, circuitry held by a faction (trade, talk, steal or fight), a keystone in a native nest or a planet anomaly. CAM decodes each in the AI Core over time (upgrades and staff speed it up), which points to the next.
+- **Rift Drive** (a room). Mark I: three relics, 300 metals, 150 parts; opens pocket 1 and the Shallows. Marks II to IV: one real adventure and 6 Shearglass each; each opens the next pocket. Mark V: after the station is restored; opens the Deep Reach, and Rift jumps for craft. No grinding between Marks.
+- **The jump:** 8 to 15 seconds, skippable, a gentle version for reduced motion, a cap on flashing.
+- **The Shallows:** 5 systems past the barrier in each cluster, enemies about 1.8 times. Nothing already found moves. Places: the Bone Forest, the Dark Sea, the Ship Ring; the Stillness is in the Deep Reach. New life for both outer regions together: 6 animals, 4 crops, 3 kinds of enemy, one boss, a small people descended from Ark crew. Hollow is the exposure out there; no eleventh type.
+- **Materials,** counted in handfuls: Shearglass (Shallows, Drive), Quickbone (Shallows, mending and grafting), Deepseed (Deep Reach, strongest grafts and the Eye).
+- **Four pockets,** 20 to 40 minutes each, time stopped, not on the map, no relays, same order for the whole fleet: 1 the Graveyard (ship battle, then board a derelict); 2 the Choir (Resonance while things wake up); 3 the Fold (an away mission on a twisted copy of your own ship); 4 the Threshold (hold the anchor against the Rift creature while tuning). A cleared pocket stays cleared; leave, heal, come back.
+- **Resonance:** a ring of emitters set to match a pattern. Friends each see part of the clue; solo, you run them all and skilled crew reveal more. Strain rises each round. Small moves: bleed off strain, listen for a clue, take strain from a friend. Calm mode turns strain off. No timing.
+- **Friends:** open the Rift yourself first; join runs up to your own next pocket, never past it; a clear counts for everyone whose next pocket it was; helpers get materials, XP and rank.
+- **Admin buttons** that jump to any stage on a copy of the save.
+- STOP.
+
+**D. The station**
+- We go to it; it never moves. Its system is at the tip of the Deep Reach and is shared by the fleet like Landfall; what surrounds it differs per galaxy. One station and Ark, one vessel, our normal menus at the helm.
+- Win it: one ship battle to get in, then six sections: about three away fights with a twist, two without fighting, one mostly an Echo. Each is cleared, mended (8 Quickbone up to 24; each extra captain adds half again) and woken by an Echo.
+- Sections: the Landing (a ring per captain; transferred crew arrive at once), the Memory, the Garden, the Loom, the Table (the warm room only the Child's Echo shows you), the Eye.
+- Echoes, about 10 minutes, each in a style we have: the Pilot, the Engineer, the Doctor, the Security Chief, the Child, the Captain. Later change one thing in each: free them, keep them as a guide, or bring them through.
+- The Ark: old, huge, wrecked; cleared and mended section by section; ordinary rooms repainted.
+- Grafts at home: the Heart first (12 Quickbone, supports 2 grown rooms, then 3 and 4), others 8: the Nest, the Maw, the Dark Garden, the Graft lab, the Chorus. Cutting back returns half. The Grafted: people who agree, including the dying.
+- The Deep Reach: 3 systems, enemies about 2.2 times. CAM moves in (Mat's story). Mat's music.
+- STOP.
+
+**E. The Eye**
+- Pick a visited world and one of three ages. Release, plant, settle, leave an AutoMach, or teach one thing; come back and watch it change. Up to 3 changes per world, 10 game days to recharge, 2 Quickbone a trip, undo as often as you like. Friends' worlds need their yes; Landfall and what you own are safe.
+- World type shifts a step or two, 3 to 5 new species, different resources, better or worse land for a settlement, descendants shaped by who you sent. People from an undone past who joined us stay.
+- The Elsewhere becomes the Elsewhen. Deep runs: endless, optional, fleet record.
 
 ## The overnight run (Mat's idea, Dec 27 14:12; to scope with him, not greenlit)
 For a night when Mat can't test or scope: many small versions in a row, each tested. Two bodies of work:

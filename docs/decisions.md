@@ -69,6 +69,12 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 06:44 (v0.369 to v0.374 live; HOLDING while Mat tests and we scope)
+- **The Rift is the next series,** if the scope holds up; he asked what's left to settle and to lock in the steps after it. *Settles:* settlement raids or the Rift first (Dec 30, 19:40). Settlement raids move to after the Rift.
+- The full Rift plan from Dec 28 and 29 was only in the chat; it's now in `roadmap.md` under the endgame batch.
+- *Claude's defaults, his to change:* the relic chain starts once the AI Core is built, straight away for older saves; Rift runs take up to three players for now, like away teams; the Fold uses the host's ship.
+- *Open, asked today:* what can cross the barrier besides the Gale; what losing a pocket costs.
+
 ### Dec 27, 2026, 18:07 (new crew approved; GO for the rest of the visual run)
 - **The new crew, faces, clothes and character creator are approved.** One change: builds more distinct, bigger at the big end; the slim end stays. Done in v0.320.
 - **Go straight through the rest of the list** (aliens and mutations, decks, walkable rooms, ship outsides, star map and planets, animals and monsters, films). Nothing goes live until the end, then one test list. Stop only for a problem or a decision that needs Mat.
