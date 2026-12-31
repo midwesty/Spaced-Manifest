@@ -60,6 +60,8 @@ const SYNTH = {
   cheer: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'triangle', 0.1, i * 0.07)); noise(0.5, 0.08, 0.05, 2500); },   // v0.192: people on the deck
   argue: () => { for (let i = 0; i < 4; i++) tone(180 + Math.random() * 120, 0.12, 'sawtooth', 0.04, i * 0.15, 140); },
   fight: () => { for (let i = 0; i < 3; i++) { noise(0.08, 0.25, i * 0.22, 600); tone(90, 0.1, 'sine', 0.2, i * 0.22, 50); } },
+  riftwake: () => { for (const [f, a] of [[41, 0], [61.7, 1.2], [82.4, 2.6], [123.5, 4], [185, 5.2]]) tone(f, 8.4 - a, 'sine', 0.16, a, f * 1.01); noise(7, 0.05, 0.5, 300); },
+  riftjump: () => { tone(48, 9, 'sawtooth', 0.05, 0, 190); tone(96, 9, 'sine', 0.12, 0.4, 370); tone(144, 7, 'triangle', 0.05, 1.6, 540); noise(9, 0.07, 0.6, 900); tone(65, 3, 'sine', 0.2, 9, 49); },
   impact: () => { tone(70, 0.6, 'sine', 0.5, 0, 32); noise(0.35, 0.45, 0, 2400); noise(1.2, 0.18, 0.05, 500); tone(140, 0.25, 'triangle', 0.15, 0.02, 60); },
   explosion: () => { tone(55, 1.8, 'sine', 0.6, 0, 22); noise(0.5, 0.6, 0, 3000); noise(2.6, 0.35, 0.1, 700); noise(3.2, 0.2, 0.4, 260); tone(90, 0.9, 'sawtooth', 0.08, 0.05, 30); },
   // v0.242: the Better Off Published logo

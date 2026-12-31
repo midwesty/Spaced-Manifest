@@ -85,6 +85,8 @@
       "volume": 0.8,
       "about": "Cryo pod unseals (opening)"
     },
+    "rift_wake": { "file": "", "synth": "riftwake", "volume": 0.7, "about": "The Rift waking: low notes gathering into a chord" },
+    "rift_jump": { "file": "", "synth": "riftjump", "volume": 0.7, "about": "The jump: a long rising hum, then release" },
     "impact": {
       "file": "",
       "synth": "impact",
@@ -472,6 +474,7 @@
   "ambienceMap": {
     "reactor": "reactor",
     "shield_projector": "reactor",
+    "rift_drive": "reactor",
     "water_reclaimer": "water",
     "water_reservoir": "water",
     "aquaculture": "water",

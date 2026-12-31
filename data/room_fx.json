@@ -281,6 +281,7 @@
     "c": "#ff8a3a"
    }
   ],
+  "rift_drive": [{"k": "spin", "y": 1.5, "r": 1.5, "c": "#ffc070"}],
   "shield_projector": [
    {
     "k": "spin",

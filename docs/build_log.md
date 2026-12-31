@@ -1,5 +1,12 @@
 # Build log
 
+## v0.376.0 — The Rift Drive, and the thing wakes (Dec 31, 2026)
+- **The Rift Drive.** Once CAM has read all three relics, a new room appears in Ship → Build, under Engineering: three squares by three, 300 metals and 150 parts, and it draws 8 power. One is enough. The Rift card has a button that takes you straight to it.
+- **Wake it.** Fly out to the thing at Landfall with the Drive running and wake it (20 fuel). The dark ball opens into the Rift: gold rim, the shards turning round it, the way through in the middle. It stays that way, on the map, in the system view and out of the window.
+- **A look inside** (8 fuel): the ship goes in through the tunnel and comes straight back out. The first look teaches the lab something. The places inside open in a later update.
+- **The two scenes** fill the screen, have captions, and can be skipped at any moment. With reduced motion on they fade gently and nothing rushes past. The game's clock waits while you watch. Two new sounds go with them.
+- Admin tools can jump to "Drive built" and "The Rift is open".
+
 ## v0.375.0 — Something wakes at Landfall (Dec 31, 2026)
 - **The thing at Landfall is a place now.** It orbits past the last world, you can see it in the system view and out of the window, and you can fly to it like a world. Every game has it, old saves included.
 - **Scan it up close and the story starts.** The scan takes a few hours, and better sensors make it quicker. Listening once a day still works.

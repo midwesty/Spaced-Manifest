@@ -2292,6 +2292,14 @@
    "_placeholder": true
   },
   {
+   "id": "panel:riftjump",
+   "cat": "space",
+   "title": "The Rift Drive",
+   "text": "The Rift Drive wakes the Rift and takes the ship through. You can skip the scene at any moment with the Skip button or Escape. With reduced motion on (Settings), it’s slower and nothing shakes. The clock waits while you watch.",
+   "go": { "tab": "missions" },
+   "_placeholder": true
+  },
+  {
    "id": "panel:command",
    "cat": "battle",
    "title": "Take command",

@@ -2,6 +2,18 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.376.0",
+   "date": "Dec 31, 2026",
+   "title": "The Rift Drive, and the thing wakes",
+   "items": [
+    "The Rift Drive. Once CAM has read all three relics, a new room appears in Ship → Build, under Engineering: three squares by three, 300 metals and 150 parts, and it draws 8 power. One is enough. The Rift card has a button that takes you straight to it.",
+    "Wake it. Fly out to the thing at Landfall with the Drive running and wake it (20 fuel). The dark ball opens into the Rift: gold rim, the shards turning round it, the way through in the middle. It stays that way, on the map, in the system view and out of the window.",
+    "A look inside (8 fuel): the ship goes in through the tunnel and comes straight back out. The first look teaches the lab something. The places inside open in a later update.",
+    "The two scenes fill the screen, have captions, and can be skipped at any moment. With reduced motion on they fade gently and nothing rushes past. The game's clock waits while you watch. Two new sounds go with them.",
+    "Admin tools can jump to \"Drive built\" and \"The Rift is open\"."
+   ]
+  },
+  {
    "v": "v0.375.0",
    "date": "Dec 31, 2026",
    "title": "Something wakes at Landfall",

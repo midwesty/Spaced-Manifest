@@ -470,6 +470,13 @@ def rift_check(pg, name):   # v0.375: the thing at Landfall: fly out, scan it, a
                 if go.count(): go.first.click(); pg.wait_for_selector('[data-mt^="relic_"][aria-checked="true"]', timeout=8000)
                 pg.evaluate("() => { SIM.S.econ.treasury = 99999; UI_DEBUG.renderAll(); }"); pg.click('#riftcard [data-rift="buy"]'); pg.wait_for_timeout(300)
                 if pg.evaluate('SIM.S.rift.at') != 'read': errors.append(f'{name}: the circuitry could not be bought')
+        pg.evaluate("() => { SIM.rift.jump('built'); const S = SIM.S; S.res.fuel = Math.max(S.res.fuel, 60); S.missions = S.missions.filter(m => m.done); S.map.here = 'landfall'; S.map.at = 'landfall_rift'; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#riftcard [data-rift="wake"]', timeout=8000)
+        for act, at in (('wake', 7.4), ('look', 5.5)):   # v0.376: waking it, and the jump
+            pg.click(f'#riftcard [data-rift="{act}"]'); pg.wait_for_selector('#riftjump canvas', timeout=12000); t0 = pg.evaluate('SIM.S.t'); pg.evaluate(f'RIFTJUMP.live.at({at})'); pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_86_{act}.png')
+            if not pg.evaluate("document.querySelector('.rjt').textContent.length > 5"): errors.append(f'{name}: the {act} scene has no words')
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
+            if pg.locator('#riftjump').count() or pg.evaluate(f'SIM.S.t - {t0}') > 60: errors.append(f'{name}: the {act} scene did not close cleanly')
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('#riftcard').textContent)"): errors.append(f'{name}: a hole in the Rift card')
         pg.evaluate("() => { const S = SIM.S, w = window.RIFTWAS; S.map.here = w[0]; S.map.at = w[1]; S.map.trip = JSON.parse(w[2]); S.econ.treasury = w[3]; S.rift = JSON.parse(w[4]); if (!S.rift) delete S.rift; S.contracts = JSON.parse(w[5]); UI_DEBUG.mission = null; UI_DEBUG.sysSel = null; UI_DEBUG.mapMode = null; UI_DEBUG.renderAll(); }")
     except Exception as ex: errors.append(f'{name}: the Rift: {str(ex)[:300]}')

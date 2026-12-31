@@ -28,7 +28,9 @@
  "world": {
   "name": "Something asleep",
   "awake": "The Rift",
-  "line": "Starlight bends the wrong way here."
+  "line": "Starlight bends the wrong way here.",
+  "awakeShort": "a way through, past the last world",
+  "awakeAbout": "The old bone and glass has drawn itself into a ring, and the light inside it is coming from somewhere else. It’s bright enough to read by on the night side of Landfall IV."
  },
  "scan": {
   "hours": [
@@ -127,10 +129,39 @@
   "located": "{name}: {sys}. It’s on the star map, and on Space → Missions.",
   "reading": "I’d like some time alone with the {name}. If anyone wants to help, the AI core could use the company.",
   "plans": "I know what it’s asking for. It wants us to build something. I’ve drawn it up, and I don’t recognize my own handwriting.",
-  "plansNote": "All three relics are read. CAM has the plans for a drive that could wake the thing at Landfall. The engineers need a little time with them before anyone can build it.",
+  "plansNote": "CAM has the plans for a drive that could wake the thing at Landfall. Build a Rift Drive aboard (Ship → Build, under Engineering), then fly out there.",
   "talkNo": "{name} did their best, but {fac} won’t part with it yet. We can try again in a few days.",
   "studying": "The lab is watching the nest from orbit. About two days.",
   "studied": "The lab knows the nest now: when they sleep, and which way in. Our odds are better.",
-  "noBeast": "things that live there"
+  "noBeast": "things that live there",
+  "woke": "It heard us. I think it’s been waiting for someone to knock.",
+  "wokeNote": "The Rift is awake.",
+  "looked": "We went in and came straight back. Eleven seconds by my count. The clock says we never left. I’d like to look at the readings before we try to stay.",
+  "lookedNote": "The first look inside: {n} research. There are places in there, four of them, one behind another.",
+  "lookedAgain": "The same four places. The nearest one noticed us this time.",
+  "settling": "CAM can see four places in there, one behind another. The way into the first is still settling, and nobody goes in until it holds still. You can take a look inside whenever you like."
+ },
+ "drive": {
+  "_about": "fuel to wake the Rift, and for a look inside; research from the first look",
+  "wakeFuel": 20,
+  "lookFuel": 8,
+  "research": 60
+ },
+ "scenes": {
+  "_about": "What the scenes say, line by line, in order. Shown as captions and read out.",
+  "wake": [
+   "The Rift Drive starts up. Every light aboard leans toward the bow.",
+   "The bone and glass begin to move.",
+   "They remember where they go.",
+   "The dark opens.",
+   "It’s awake."
+  ],
+  "in": [
+   "Taking her in.",
+   "The hull is singing.",
+   "The stars are behind us. All of them.",
+   "There’s light ahead, and shapes in it.",
+   "It let us look. Now it’s putting us back."
+  ]
  }
 }

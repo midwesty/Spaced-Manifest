@@ -1079,6 +1079,24 @@
   "_placeholder": true
  },
  {
+  "id": "rift_drive",
+  "label": "Rift Drive",
+  "dept": "engineering",
+  "w": 3,
+  "h": 3,
+  "power": -8,
+  "staff": 0,
+  "unlockAct": 1,
+  "cost": {
+   "metals": 300,
+   "parts": 150
+  },
+  "notes": "Built from CAM’s plans, once all three relics are read. One is enough for any ship.",
+  "about": "Three relics, a lot of metal, and handwriting CAM doesn’t recognize. It can wake the Rift and take the ship through.",
+  "staffTip": "It needs no crew. It would rather be left alone.",
+  "_placeholder": true
+ },
+ {
   "id": "shield_projector",
   "label": "Shield projector",
   "dept": "security",
