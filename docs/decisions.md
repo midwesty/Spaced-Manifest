@@ -69,6 +69,11 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 07:27 (pushes 1 to 4 locked in; six hours in the tunnel; HOLDING for his GO)
+- **Pushes 1 to 4 locked in; "everything else sounds really good"** (barrier events, the Mark V rule, the 07:22 proposals).
+- **The tunnel is seconds for the people aboard and 6 hours for everyone else in our fleet.** On arrival, what we missed is in the log or Needs you; some things will be over, such as a raid we weren't there to help with.
+- *Claude's details, his to change:* settlements, craft, missions, and stations and seed ships set to keep running all move on 6 hours and defend themselves as they do when we're away; ones set to wait stay waiting; friends' games aren't touched. Aboard the Gale nobody eats, tires or ages, and work there stands still too. Before going in, a list of what we already know will run out; surprises can still happen. On arrival, one While you were gone page. Built with pocket 4 (push 6).
+
 ### Dec 31, 2026, 07:22 (crossing times, the tunnel, trouble at the barrier; still HOLDING)
 - **Relay jumps:** 6 hours on one side of a barrier, 12 when the jump crosses it. **Flying across takes the normal time for the distance;** you only need the right Drive. *Replaces* Claude's "crossing takes 12 hours" for flying.
 - **The tunnel skips both barriers and anything that happens there.** The animation is seconds; the ship's clock moves on 6 hours, and the Gale can't answer calls meanwhile.
