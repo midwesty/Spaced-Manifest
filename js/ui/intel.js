@@ -1,7 +1,7 @@
 /* SPACED: Manifest — what we know before we go: the intel card, and the strange signs on the star map (v0.347). The rules are in js/intel.js, the words in data/rift.json. */
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
 import { D, S, UI, esc, focusSel, renderAll, renderMain, tip, toast } from '../ui.js';
-export { asleepHTML, edgeHTML, intelCard, intelHere, placeIntel };
+export { edgeHTML, intelCard, intelHere, placeIntel };
 const I = () => SIM.intel, on = () => !!(I() && I().on()), hrs = m => (m >= 2160 ? Math.round(m / 1440) + ' days' : m >= 90 ? Math.round(m / 60) + ' hours' : m >= 45 ? 'an hour' : Math.max(1, Math.round(m)) + ' minutes');
 const badge = r => `<span class="intlv lv${r.lv}"><i aria-hidden="true"></i>${r.word}</span>`;
 function body(r, lite) {   // lite: one line, for lists
@@ -33,8 +33,5 @@ function placeIntel(type, target) {
 function intelHere(sys) { if (!on()) return ''; const L = I().inSystem(sys).map(k => [k, I().read(k)]).filter(x => x[1]); return L.length ? `<div class="intel"><strong>🛰 What’s waiting here</strong><ul class="plain" style="margin:4px 0 0">${L.map(([k, r]) => `<li style="display:block"><span>${esc(r.name.replace(/^./, c => c.toUpperCase()))}</span>${intelCard(k, true)}</li>`).join('')}</ul></div>` : ''; }
 /* the thing asleep at Landfall, and the edge of the cluster, in words */
 const signs = () => D.rift && S.cfg.switches.riftSigns !== false;
-function asleepHTML(sy) {
-  const A = signs() && D.rift.asleep; if (!A || sy.id !== A.system || SIM.chartLevel(sy) < 1) return ''; const here = S.map.here === sy.id && !S.map.trip, day = Math.floor(S.t / SIM.DAY), h = S.signs || {}; setTimeout(() => tip('panel:asleep'), 0);
-  return `<div class="intel asleep" id="asleep" tabindex="-1"><strong><span aria-hidden="true">◌</span> ${esc(A.label)}</strong> <span class="muted small">· ${esc(A.short)}</span><p class="small" style="margin:4px 0">${esc(here ? A.about : A.unseen)}</p>${here ? `<button class="btn small" data-listen="1"${h.day === day ? ' aria-disabled="true"' : ''}>📡 Listen to it</button>` : ''}${h.line != null && here ? `<p class="small" role="status" style="margin:6px 0 0"><em>${esc(h.day === day || !A.again ? A.listen[h.line] : A.listen[h.line])}</em></p>` : ''}</div>`; }
 function listen() { const A = D.rift.asleep, day = Math.floor(S.t / SIM.DAY), h = S.signs = S.signs || { n: 0 }; if (h.day === day) return toast(A.again); h.line = (h.n || 0) % A.listen.length; h.n = (h.n || 0) + 1; h.day = day; AUDIO.play('confirm'); renderAll(); focusSel('#asleep'); }
 function edgeHTML() { const B = signs() && D.rift.barrier; if (!B) return ''; return `<details class="card" id="clusteredge" style="padding:8px"><summary><span aria-hidden="true">◌</span> ${esc(B.label)}</summary><p class="small" style="margin:6px 0 0">${esc(B.about)}</p><p class="muted small" style="margin:4px 0 0">${esc(B.far)}</p></details>`; }

@@ -277,6 +277,28 @@
       "bridge"
      ]
     }
+   },
+   "relic_raid": {
+    "where": [
+     "post"
+    ],
+    "at": 0.6,
+    "foes": 5,
+    "title": "We’re at the vault",
+    "place": "Where they keep the circuitry",
+    "why": "The team is outside, and the circuitry is in there behind some people who are paid to say no.",
+    "brief": "Reach the strongroom and take the circuitry. The guards are only doing a job, so stun them if you can.",
+    "goal": {
+     "say": "Take the circuitry",
+     "rooms": [
+      "strongroom",
+      "quartermaster",
+      "cargo_hold",
+      "bridge"
+     ]
+    },
+    "word": "guard",
+    "letGo": true
    }
   }
  },

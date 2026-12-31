@@ -490,5 +490,10 @@
       "one of ours, free"
     ],
     "_placeholder": "v0.164 placeholder text: Mat may rewrite."
-  }
+  },
+  {"id": "relic_wreck", "label": "Search the old wreck", "about": "Something in there has been waiting a very long time.", "dept": "eva", "skills": ["eva", "repair"], "minTeam": 2, "maxTeam": 4, "risk": "medium", "rewards": ["a relic"], "_placeholder": "v0.375 text: Mat may rewrite."},
+  {"id": "relic_heist", "label": "Take it quietly", "about": "In, out, and nobody knows until morning. If it goes wrong, they’ll know exactly who it was.", "dept": "security", "skills": ["security", "eva"], "minTeam": 2, "maxTeam": 4, "risk": "high", "rewards": ["a relic"], "_placeholder": "v0.375 text: Mat may rewrite."},
+  {"id": "relic_raid", "label": "Take it by force", "about": "Walk in and take it from the people guarding it. They won’t forget.", "dept": "security", "skills": ["security", "marksmanship"], "minTeam": 3, "maxTeam": 6, "risk": "high", "rewards": ["a relic"], "_placeholder": "v0.375 text: Mat may rewrite."},
+  {"id": "relic_dig", "label": "Dig under the nest", "about": "Careful digging, right beside something that would rather you didn’t.", "dept": "science", "skills": ["geology", "survival"], "minTeam": 2, "maxTeam": 4, "risk": "high", "rewards": ["a relic"], "_placeholder": "v0.375 text: Mat may rewrite."},
+  {"id": "relic_beast", "label": "Clear the nest", "about": "Drive off whatever lives there, then take your time.", "dept": "security", "skills": ["marksmanship", "survival", "animal_care"], "minTeam": 3, "maxTeam": 6, "risk": "high", "rewards": ["a relic"], "_placeholder": "v0.375 text: Mat may rewrite."}
 ]

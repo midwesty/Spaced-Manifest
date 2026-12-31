@@ -971,3 +971,11 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **Dropping out:** after 45 seconds of silence the host writes `['auto', id, 1]` and the game plays that ship's people; `['auto', id, 0]` hands them back. If the host is gone for 60 seconds, each game finishes its own copy. A copy that went a different way while cut off starts again from the shared record (`fork`).
 - **What it costs:** each game keeps its own `S.brd.wait` job (`friendJoin`, `friends: 1`) and settles only its own people, by its own difficulty setting. A guest on someone else's ship (`guest`) never pays for supplies, rooms or prisoners there. A game closed partway gets "See how it went".
 - **Numbers:** `boarding.json` `friends`. Two players bring three each, three bring two (`MPA.size`).
+
+## The Rift (v0.375 on)
+- **Files:** rules `js/rift.js` (RIFTKIT, `SIM.rift`), screens `js/ui/rift.js`, words and numbers `data/rift.json`, looks `js/riftmap.js` (`body`: asleep or awake; `way`: the way through, always turned to the viewer). Tests: `tests/rift_test.js`, `rift_check` in the browser test. Switch: `rift` (and `riftSigns` for the scenery).
+- **A place, not a world.** `landfall_rift` isn't in the system's planets, so nothing can mine, settle or survey it. `planetById` finds it, `worldsIn(sys)` is the planets plus it (for flying and drawing), and `S.map.at` can be it.
+- **The story is `S.rift.at`:** '' → 'hear' → 'find' (relic `n`) → 'read' → 'find' … → 'plans'. `work` counts CAM's hours; `rate()` is 1, plus 0.35 per person on Core maintenance (two at most), plus 0.25 per Mk of the AI core.
+- **Where the relics are** (`spots`) comes from the galaxy's number, so it's the same every time: a wreck in one of the four nearest systems; a village, outpost or trading post run by a faction; a nest on a world farther out. If nobody but Landfall is near, the harbour office has the circuitry and it can only be bought or talked for.
+- **Getting them** uses contract missions with `rift: n` (`relic_wreck`, `relic_heist`, `relic_raid`, `relic_dig`, `relic_beast`). They never run out, a failure leaves them, and `contractReward` hands the result to `RFT.result`. `relic_raid` is a fight on foot (boarding.json).
+- **Testing:** `SIM.rift.jump(stage)`, on Settings → Admin tools, with a copy of the game kept first.

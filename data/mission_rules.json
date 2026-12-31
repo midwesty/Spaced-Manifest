@@ -524,7 +524,7 @@
       "specimen_hunt": "medic",
       "hunt": "medic",
       "first_contact": "linguist",
-      "orbital_scan": "scientist"
+      "orbital_scan": "scientist", "relic_wreck": "engineer", "relic_heist": "security", "relic_raid": "medic", "relic_dig": "scientist", "relic_beast": "medic"
     }
   },
   "board": {
@@ -760,5 +760,10 @@
     "standing": -15,
     "failStanding": -5,
     "failRansomMul": 1.25
-  }
+  },
+  "relic_wreck": {"craft": true, "target": "contract", "base": 52, "days": 2, "fuel": 4, "research": [15, 30], "exposure": "medium", "decision": 0.4, "repeat": true},
+  "relic_heist": {"craft": true, "target": "contract", "base": 38, "days": 1, "fuel": 3, "exposure": "none", "repeat": true},
+  "relic_raid": {"craft": true, "target": "contract", "base": 40, "days": 1, "fuel": 4, "exposure": "none", "repeat": true},
+  "relic_dig": {"craft": true, "target": "contract", "base": 38, "days": 3, "fuel": 4, "research": [10, 25], "exposure": "medium", "decision": 0.4, "repeat": true},
+  "relic_beast": {"craft": true, "target": "contract", "base": 36, "days": 1.5, "fuel": 4, "exposure": "medium", "decision": 0.3, "repeat": true}
 }

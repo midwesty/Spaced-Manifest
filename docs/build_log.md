@@ -1,5 +1,16 @@
 # Build log
 
+## v0.375.0 — Something wakes at Landfall (Dec 31, 2026)
+- **The thing at Landfall is a place now.** It orbits past the last world, you can see it in the system view and out of the window, and you can fly to it like a world. Every game has it, old saves included.
+- **Scan it up close and the story starts.** The scan takes a few hours, and better sensors make it quicker. Listening once a day still works.
+- **Three relics, found three different ways.** CAM works out where each one is, one at a time, and it goes on the star map and a new card at the top of Space → Missions.
+  - The power cell is in an old wreck: send a team to search it.
+  - The circuitry belongs to somebody. Buy it, talk them round, take it quietly, or take it by force. Force ends in a fight on foot, and they won't forget.
+  - The keystone is under a nest. Dig it out or clear the nest, and have the lab study it first for better odds.
+- **CAM reads each relic in the AI core.** People on Core maintenance and a better AI core speed it up. A broken core stops it.
+- Nothing here is on a clock. If a mission goes wrong, the relic stays where it is and you can try again.
+- Settings → Admin tools has buttons that jump to any point in the story. The first jump keeps a copy of your game under Saved games.
+
 ## v0.374.0 — Fighting beside friends (Dec 30, 2026)
 - **Fight beside your fleet, on foot.** Two of you bring three people each; with three of you, two each. It's the same fight, screen and moves as on your own.
 - **You take turns, just like solo.** Our side's places in the turn order are shared evenly, and each shows whose it is. In yours, move, act and move again as much as you like. Everyone else watches it play out as it happens.

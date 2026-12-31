@@ -2273,7 +2273,22 @@
    "id": "panel:asleep",
    "cat": "space",
    "title": "Something asleep",
-   "text": "There's something out past the last world at Landfall. It isn't doing anything. You can listen to it once a day.",
+   "text": "There's something out past the last world at Landfall. You can fly out to it like a world, listen to it once a day, and scan it up close.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:riftscan",
+   "cat": "space",
+   "title": "Up close",
+   "text": "We’re holding off the thing past the last world. Scan it when you’re ready. It takes a few hours, and better sensors make it quicker. Nothing here is on a clock, so there’s no rush.",
+   "_placeholder": true
+  },
+  {
+   "id": "panel:rift",
+   "cat": "space",
+   "title": "The relics",
+   "text": "This card follows the story of the thing at Landfall. CAM reads each piece in the AI core and works out where the next one is. People on Core maintenance speed that up. When we know where a relic is, fly there and pick a way to get it. If it goes wrong, the relic stays put and you can try again.",
+   "go": { "tab": "missions" },
    "_placeholder": true
   },
   {

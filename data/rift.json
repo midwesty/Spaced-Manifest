@@ -1,5 +1,5 @@
 {
- "_about": "v0.347: the edge of the endgame. asleep: the thing in Landfall that isn't awake yet. barrier: the glowing edge round every cluster (shape and color for the 3D map). Everything here is scenery until the Rift opens. All text is Mat's to rewrite.",
+ "_about": "v0.375: the Rift. asleep and barrier: the first signs (v0.347). world: its name as a place at Landfall. scan, decode: hours. relics: the three pieces, in order; missions: how a team can go and get one (data/missions.json has the missions). take: prices and standing for the circuitry. All text is Mat’s to rewrite: {sysName} {name} {facName} {planetName} {beast} fill in.",
  "_placeholder": true,
  "asleep": {
   "system": "landfall",
@@ -24,5 +24,113 @@
   "near": 0.9,
   "about": "Past the last charted stars, our longest scans come back wrong. There is something out there, all the way round: thin, uneven, faintly lit. Ships that fly at it report arriving where they left.",
   "far": "We can only see the stretch nearest us. Better sensors show more of it."
+ },
+ "world": {
+  "name": "Something asleep",
+  "awake": "The Rift",
+  "line": "Starlight bends the wrong way here."
+ },
+ "scan": {
+  "hours": [
+   4,
+   8
+  ],
+  "perSensor": 0.12
+ },
+ "decode": {
+  "_about": "hours of CAM’s work at normal speed; people on core maintenance and a better AI core speed it up",
+  "first": 20,
+  "relics": [
+   48,
+   72,
+   72
+  ],
+  "perStaff": 0.35,
+  "maxStaff": 2,
+  "perMk": 0.25
+ },
+ "relics": [
+  {
+   "id": "cell",
+   "name": "The power cell",
+   "short": "power cell",
+   "icon": "◆",
+   "about": "Still warm, after however long it’s been. Nothing is plugged into it.",
+   "found": "The sound is directions. The nearest piece is a power source, in a wreck adrift at {sysName}. The wreck isn’t on any chart. It’s older than charts.",
+   "got": "We have the power cell. It fits in one hand and weighs more than the hand does.",
+   "read": "The cell isn’t storing power. It’s remembering it. It also remembers where the next piece went.",
+   "missions": [
+    "relic_wreck"
+   ],
+   "label": {
+    "relic_wreck": "The old wreck at {sysName}"
+   }
+  },
+  {
+   "id": "circuit",
+   "name": "The circuitry",
+   "short": "circuitry",
+   "icon": "▦",
+   "about": "Grown, not made. The paths move a little when nobody is looking.",
+   "found": "The second piece has been found already, just not by us. {facName} keeps it at {name}, in {sysName}. They think it’s art.",
+   "got": "We have the circuitry. It rearranged itself when we brought it aboard.",
+   "read": "I can read about a third of this. The third I can read is an address. The rest seems to be reading me.",
+   "missions": [
+    "relic_heist",
+    "relic_raid"
+   ],
+   "label": {
+    "relic_heist": "Take the circuitry quietly, at {name}",
+    "relic_raid": "Take the circuitry by force, at {name}"
+   }
+  },
+  {
+   "id": "key",
+   "name": "The keystone",
+   "short": "keystone",
+   "icon": "⬟",
+   "about": "Black glass on one side, bone on the other. It’s a door, or a piece of one.",
+   "found": "The last piece is on {planetName}, in {sysName}, underneath a nest. The {beast} built it there on purpose. I don’t know how they knew.",
+   "got": "We have the keystone. The nest went quiet the moment it left the ground.",
+   "read": "That’s all three. They aren’t parts of a machine. They’re parts of a sentence, and I think I know how it ends.",
+   "missions": [
+    "relic_dig",
+    "relic_beast"
+   ],
+   "label": {
+    "relic_dig": "Dig out the keystone on {planetName}",
+    "relic_beast": "Drive off the {beast} on {planetName}"
+   }
+  }
+ ],
+ "take": {
+  "price": 3000,
+  "minStanding": -30,
+  "raid": 35,
+  "caught": 18,
+  "suspect": 6,
+  "talk": {
+   "base": 15,
+   "perSkill": 9,
+   "perStanding": 0.5,
+   "share": 0.2,
+   "waitDays": 4
+  }
+ },
+ "study": {
+  "days": 2,
+  "odds": 15
+ },
+ "words": {
+  "scanning": "We’re scanning the thing out past the last world. About {hours} hours.",
+  "heard": "I have a recording. Most of it is silence, but it’s silence with a shape. Give me some time with it.",
+  "located": "{name}: {sys}. It’s on the star map, and on Space → Missions.",
+  "reading": "I’d like some time alone with the {name}. If anyone wants to help, the AI core could use the company.",
+  "plans": "I know what it’s asking for. It wants us to build something. I’ve drawn it up, and I don’t recognize my own handwriting.",
+  "plansNote": "All three relics are read. CAM has the plans for a drive that could wake the thing at Landfall. The engineers need a little time with them before anyone can build it.",
+  "talkNo": "{name} did their best, but {fac} won’t part with it yet. We can try again in a few days.",
+  "studying": "The lab is watching the nest from orbit. About two days.",
+  "studied": "The lab knows the nest now: when they sleep, and which way in. Our odds are better.",
+  "noBeast": "things that live there"
  }
 }

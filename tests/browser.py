@@ -458,6 +458,22 @@ def boarding_check(pg, name):   # v0.371: raiders come aboard for real: ask, put
         pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.boarding = false; window.NO_COMMAND = true; }")
     except Exception as ex: errors.append(f'{name}: raiders aboard: {str(ex)[:300]}')
 
+def rift_check(pg, name):   # v0.375: the thing at Landfall: fly out, scan it, and follow the relics
+    try:
+        pg.evaluate("() => { const S = SIM.S; window.RIFTWAS = [S.map.here, S.map.at, JSON.stringify(S.map.trip || null), S.econ.treasury, JSON.stringify(S.rift || null), JSON.stringify(S.contracts || [])]; S.map.trip = null; S.map.hop = null; S.map.here = 'landfall'; S.map.at = 'landfall_rift'; delete S.rift; UI_DEBUG.tab = 'missions'; UI_DEBUG.spaceSeg = 'map'; UI_DEBUG.sysSel = 'landfall'; UI_DEBUG.mapBr = null; UI_DEBUG.mapMode = 'system'; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#asleep [data-rift="scan"]', timeout=8000)
+        pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_84_rift.png'); pg.click('#asleep [data-rift="scan"]'); pg.wait_for_timeout(300)
+        if not pg.evaluate('!!(SIM.S.rift && SIM.S.rift.scan)'): errors.append(f'{name}: the scan of the Rift did not start')
+        for k, sel in (('heard', '#riftcard [role="progressbar"]'), ('r1', '#riftcard [data-rift="buy"], #riftcard [data-rift="map"]'), ('r2', '#riftcard .riftrow li.now'), ('plans', '#riftcard .riftrow li.got:nth-child(3)')):
+            pg.evaluate("k => { SIM.rift.jump(k); const o = SIM.rift.spot(1); if (k === 'r1') SIM.S.map.here = o.sys; UI_DEBUG.spaceSeg = 'missions'; UI_DEBUG.renderAll(); }", k); pg.wait_for_selector(sel, timeout=8000)
+            if k == 'r1':
+                pg.screenshot(path=f'{SHOTS}/{name}_85_relics.png'); go = pg.locator('#riftcard [data-riftgo]')
+                if go.count(): go.first.click(); pg.wait_for_selector('[data-mt^="relic_"][aria-checked="true"]', timeout=8000)
+                pg.evaluate("() => { SIM.S.econ.treasury = 99999; UI_DEBUG.renderAll(); }"); pg.click('#riftcard [data-rift="buy"]'); pg.wait_for_timeout(300)
+                if pg.evaluate('SIM.S.rift.at') != 'read': errors.append(f'{name}: the circuitry could not be bought')
+        if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('#riftcard').textContent)"): errors.append(f'{name}: a hole in the Rift card')
+        pg.evaluate("() => { const S = SIM.S, w = window.RIFTWAS; S.map.here = w[0]; S.map.at = w[1]; S.map.trip = JSON.parse(w[2]); S.econ.treasury = w[3]; S.rift = JSON.parse(w[4]); if (!S.rift) delete S.rift; S.contracts = JSON.parse(w[5]); UI_DEBUG.mission = null; UI_DEBUG.sysSel = null; UI_DEBUG.mapMode = null; UI_DEBUG.renderAll(); }")
+    except Exception as ex: errors.append(f'{name}: the Rift: {str(ex)[:300]}')
+
 def away_check(pg, name):   # v0.351, second version v0.359: the away team prototype, start to finish at skip speed; the save must not change
     idle = "() => document.querySelector('#awend') || (UI_DEBUG.awNow && !UI_DEBUG.awNow.st.busy)"
     try:
@@ -2664,6 +2680,7 @@ def seg_battles(pg, name):
         pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.events = false; }")
     except Exception as e: errors.append(f'{name}: take command broke: {str(e)[:200]}')
     boarding_check(pg, name)
+    rift_check(pg, name)
     # v0.350: save a team, put it on call, pick it for a mission; pick temp crew
     try:
         pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_selector('#squads', timeout=8000); pg.click('[data-tmnew]'); pg.wait_for_selector('#tmname', timeout=8000); pg.fill('#tmname', 'Test Team')
