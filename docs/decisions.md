@@ -149,6 +149,12 @@ How to keep it:
 - **Friend turns: build both** and let the host choose in the lobby: Two waves, or Mixed order (today's). Solo doesn't change. *Why:* he wasn't sure which would feel better, and trying both settles it.
 - *Claude's answer on the order, waiting for his go:* in two waves, a roll at the start of the fight decides which side opens and which raiders are in which wave, and it stays the same every round, like today.
 
+### Dec 30, 2026, 19:40 (boarding; still HOLDING)
+- **Two waves: which wave has two people and which has one is rolled too** (his idea), the same split for both players so they're always side by side. With three players it's one each per wave.
+- **Solo turn order doesn't change** (confirmed again).
+- **Settlement fights may wait until after the Rift.** He's excited for the Rift; decide at the stop after boarding. *Replaces:* settlements next, then the Rift.
+- *Claude's addition:* friends see each other's current pick (a marker on the square or raider), so clashes are rare. A clash only happens when a move can't be done any more; that player picks again and loses nothing.
+
 ### Dec 30, 2026, 18:10 (LOCKED IN: first version of the next batch; still HOLDING while Mat tests)
 - **Seed ships:** founding a colony never costs the ship, even if everyone goes down (it waits in orbit for a crew); it can ride alongside again after founding; it needs the exterior relay array to be a relay point, and so do flying headquarters ships; stations stay automatic; a permanent relay can be built where a parked ship is the only relay point; Break up stays, with wording that lists what you get and lose. Turning a ship into an advanced settlement is on the roadmap.
 - **No free array for ships already parked.** *Why:* the only seed ship in the game is Mat's, and he'll mount one himself. *Replaced:* Claude's suggestion to grant it.
