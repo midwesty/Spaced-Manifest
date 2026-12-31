@@ -136,6 +136,11 @@ How to keep it:
 - **Settlement raids** could use away teams too (your team or the settlement's own people), on a handful of general settlement maps. He flagged it as possible scope creep, maybe later.
 - He asked how players make Flash Doses, and for a list of every chance to board or be boarded.
 
+### Dec 30, 2026, 19:17 (boarding, last questions; still HOLDING)
+- **The turn system does not change, for friends either.** *Why:* he likes it as built; the side-goes-in-groups way is what he moved away from on Dec 29. *Withdrawn:* Claude's 19:12 "your side goes in groups". Friends play exactly as agreed Dec 29, 22:48: fixed raider places, we pick who fills ours, and only places that are side by side are played together (about three groups a round, 1 or 2 people each, measured over 59 sample fights).
+- **Settlement fights need something in place of blown-out rooms.** *Claude's proposal, waiting for his yes:* settlements become their own batch after the boarding test, before the Rift; a charge brings a building down, people inside are buried and dug out within a few rounds (same rules as space and the rescue line); one kind of weather per world.
+- *Also proposed:* rooms with sleepers, animals or children can't be blown out at all; children and animals are never on the board; no boardings until a ship can field a team; a gap between boardings; a fight closed partway picks up where it was.
+
 ### Dec 30, 2026, 18:10 (LOCKED IN: first version of the next batch; still HOLDING while Mat tests)
 - **Seed ships:** founding a colony never costs the ship, even if everyone goes down (it waits in orbit for a crew); it can ride alongside again after founding; it needs the exterior relay array to be a relay point, and so do flying headquarters ships; stations stay automatic; a permanent relay can be built where a parked ship is the only relay point; Break up stays, with wording that lists what you get and lose. Turning a ship into an advanced settlement is on the roadmap.
 - **No free array for ships already parked.** *Why:* the only seed ship in the game is Mat's, and he'll mount one himself. *Replaced:* Claude's suggestion to grant it.
