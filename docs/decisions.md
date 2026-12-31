@@ -69,6 +69,14 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 15:07 (two-push plan agreed; HOLDING for the icon pick and his GO)
+- Agreed as suggested: **boarding push** (slow last blow, banner, short camera move, own version for a loss, skippable, calm version; results page in clear groups; "2 small moves: short-handed" on the card), then **Choir push** (picked buttons light up, normal people picker, Hear all names each pillar, a clear mark on notes that can't be right while CAM keeps track, zoom, intro and endings). No rules changes in either.
+- The Ready Room is not reworked. Add: our little icons beside first names, a "Their card" button, "Pick from everyone" in plain sight.
+- "Fill it for me" skips anyone expecting, unless a player put them on a saved team or picks them on purpose; a heads-up shows then.
+- The "solved" Choir puzzle was a misreading, not a fault.
+- App icon goes in with these pushes. Mockups sent: space station, First Ark, the captain's view (helmet), the Gale. New icon needs new file names, or Chrome won't notice it.
+- After both pushes: stop for his multiplayer notes, then the pockets on his GO.
+
 ### Dec 31, 2026, 14:41 (Mat's test notes on boarding and the Choir; scoping, no GO yet)
 - **Boarding, single player: works great, lots of fun.** The ending is anticlimactic: no cutscene, camera move or banner, and the wrap-up is hard to read.
 - **Quick patch twice in one turn:** he asked if that's by design. It is (three or fewer of us standing at the start of a round means two small moves each), but the screen should say so.
