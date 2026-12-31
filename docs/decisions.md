@@ -69,6 +69,13 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 06:59 (Rift scoping; still HOLDING)
+- **Every game has the sleeping Rift in its Landfall system,** acting like a planet: it orbits, and players can fly to it.
+- **Losing a pocket: yes to Claude's answer.** The Rift throws you back to Landfall with damage and injuries; the difficulty setting decides the rest; cleared pockets stay cleared.
+- **The barrier:** relays on one side should still work for that side. His idea: Rift Drives in other ships, so they can go back and forth, with crossings slower than the normal 6-hour hop.
+- *Claude's proposals, waiting for his yes:* a Rift Drive part for freighters and gunships once the Gale has Mark II, 3 Shearglass each; any crossing takes 12 hours, hops on one side stay 6; *replaces* craft crossing at Mark V, which now only opens the Deep Reach. The story starts when you scan the Rift up close. *Replaces* starting when the AI Core is built, which every ship has from day one.
+- *Mockups to approve:* the Rift asleep and awake, the jump, the four pockets, the Choir puzzle (`archive/mockups/endgame/rift_*.jpg`).
+
 ### Dec 31, 2026, 06:44 (v0.369 to v0.374 live; HOLDING while Mat tests and we scope)
 - **The Rift is the next series,** if the scope holds up; he asked what's left to settle and to lock in the steps after it. *Settles:* settlement raids or the Rift first (Dec 30, 19:40). Settlement raids move to after the Rift.
 - The full Rift plan from Dec 28 and 29 was only in the chat; it's now in `roadmap.md` under the endgame batch.
