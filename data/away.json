@@ -523,21 +523,24 @@
    "about": "Best chance shown here",
    "more": "Fire at anyone in sight, or at something that goes off: a fuel tank, a power panel, a steam pipe or a window. Cover, distance and nerves change the odds. The game shows them before you confirm.",
    "icon": "shoot",
-   "pick": "Pick who to shoot."
+   "pick": "Pick who to shoot.",
+   "cat": "attack"
   },
   "sprint": {
    "kind": "act",
    "name": "Sprint",
    "about": "Run twice as far",
    "more": "Uses the action to move twice as far this turn. No shooting afterward.",
-   "icon": "sprint"
+   "icon": "sprint",
+   "cat": "move"
   },
   "watch": {
    "kind": "act",
    "name": "Watch",
    "about": "Fire at the first to move",
    "more": "Hold still and wait. The first raider to move where they can see them gets shot at, even on the raiders’ turn.",
-   "icon": "watch"
+   "icon": "watch",
+   "cat": "guard"
   },
   "rush": {
    "kind": "act",
@@ -545,7 +548,8 @@
    "about": "Run in and floor them",
    "more": "Run up to a raider and knock them down. Fists decide who wins. Someone on the floor is easier to hit and spends movement getting up.",
    "icon": "rush",
-   "pick": "Pick who to knock down."
+   "pick": "Pick who to knock down.",
+   "cat": "attack"
   },
   "pin": {
    "kind": "act",
@@ -570,7 +574,8 @@
    "pick": "Pin them down: pick a direction.",
    "say": "{a} fires across {b} to keep heads down.",
    "look": "shots",
-   "lit": true
+   "lit": true,
+   "cat": "attack"
   },
   "cuff": {
    "kind": "act",
@@ -580,7 +585,8 @@
    "icon": "cuff",
    "role": "security",
    "when": "can",
-   "pick": "Pick who to cuff."
+   "pick": "Pick who to cuff.",
+   "cat": "attack"
   },
   "drag": {
    "kind": "act",
@@ -589,7 +595,8 @@
    "more": "Grab hold of a raider and pull them along when you move, like into a fire or out of a doorway. They struggle.",
    "icon": "drag",
    "role": "security",
-   "pick": "Pick who to grab."
+   "pick": "Pick who to grab.",
+   "cat": "attack"
   },
   "dart": {
    "kind": "act",
@@ -606,7 +613,8 @@
    "none": "Nobody down in sight.",
    "pick": "Pick who to revive.",
    "say": "{a} fires a revive dart at {b}.",
-   "look": "heal"
+   "look": "heal",
+   "cat": "heal"
   },
   "adrenaline": {
    "kind": "act",
@@ -624,7 +632,8 @@
    "none": "Nobody near who’s already gone.",
    "pick": "Pick who goes again.",
    "say": "{a} gives {b} a shot of adrenaline.",
-   "look": "heal"
+   "look": "heal",
+   "cat": "heal"
   },
   "gun": {
    "kind": "act",
@@ -634,7 +643,8 @@
    "icon": "turret",
    "role": "engineer",
    "uses": 1,
-   "pick": "Pick where the gun goes."
+   "pick": "Pick where the gun goes.",
+   "cat": "attack"
   },
   "overload": {
    "kind": "act",
@@ -656,7 +666,8 @@
    },
    "pick": "Overload: pick a square.",
    "say": "{a} overloads the wiring in {b}.",
-   "look": "shock"
+   "look": "shock",
+   "cat": "attack"
   },
   "remote": {
    "kind": "small",
@@ -667,7 +678,8 @@
    "role": "engineer",
    "uses": 1,
    "none": "No terminal in sight.",
-   "pick": "Pick which terminal."
+   "pick": "Pick which terminal.",
+   "cat": "tool"
   },
   "grapple": {
    "kind": "act",
@@ -688,7 +700,8 @@
    "uses": 3,
    "pick": "Grapple: pick who.",
    "say": "{a} fires a grapple at {b}.",
-   "look": "line"
+   "look": "line",
+   "cat": "attack"
   },
   "dash": {
    "kind": "small",
@@ -696,7 +709,8 @@
    "about": "4 more squares",
    "more": "Four more squares of movement this turn, and the action is still free.",
    "icon": "sprint",
-   "role": "spacewalker"
+   "role": "spacewalker",
+   "cat": "move"
   },
   "rally": {
    "kind": "act",
@@ -716,7 +730,8 @@
    "good": true,
    "uses": 2,
    "say": "{a} rallies the team.",
-   "look": "heal"
+   "look": "heal",
+   "cat": "heal"
   },
   "again": {
    "kind": "act",
@@ -733,7 +748,8 @@
    "none": "Nobody in sight who’s already gone.",
    "pick": "Pick who goes again.",
    "say": "{a} calls on {b}.",
-   "look": "heal"
+   "look": "heal",
+   "cat": "heal"
   },
   "magma": {
    "kind": "act",
@@ -755,7 +771,8 @@
    "uses": 3,
    "pick": "Magma throw: pick who.",
    "say": "{a} throws a fistful of magma at {b}.",
-   "look": "fire"
+   "look": "fire",
+   "cat": "power"
   },
   "lava": {
    "kind": "act",
@@ -783,7 +800,8 @@
    "spareSelf": true,
    "pick": "Wall of heat: pick a direction.",
    "say": "{a} breathes out a wall of heat.",
-   "look": "fire"
+   "look": "fire",
+   "cat": "power"
   },
   "hurl": {
    "kind": "act",
@@ -804,7 +822,8 @@
    "uses": 2,
    "pick": "Hurl a crate: pick who.",
    "say": "{a} throws a crate across the room at {b}.",
-   "look": "mag"
+   "look": "mag",
+   "cat": "power"
   },
   "yank": {
    "kind": "small",
@@ -822,7 +841,8 @@
    "uses": 2,
    "pick": "Yank their gun: pick who.",
    "say": "{a} pulls at {b}’s gun from across the room.",
-   "look": "mag"
+   "look": "mag",
+   "cat": "power"
   },
   "arc": {
    "kind": "act",
@@ -846,7 +866,8 @@
    "uses": 3,
    "pick": "Arc: pick who.",
    "say": "{a} lets the current go at {b}.",
-   "look": "shock"
+   "look": "shock",
+   "cat": "power"
   },
   "melt": {
    "kind": "act",
@@ -862,7 +883,8 @@
    "none": "No wall here with room behind it.",
    "pick": "Melt through: pick which wall.",
    "say": "{a} melts a way through to {b}.",
-   "look": "acid"
+   "look": "acid",
+   "cat": "power"
   },
   "spit": {
    "kind": "act",
@@ -884,7 +906,8 @@
    "uses": 3,
    "pick": "Acid spray: pick who.",
    "say": "{a} sprays acid at {b}.",
-   "look": "acid"
+   "look": "acid",
+   "cat": "power"
   },
   "ice": {
    "kind": "act",
@@ -910,7 +933,8 @@
    "uses": 2,
    "pick": "Ice the floor: pick a square.",
    "say": "{a} freezes the floor in {b}.",
-   "look": "ice"
+   "look": "ice",
+   "cat": "power"
   },
   "spores": {
    "kind": "act",
@@ -933,7 +957,8 @@
    "uses": 2,
    "pick": "Calming spores: pick a square.",
    "say": "{a} lets spores drift into {b}.",
-   "look": "spores"
+   "look": "spores",
+   "cat": "power"
   },
   "tentacle": {
    "kind": "act",
@@ -957,7 +982,8 @@
    "uses": 3,
    "pick": "Tentacle grab: pick who.",
    "say": "{a} reaches across the room for {b}.",
-   "look": "line"
+   "look": "line",
+   "cat": "power"
   },
   "fade": {
    "kind": "small",
@@ -974,7 +1000,8 @@
    "uses": 2,
    "noAi": true,
    "say": "{a} makes no sound at all.",
-   "look": "void"
+   "look": "void",
+   "cat": "power"
   },
   "hush": {
    "kind": "act",
@@ -993,7 +1020,8 @@
    "spareSelf": true,
    "uses": 1,
    "say": "{a} lets the quiet in.",
-   "look": "void"
+   "look": "void",
+   "cat": "power"
   },
   "ring": {
    "kind": "act",
@@ -1013,7 +1041,8 @@
    "spareSelf": true,
    "uses": 1,
    "say": "{a} strikes a note, and everything rings.",
-   "look": "glass"
+   "look": "glass",
+   "cat": "power"
   },
   "prism": {
    "kind": "act",
@@ -1033,7 +1062,8 @@
    "uses": 3,
    "pick": "Prism shot: pick who.",
    "say": "{a} fires through their own hand at {b}.",
-   "look": "glass"
+   "look": "glass",
+   "cat": "power"
   },
   "wheel": {
    "kind": "act",
@@ -1052,7 +1082,8 @@
    "uses": 1,
    "pick": "Take the wheel: pick who.",
    "say": "{a} looks at {b}, and something looks back.",
-   "look": "blood"
+   "look": "blood",
+   "cat": "power"
   },
   "feed": {
    "kind": "act",
@@ -1073,7 +1104,8 @@
    "uses": 3,
    "pick": "Feed: pick who.",
    "say": "{a}’s passenger feeds on {b}.",
-   "look": "blood"
+   "look": "blood",
+   "cat": "power"
   },
   "dose": {
    "kind": "small",
@@ -1082,7 +1114,8 @@
    "more": "Changes their body until the fight is over and gives them its powers. It leaves strain afterward. A second dose is random and might send them Volatile.",
    "icon": "dose",
    "item": "dose",
-   "noAi": true
+   "noAi": true,
+   "cat": "power"
   },
   "flash": {
    "kind": "act",
@@ -1100,7 +1133,8 @@
    "nerve": -12,
    "pick": "Flash charge: pick where to throw it.",
    "say": "{a} throws a flash charge into {b}.",
-   "look": "flash"
+   "look": "flash",
+   "cat": "attack"
   },
   "shock": {
    "kind": "act",
@@ -1121,7 +1155,8 @@
    },
    "pick": "Shock charge: pick where to throw it.",
    "say": "{a} throws a shock charge into {b}.",
-   "look": "shock"
+   "look": "shock",
+   "cat": "attack"
   },
   "ember": {
    "kind": "act",
@@ -1146,7 +1181,8 @@
    },
    "pick": "Ember jar: pick where to throw it.",
    "say": "{a} throws an ember jar into {b}.",
-   "look": "fire"
+   "look": "fire",
+   "cat": "attack"
   },
   "foam": {
    "kind": "act",
@@ -1167,7 +1203,8 @@
    },
    "pick": "Grip foam: pick where to throw it.",
    "say": "{a} throws grip foam into {b}.",
-   "look": "foam"
+   "look": "foam",
+   "cat": "attack"
   },
   "heal": {
    "kind": "act",
@@ -1176,7 +1213,8 @@
    "more": "Heals someone beside them, or gets one of ours who’s down back on their feet.",
    "icon": "heal",
    "pick": "Pick who to treat.",
-   "need": "med"
+   "need": "med",
+   "cat": "heal"
   },
   "hack": {
    "kind": "act",
@@ -1184,7 +1222,8 @@
    "about": "Take it for our side",
    "more": "Whoever holds it can use the small moves for this part of the ship: doors, lights, air, gravity and the ceiling gun.",
    "icon": "hack",
-   "when": "can"
+   "when": "can",
+   "cat": "tool"
   },
   "charge": {
    "kind": "act",
@@ -1194,7 +1233,8 @@
    "icon": "charge",
    "team": 1,
    "when": "can",
-   "pick": "Blow this room out?"
+   "pick": "Blow this room out?",
+   "cat": "attack"
   },
   "line": {
    "kind": "act",
@@ -1204,7 +1244,8 @@
    "icon": "line",
    "range": 6,
    "when": "drift",
-   "pick": "Pick who to haul in."
+   "pick": "Pick who to haul in.",
+   "cat": "heal"
   },
   "goal": {
    "kind": "act",
@@ -1212,7 +1253,8 @@
    "about": "This wins it",
    "more": "It’s what we came for. Take it and the fight is won.",
    "icon": "goal",
-   "when": "can"
+   "when": "can",
+   "cat": "tool"
   },
   "carry": {
    "kind": "act",
@@ -1221,7 +1263,8 @@
    "more": "Pick up someone who’s down and take them with you.",
    "icon": "carry",
    "when": "can",
-   "pick": "Pick who to carry."
+   "pick": "Pick who to carry.",
+   "cat": "move"
   },
   "drop": {
    "kind": "act",
@@ -1229,7 +1272,8 @@
    "about": "Put them down",
    "more": "Puts down whoever they’re holding.",
    "icon": "drop",
-   "when": "can"
+   "when": "can",
+   "cat": "move"
   },
   "leave": {
    "kind": "act",
@@ -1237,14 +1281,16 @@
    "about": "Leave the fight",
    "more": "Goes back through the breach, with anyone they’re carrying. You need to be beside where we came in.",
    "icon": "leave",
-   "when": "can"
+   "when": "can",
+   "cat": "move"
   },
   "aim": {
    "kind": "small",
    "name": "Steady aim",
    "about": "+15 to the next shot",
    "more": "Takes a breath. Their next shot gets +15.",
-   "icon": "aim"
+   "icon": "aim",
+   "cat": "attack"
   },
   "step": {
    "kind": "small",
@@ -1252,7 +1298,8 @@
    "about": "One square, any time",
    "more": "Moves one square, even when it’s a raider’s turn next.",
    "icon": "step",
-   "pick": "Quick step: pick a square."
+   "pick": "Quick step: pick a square.",
+   "cat": "move"
   },
   "smoke": {
    "kind": "small",
@@ -1262,7 +1309,8 @@
    "icon": "smoke",
    "range": 4,
    "pick": "Smoke: pick a square.",
-   "item": "smoke"
+   "item": "smoke",
+   "cat": "guard"
   },
   "wall": {
    "kind": "small",
@@ -1272,7 +1320,8 @@
    "icon": "wall",
    "early": true,
    "pick": "Crate: pick which side it goes on.",
-   "team": 3
+   "team": 3,
+   "cat": "guard"
   },
   "trap": {
    "kind": "small",
@@ -1282,14 +1331,16 @@
    "icon": "trap",
    "early": true,
    "pick": "Trap: pick a square.",
-   "team": 3
+   "team": 3,
+   "cat": "guard"
   },
   "clip": {
    "kind": "small",
    "name": "Clip on",
    "about": "Can’t be pulled into space",
    "more": "Holds them to the ship for the whole fight if their room blows out. It doesn’t blow anything out by itself: that’s Blow the room out, or shooting a window.",
-   "icon": "clip"
+   "icon": "clip",
+   "cat": "guard"
   },
   "patch": {
    "kind": "small",
@@ -1298,7 +1349,8 @@
    "more": "A little health for someone beside them.",
    "icon": "patch",
    "need": "med2",
-   "pick": "Pick who to patch up."
+   "pick": "Pick who to patch up.",
+   "cat": "heal"
   },
   "doors": {
    "kind": "small",
@@ -1306,28 +1358,32 @@
    "about": "Seal or open one",
    "more": "Seals or opens one door in this part of the ship, for everyone.",
    "icon": "doors",
-   "pick": "Doors: pick which."
+   "pick": "Doors: pick which.",
+   "cat": "tool"
   },
   "lights": {
    "kind": "small",
    "name": "Lights",
    "about": "Hides all past 3 squares",
    "more": "Lights out in this part of the ship. Nobody can see further than 3 squares, for 3 rounds.",
-   "icon": "lights"
+   "icon": "lights",
+   "cat": "tool"
   },
   "air": {
    "kind": "small",
    "name": "Air",
    "about": "Spoils everyone’s aim",
    "more": "Thins out the air in this part of the ship. Everyone’s aim suffers, for 3 rounds.",
-   "icon": "air"
+   "icon": "air",
+   "cat": "tool"
   },
   "gravity": {
    "kind": "small",
    "name": "Gravity",
    "about": "Slow, and no rushing",
    "more": "Turns off the gravity in this part of the ship for 3 rounds. Everyone is slow, and nobody can rush. Spacewalkers don’t mind.",
-   "icon": "gravity"
+   "icon": "gravity",
+   "cat": "tool"
   },
   "turret": {
    "kind": "small",
@@ -1335,7 +1391,8 @@
    "about": "Fires now",
    "more": "The gun in the ceiling fires once at a raider in this part of the ship.",
    "icon": "turret",
-   "pick": "Ceiling gun: pick a target."
+   "pick": "Ceiling gun: pick a target.",
+   "cat": "tool"
   }
  },
  "levels": {
@@ -1760,5 +1817,24 @@
   "volatile": 0.4,
   "wildRounds": 2,
   "zone": "arms"
+ },
+ "cats": {
+  "_about": "v0.370: what each colour on a move button means, in the order the kinds sit together.",
+  "order": [
+   "move",
+   "attack",
+   "heal",
+   "guard",
+   "tool",
+   "power"
+  ],
+  "names": {
+   "move": "moving",
+   "attack": "attack",
+   "heal": "helping",
+   "guard": "setting up and protecting",
+   "tool": "terminals and tools",
+   "power": "mutation power"
+  }
  }
 }

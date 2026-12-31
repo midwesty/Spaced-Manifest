@@ -1,5 +1,12 @@
 # Build log
 
+## v0.370.0 — Move colors, Sprint and clipping on (Dec 30, 2026)
+- **Every move has a color for what it does.** Red attacks, blue moves, green helps someone, gold sets up or protects, teal is terminals and tools, and purple is mutation powers. Kinds sit together. It's the same buttons, panels and words as before, all 57 moves.
+- **Sprint can be cancelled.** Press it, see the squares you could run to, and nothing is spent until you pick one.
+- **Carry on pulses red** in time with the raider whose turn is next. With reduced motion it's a steady red outline instead.
+- **Clipping on holds whether someone is awake or down.** Someone who's down is pulled clear, still down. Whoever a clipped person is carrying holds with them.
+- **The warning before a room is blown out names people who are down,** not only the ones on their feet.
+
 ## v0.369.0 — Seed ships that last, and relays (Dec 30, 2026)
 - **Founding a colony never costs the seed ship.** Before, if everyone went down, the empty ship was counted as lost and deleted. Now it waits in orbit, safe, for as long as you like.
 - **A seed ship can be used again.** When our ship is in the same system, Colonies → Seed ships has Bring alongside. Send people and supplies over, and launch it again.

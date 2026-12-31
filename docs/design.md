@@ -882,7 +882,7 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **Vents** join two rooms for 2 squares of movement. Only ours use them.
 - **A second group** (`su.second`) is announced a round ahead and arrives in round `rules.waveOn`.
 - **Levels** (`levels`): Cozy, Standard, Hard change raiders' health and aim, and whether blasts and fire hurt our own (`B.ff`).
-- **Systems:** each terminal runs the part of the deck nearest it. One heavy charge blows a hull-side room out at the end of the next round; clipped people hold on; drifters can be hauled back for 3 rounds.
+- **Systems:** each terminal runs the part of the deck nearest it. One heavy charge blows a hull-side room out at the end of the next round; clipped people hold on; drifters can be hauled back for 3 rounds. v0.370: clipped holds awake or down (down ones are pulled clear, still down), and so does whoever they carry; warnings use `atRisk`. Move colours: `moves[k].cat` and `cats` in away.json. Sprint is a pick (`far`): the action is spent with the square.
 - **Nerve:** Steady, Shaken, Breaking; some never break. Foes run or give up; ours can only move, watch or treat.
 - **The screen** plays events one beat at a time (`show`): the rules finish first, then `SN` holds how everyone looked and catches up event by event. Speed is 1×, 2× or skip.
 - **Not in the prototype:** fleet play, real consequences, boarding from a real fight. Those are stage B.
