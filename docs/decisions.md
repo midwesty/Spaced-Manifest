@@ -117,6 +117,11 @@ How to keep it:
 - **His notes:** Sprint can't be cancelled and leaves you stuck; Carry on should pulse in time with the next raider's place in the turn order; what happens to a real room that's blown out; moves are hard to scan because only small moves (blue) and mutation powers (purple) have a color; clipped-on people still seem to get pulled into space.
 - **Found in the code:** Sprint spends the action the moment it's pressed. A clipped-on person holds only while they're up: if they're down, `blow()` pulls them out anyway, and the warning before the charge leaves people who are down off its list.
 
+### Dec 30, 2026, 18:56 (still HOLDING)
+- **Agreed:** the blown-out room rules (it's breached like a meteor hit: vents, seals off, stops working until repaired; keeps its upgrades and decorations; loses some of the supplies in it; Bridge, reactor and CAM's room ask twice; a blown room on a raider ship means less salvage), and colors for the moves by kind.
+- **Open:** how strong the color is. He likes the solid purple of the mutation powers and asked if every button could look like that. Claude made a comparison picture and now recommends the whole-button color, same six kinds for small moves too.
+- He asked what's in the boarding pushes, when friends join away teams (decided Dec 29, 22:55: with boarding), and whether the Rift follows straight on (there's a test stop after boarding first).
+
 ### Dec 30, 2026, 18:10 (LOCKED IN: first version of the next batch; still HOLDING while Mat tests)
 - **Seed ships:** founding a colony never costs the ship, even if everyone goes down (it waits in orbit for a crew); it can ride alongside again after founding; it needs the exterior relay array to be a relay point, and so do flying headquarters ships; stations stay automatic; a permanent relay can be built where a parked ship is the only relay point; Break up stays, with wording that lists what you get and lose. Turning a ship into an advanced settlement is on the roadmap.
 - **No free array for ships already parked.** *Why:* the only seed ship in the game is Mat's, and he'll mount one himself. *Replaced:* Claude's suggestion to grant it.
