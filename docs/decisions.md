@@ -141,6 +141,10 @@ How to keep it:
 - **Settlement fights need something in place of blown-out rooms.** *Claude's proposal, waiting for his yes:* settlements become their own batch after the boarding test, before the Rift; a charge brings a building down, people inside are buried and dug out within a few rounds (same rules as space and the rescue line); one kind of weather per world.
 - *Also proposed:* rooms with sleepers, animals or children can't be blown out at all; children and animals are never on the board; no boardings until a ship can field a team; a gap between boardings; a fight closed partway picks up where it was.
 
+### Dec 30, 2026, 19:21 (boarding; still HOLDING)
+- **Yes to all three:** settlement fights are their own batch after the boarding test, with collapsing buildings and one weather per world; rooms holding sleepers, animals or children can't be blown out; and the rest of the 19:17 pitfall answers.
+- **Friend turns, his idea:** in multiplayer each player's team sits together in the turn order, used in any order, with raiders one by one or together. He leaves it open whether to keep today's order instead. Claude measured the options (60 sample fights each, 30 seconds a turn assumed) and answered; waiting for his pick.
+
 ### Dec 30, 2026, 18:10 (LOCKED IN: first version of the next batch; still HOLDING while Mat tests)
 - **Seed ships:** founding a colony never costs the ship, even if everyone goes down (it waits in orbit for a crew); it can ride alongside again after founding; it needs the exterior relay array to be a relay point, and so do flying headquarters ships; stations stay automatic; a permanent relay can be built where a parked ship is the only relay point; Break up stays, with wording that lists what you get and lose. Turning a ship into an advanced settlement is on the roadmap.
 - **No free array for ships already parked.** *Why:* the only seed ship in the game is Mat's, and he'll mount one himself. *Replaced:* Claude's suggestion to grant it.
