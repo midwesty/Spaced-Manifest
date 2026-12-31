@@ -5,6 +5,7 @@
 const T = root.THREE, LK = root.LOOK, SP = root.SPACE, SL = root.SHIPLOOK; if (!T || !SP || !SL) { root.STARMAP = { view: () => null }; return; }
 const glow = c => new T.MeshBasicMaterial({ color: c, toneMapped: false }), box = (w, h, d) => new T.BoxGeometry(w, h, d);
 const add = (parent, geo, mat, pos, rot) => { const m = new T.Mesh(geo, mat); if (pos) m.position.set(...pos); if (rot) m.rotation.set(...rot); parent.add(m); return m; };
+const find = (M, id) => M.systems.find(x => x.id === id) || (M.outer || []).find(x => x.id === id), all = M => (M.outer || []).length ? M.systems.concat(M.outer) : M.systems;   // v0.377: the stars past the barrier are kept apart
 const FACE = a => -a - Math.PI / 2;   // ships' noses point along +x: this faces them along an orbit
 function systemView(container, SIM, opts) {
   const { renderer, covered } = root.V3D.kit, { r, cv, size } = renderer(container, 0.62, 420); cv.style.touchAction = 'none';
@@ -41,30 +42,30 @@ function systemView(container, SIM, opts) {
   { const gx = SP.galaxy(); clGroup.add(gx); clGroup.userData.gx = gx; }
   const signs = (S, D) => !!(root.RIFTMAP && D && D.rift && (((S.cfg || {}).switches || {}).riftSigns !== false)); let rim = null;   // v0.347
   function buildCluster(S, D) {
-    const M = S.map, W = D.cluster.size[0], H = D.cluster.size[1], BR = opts.branch ? opts.branch() : '', SHOW = x => !SIM.inBranch || SIM.inBranch(x, BR), k = BR + M.systems.map(x => SIM.chartLevel(x)).join('') + M.here + (M.trip ? M.trip.to + (M.trip.via ? 'v' : '') : '') + SIM.sensorRange() + '|' + (SIM.knownVillages ? SIM.knownVillages().length : 0) + '|' + Object.keys(SIM.relayPoints ? SIM.relayPoints() : {}).join() + (signs(S, D) ? 'e' : ''); if (k === clKey) return; clKey = k;
+    const M = S.map, W = D.cluster.size[0], H = D.cluster.size[1], BR = opts.branch ? opts.branch() : '', SHOW = x => (!SIM.inBranch || SIM.inBranch(x, BR)) && (!x.outer || SIM.chartLevel(x) > 0), k = BR + all(M).map(x => SIM.chartLevel(x)).join('') + M.here + (M.trip ? M.trip.to + (M.trip.via ? 'v' : '') : '') + SIM.sensorRange() + '|' + (SIM.knownVillages ? SIM.knownVillages().length : 0) + '|' + Object.keys(SIM.relayPoints ? SIM.relayPoints() : {}).join() + (signs(S, D) ? 'e' : ''); if (k === clKey) return; clKey = k;
     for (const o of [...clGroup.children]) if (o.userData.cl) { clGroup.remove(o); if (o.userData.dispose) o.userData.dispose(); } clStars = {}; rim = null;
     const at = (x, y) => new T.Vector3((x - W / 2) * 1.6, 0, (y - H / 2) * 1.6);
-    for (const sy of M.systems) { if (!SHOW(sy)) continue; const lv = SIM.chartLevel(sy), st = D.cluster.starTypes.find(t => t.id === sy.star), p = at(sy.x, sy.y), m = new T.Group(); m.position.copy(p); m.userData.cl = true; clGroup.add(m);
+    for (const sy of all(M)) { if (!SHOW(sy)) continue; const lv = SIM.chartLevel(sy), st = D.cluster.starTypes.find(t => t.id === sy.star), p = at(sy.x, sy.y), m = new T.Group(); m.position.copy(p); m.userData.cl = true; clGroup.add(m);
       if (lv) { const rr = sy.star === 'blue' ? 2.6 : sy.star === 'red' || sy.star === 'remnant' ? 1.6 : 2, b = SP.star(st, rr); m.add(b); m.userData.body = b;
         const stem = add(m, new T.CylinderGeometry(0.04, 0.04, 14, 5), new T.MeshBasicMaterial({ color: st.hex, transparent: true, opacity: 0.28, toneMapped: false }), [0, -8.5, 0]), ft = add(m, new T.RingGeometry(1.3, 1.55, 28), new T.MeshBasicMaterial({ color: st.hex, transparent: true, opacity: 0.35, side: T.DoubleSide, toneMapped: false }), [0, -15.5, 0], [-Math.PI / 2, 0, 0]); void stem; void ft;
-        m.userData.lb = tag(m, 3, sy.name, null, { size: 0.155 }); }
+        m.userData.lb = tag(m, 3, sy.name, sy.outer && lv === 2 && D.shallows.places[sy.place].look ? D.shallows.places[sy.place].name : null, { size: 0.155 }); }
       else m.add(SP.spr(0x9aa0a8, 4, 0.6));
       const hit = add(m, new T.SphereGeometry(3.2, 10, 8), new T.MeshBasicMaterial({ visible: false })); hit.userData.sys = sy.id; clStars[sy.id] = hit; }
     const mk = (r1, r2, c, op) => { const g = new T.Mesh(new T.RingGeometry(r1, r2, 64), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide, transparent: true, opacity: op, toneMapped: false })); g.rotation.x = -Math.PI / 2; g.userData.cl = true; clGroup.add(g); return g; };
-    const hs = M.systems.find(x => x.id === M.here); rangeRing = mk(SIM.sensorRange() * 1.6 - 0.25, SIM.sensorRange() * 1.6, 0x4fc2b2, 0.6); rangeRing.position.copy(at(hs.x, hs.y));
+    const hs = find(M, M.here); rangeRing = mk(SIM.sensorRange() * 1.6 - 0.25, SIM.sensorRange() * 1.6, 0x4fc2b2, 0.6); rangeRing.position.copy(at(hs.x, hs.y));
     { const fl = new T.Mesh(new T.CircleGeometry(SIM.sensorRange() * 1.6, 72), new T.MeshBasicMaterial({ color: 0x4fc2b2, transparent: true, opacity: 0.07, depthWrite: false, side: T.DoubleSide, toneMapped: false })); fl.rotation.x = -Math.PI / 2; fl.position.copy(at(hs.x, hs.y)); fl.userData.cl = true; clGroup.add(fl); sweep = mk(0.985, 1, 0x4fc2b2, 0.5); sweep.position.copy(fl.position); }
     if (signs(S, D)) { rim = root.RIFTMAP.barrier({ pts: M.systems.filter(SHOW).map(q => at(q.x, q.y)), seed: [...BR].reduce((a, c) => a + c.charCodeAt(0), 1), here: at(hs.x, hs.y), range: SIM.sensorRange() * 1.6, cfg: D.rift.barrier }); rim.userData.cl = true; clGroup.add(rim); }
     hereRing = mk(3.8, 4.4, 0xf0a63a, 1); hereRing.position.copy(at(hs.x, hs.y)); selRing = mk(4.8, 5.2, 0xf1e6d0, 0.8);
-    if (M.trip) { const a = M.trip.via || M.systems.find(x => x.id === M.trip.from), b = M.systems.find(x => x.id === M.trip.to); tripLine = new T.Line(new T.BufferGeometry().setFromPoints([at(a.x, a.y), at(b.x, b.y)]), new T.LineDashedMaterial({ color: 0xf0a63a, dashSize: 1.5, gapSize: 1 })); tripLine.computeLineDistances(); tripLine.userData.cl = true; clGroup.add(tripLine); }
+    if (M.trip) { const a = M.trip.via || find(M, M.trip.from), b = find(M, M.trip.to); tripLine = new T.Line(new T.BufferGeometry().setFromPoints([at(a.x, a.y), at(b.x, b.y)]), new T.LineDashedMaterial({ color: 0xf0a63a, dashSize: 1.5, gapSize: 1 })); tripLine.computeLineDistances(); tripLine.userData.cl = true; clGroup.add(tripLine); }
     if (!shipC) { shipC = makeShip(); shipC.scale.setScalar(1.9); } dressShip(shipC, S, D); shipC.userData.cl = true; clGroup.add(shipC); clGroup.userData.at = at;
     const VK = D.villages && D.villages.kinds, RP = SIM.relayPoints ? SIM.relayPoints() : {};
-    for (const sy of M.systems) { if (!SHOW(sy) || !SIM.chartLevel(sy)) continue; const c = at(sy.x, sy.y);
+    for (const sy of all(M)) { if (!SHOW(sy) || !SIM.chartLevel(sy)) continue; const c = at(sy.x, sy.y);
       if (VK && SIM.knownVillages) SIM.knownVillages(sy.id).slice(0, 4).forEach((vv, i) => { const mk2 = vMarker(vv.kind, (VK[vv.kind] || {}).color); mk2.position.copy(c).add(new T.Vector3(3.4 + i * 1.6, 0, -2.4)); mk2.userData.cl = true; clGroup.add(mk2); });
       if (RP[sy.id]) { const rl = new T.Mesh(new T.TorusGeometry(1.0, 0.18, 8, 24), LK.std(0xb58cff, 0.3, 0.6, { emissive: new T.Color(0x3a2060) })); rl.position.copy(c).add(new T.Vector3(-3.4, 1.2, -2.0)); rl.rotation.x = Math.PI / 2.6; rl.userData.cl = true; clGroup.add(rl); } }
   }
   function build(S, D) {
     buildCluster(S, D);
-    sys = S.map.systems.find(x => x.id === S.map.here); const W = sys ? (SIM.worldsIn ? SIM.worldsIn(sys) : sys.planets) : [], k = sys ? sys.id + W.map(p => p.scan + (p.rift ? 'r' + (p.awake ? 'w' : '') : '')).join('') : ''; if (k === key) return; key = k;
+    sys = find(S.map, S.map.here); const W = sys ? (SIM.worldsIn ? SIM.worldsIn(sys) : sys.planets) : [], k = sys ? sys.id + W.map(p => p.scan + (p.rift ? 'r' + (p.awake ? 'w' : '') : '')).join('') : ''; if (k === key) return; key = k;
     for (const o of [...scene.children]) if (o.userData.sys) scene.remove(o); worlds = {}; orbits = {}; tags.length = 0; clKey = ''; buildCluster(S, D); for (const id in sstations) { scene.remove(sstations[id]); scene.remove(sorbits[id]); delete sstations[id]; delete sorbits[id]; }
     if (!sys) return; const st = D.cluster.starTypes.find(t => t.id === sys.star), sc = new T.Color(st ? st.hex : '#ffd27a');
     star = SP.star(st, 3.2); star.userData.sys = true; scene.add(star); { const du = SP.dust(900, 5, 49); du.userData.sys = true; scene.add(du); } void sc;
@@ -74,7 +75,7 @@ function systemView(container, SIM, opts) {
       const rad = { small: 0.9, medium: 1.3, large: 1.8 }[p.size] * (p.biome === 'gas_giant' ? 1.6 : 1), known = p.scan >= 1;
       const m = SP.world(p, { r: rad }); m.userData.sys = true; m.userData.pid = p.id; m.userData.i = i; scene.add(m);
       const hit = add(m, new T.SphereGeometry(Math.max(1.5, rad * 1.2), 12, 8), new T.MeshBasicMaterial({ visible: false })); hit.userData.pid = p.id; m.userData.hit = hit;
-      m.userData.lb = tag(m, rad + 0.7, p.name, p.rift ? '' : known ? String(p.biome).replace(/_/g, ' ') : 'not scanned', { size: 0.17 });
+      m.userData.lb = tag(m, rad + 0.7, p.name, p.rift || p.look ? '' : known ? String(p.biome).replace(/_/g, ' ') : 'not scanned', { size: 0.17 });
       worlds[p.id] = m;
     });
     if (!ship) ship = makeShip(); dressShip(ship, opts.state ? opts.state() : null, D); ship.userData.sys = true; scene.add(ship);
@@ -132,7 +133,7 @@ function systemView(container, SIM, opts) {
   function refreshTraffic() { const n = performance.now(); if (n - tAt < 900) return; tAt = n; try { tList = opts.traffic ? opts.traffic() : []; } catch (e) { tList = []; } }
   function clusterTraffic(S, at, t) {   // ships between the stars (docked ones wait by their star), and our craft in flight
     refreshTraffic(); const D = opts.data ? opts.data() : null, KC = (D && D.traffic && D.traffic.kinds) || {}, seen = new Set(), M = S.map;
-    tList.forEach((f, i) => { const a = M.systems.find(x => x.id === f.from), b = M.systems.find(x => x.id === f.to); if (!a || !b) return; if (opts.branch && SIM.inBranch && (!SIM.inBranch(a, opts.branch()) || !SIM.inBranch(b, opts.branch()))) return;
+    tList.forEach((f, i) => { const a = find(M, f.from), b = find(M, f.to); if (!a || !b) return; if (opts.branch && SIM.inBranch && (!SIM.inBranch(a, opts.branch()) || !SIM.inBranch(b, opts.branch()))) return;
       seen.add(f.id); let o = tObjs.get(f.id); if (!o) { o = tMarker(f.craft ? 'craft' : f.kind, f.craft ? '#7fd3ff' : (KC[f.kind] || {}).color, 0.9, f); o.userData.cl = true; o.traverse(q => { q.userData.ship = f.id; }); clGroup.add(o); tObjs.set(f.id, o); }
       const k = f.docked ? 1 : Math.max(0, Math.min(1, f.k)), p = at(a.x, a.y).lerp(at(b.x, b.y), k); let h = 0; for (const c of String(f.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
       if (f.docked) { const ang = (h % 628) / 100; p.add(new T.Vector3(Math.cos(ang) * 4.6, 0.6, Math.sin(ang) * 4.6)); } else p.y = 1.5;
@@ -158,14 +159,14 @@ function systemView(container, SIM, opts) {
     const S = opts.state(), t = (performance.now() - t0) / 1000; if (!S.map) { r.render(scene, cam); return; }
     const md = mode(), inCl = md === 'cluster'; clGroup.visible = inCl; SUNL.visible = !inCl; KEY.intensity = inCl ? 1.6 : 0.3; FILL.intensity = inCl ? 0.6 : 0.3; for (const o of scene.children) if (o.userData.sys) o.visible = !inCl; if (ship) ship.visible = !inCl && !!sys;
     if (inCl && rim) rim.userData.tick(t, calm());
-    if (inCl && clGroup.userData.at) { const M = S.map, at = clGroup.userData.at, hs = M.systems.find(x => x.id === M.here), sel = M.systems.find(x => x.id === (opts.selected ? opts.selected() : M.here)) || hs;
+    if (inCl && clGroup.userData.at) { const M = S.map, at = clGroup.userData.at, hs = find(M, M.here), sel = find(M, (opts.selected ? opts.selected() : M.here)) || hs;
       if (!calm()) { clGroup.userData.gx.rotation.y = t * 0.002; const k = (t * 0.22) % 1; if (sweep) { sweep.scale.setScalar(Math.max(0.01, SIM.sensorRange() * 1.6 * k)); sweep.material.opacity = 0.5 * (1 - k); } } else if (sweep) sweep.visible = false;
-      let sp; if (M.trip) { const a = M.trip.via || M.systems.find(x => x.id === M.trip.from), b = M.systems.find(x => x.id === M.trip.to), k = Math.min(1, Math.max(0, (S.t - M.trip.start) / Math.max(1, M.trip.end - M.trip.start))); sp = at(a.x, a.y).lerp(at(b.x, b.y), k); shipC.lookAt(at(b.x, b.y)); shipC.rotateY(-Math.PI / 2); hereRing.visible = false; }
+      let sp; if (M.trip) { const a = M.trip.via || find(M, M.trip.from), b = find(M, M.trip.to), k = Math.min(1, Math.max(0, (S.t - M.trip.start) / Math.max(1, M.trip.end - M.trip.start))); sp = at(a.x, a.y).lerp(at(b.x, b.y), k); shipC.lookAt(at(b.x, b.y)); shipC.rotateY(-Math.PI / 2); hereRing.visible = false; }
       else { const c = at(hs.x, hs.y), a = calm() ? 0.5 : t * 0.3; sp = c.clone().add(new T.Vector3(Math.cos(a) * 5.2, 1, Math.sin(a) * 5.2)); shipC.rotation.set(0, FACE(a), 0); hereRing.visible = true; }
       shipC.position.copy(sp); if (shipC.userData.spark) SL.tick(shipC.userData.spark, t, calm());
       selRing.position.copy(at(sel.x, sel.y)); selRing.visible = sel !== hs;
       clusterTraffic(S, at, t);
-      focus.lerp(pan.clone(), calm() ? 1 : 0.2); const R = dist * 2.6, P = Math.max(pitch, 0.9);
+      focus.lerp(hs.outer ? pan.clone().addScaledVector(at(hs.x, hs.y), 0.6) : pan.clone(), calm() ? 1 : 0.2); const R = dist * 2.6, P = Math.max(pitch, 0.9);
       cam.position.set(focus.x + Math.sin(yaw) * Math.cos(P) * R, focus.y + Math.sin(P) * R, focus.z + Math.cos(yaw) * Math.cos(P) * R); cam.lookAt(focus); paint(); return; }
     if (!sys) { r.render(scene, cam); return; }
     for (const id in worlds) { const m = worlds[id]; m.position.copy(posOf(m.userData.i, t)); if (!calm()) { if (m.userData.tick) m.userData.tick(t); else SP.turn(m, t); } const ob = orbits[id], q = m.position; if (ob) ob.rotation.y = -Math.atan2(q.z, q.x); }

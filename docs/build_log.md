@@ -1,5 +1,14 @@
 # Build log
 
+## v0.377.0 — Over the barrier, into the Shallows (Dec 31, 2026)
+- **The barrier can be crossed.** With the Rift awake and a Rift Drive aboard, five stars show up past the edge of the cluster, on the star map and in its list. Flying there takes the usual time for the distance. A relay hop across takes 12 hours, 6 on one side, and has no trouble at the barrier.
+- **Something to decide at the barrier.** The ship stops there and waits for you, as long as you like. The first crossing is a full scene. After that: push through, or read the currents for 4 hours to make trouble less likely. A good pilot on Helm watch, sensors and later Marks of Drive help. Four kinds of trouble, each with two ways to handle it: rough water, something that came aboard, a lost ship, and a slip in time. There's a setting to push straight through without asking.
+- **Five places in the Shallows,** the same every time for your galaxy: the Ship Ring, the Bone Forest and the Dark Sea, each with its own look and its own mission; Holdfast, where a few hundred people descended from the First Ark's crew live; and an ordinary system, good for a settlement.
+- **Two new materials, counted in pieces.** Shearglass is for the Drive's next Marks. Quickbone mends your most worn room completely, one piece a room. Each place holds a few and grows them back slowly.
+- **Holdfast trades only at home.** Sell them food, medicine and parts; as they come to trust you, prices fall and they'll sell two kinds of seed that make hydroponics give more food.
+- **Out there:** three new kinds of animal, two new kinds of enemy ship besides raiders, fights about 1.8 times as hard, and a little Hollow exposure for everyone aboard each day.
+- Your freighters, gunships, couriers and relay pods stay on their own side for now, and so do stations and seed ships. Nothing already on your map moved.
+
 ## v0.376.0 — The Rift Drive, and the thing wakes (Dec 31, 2026)
 - **The Rift Drive.** Once CAM has read all three relics, a new room appears in Ship → Build, under Engineering: three squares by three, 300 metals and 150 parts, and it draws 8 power. One is enough. The Rift card has a button that takes you straight to it.
 - **Wake it.** Fly out to the thing at Landfall with the Drive running and wake it (20 fuel). The dark ball opens into the Rift: gold rim, the shards turning round it, the way through in the middle. It stays that way, on the map, in the system view and out of the window.

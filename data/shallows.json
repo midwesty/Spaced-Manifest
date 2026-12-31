@@ -1,0 +1,95 @@
+{
+ "_about": "v0.377: the barrier and the Shallows. gen: how the five far systems are made (past: light-years beyond the outermost star). places: one per system. cross: flying over the barrier. folk: the people at Holdfast. dose: Hollow exposure a day out there, and on a mission. All names and story text are Mat’s to rewrite.",
+ "_placeholder": true,
+ "gen": {
+  "past": [22, 30],
+  "places": ["ring", "bone", "sea", "home", "quiet"],
+  "names": ["Pale Harbor", "Undertow", "Long Shoal", "Cold Lantern", "Eventide", "Sorrow’s Reach", "The Slack", "Ninth Wave", "Drownlight"],
+  "stars": { "red": 3, "white": 2, "remnant": 3, "blue": 1 },
+  "biomes": { "ice": 3, "airless": 3, "crystal": 2, "infested": 2, "gas_giant": 2, "storm": 1, "ocean": 1 }
+ },
+ "places": {
+  "ring": { "name": "The Ship Ring", "look": "ring", "star": "remnant", "worlds": 2, "mat": "shearglass", "stock": 6, "refill": 5, "mission": "ring_dive", "job": "Cut shearglass out of the Ship Ring", "extra": { "parts": [6, 16], "metals": [10, 30] },
+   "short": "hundreds of dead ships, going round together",
+   "about": "Hundreds of ships from a dozen peoples, all dead, all turning round the same dark star nose to tail. Nobody put them there. Where the barrier has rubbed against their hulls for long enough, the metal has gone clear and sharp.",
+   "arrive": ["The Ship Ring. CAM started counting hulls and stopped at six hundred.", "Some of them still have a light on. Nobody aboard ours wants to say so first."] },
+  "bone": { "name": "The Bone Forest", "look": "bone", "star": "white", "worlds": 2, "biome": "airless", "mat": "quickbone", "stock": 6, "refill": 5, "mission": "bone_harvest", "job": "Gather quickbone in the Bone Forest", "extra": { "organics": [6, 16] },
+   "short": "ribs taller than the ship, still growing",
+   "about": "Something enormous came here a long time ago and lay down. The ribs are taller than the ship and they’re still growing, a hand’s width a year. A piece broken off will knit itself to nearly anything.",
+   "arrive": ["The Bone Forest. We flew between the ribs for an hour before anyone said the word ribs.", "It’s very quiet in there. The good kind, so far."] },
+  "sea": { "name": "The Dark Sea", "look": "sea", "star": "red", "worlds": 2, "biome": "ocean", "mat": "shearglass", "stock": 4, "refill": 6, "mission": "sea_descent", "job": "Go down into the Dark Sea", "extra": { "water": [20, 60], "exotics": [1, 4] },
+   "short": "an ocean with no world under it",
+   "about": "An ocean hanging in open space with no world under it, black all the way through, held together by nobody knows what. Things down there carry their own lights. The barrier’s glass sinks into it and gathers at the middle.",
+   "arrive": ["The Dark Sea. It has tides. There’s nothing here to pull them.", "The lights in it moved closer when we stopped."] },
+  "home": { "name": "Holdfast", "look": "home", "star": "red", "worlds": 3, "biome": "ice",
+   "short": "a few hundred people in a very old lifeboat",
+   "about": "A lifeboat the size of a town, patched so many times that very little of the first one is left. A few hundred people live in it. They speak a kind of our own language, and they’ve been out here longer than they can count.",
+   "arrive": ["There are lights ahead. Warm ones, in rows, like windows.", "Someone is calling us on a frequency nobody has used since the First Ark."] },
+  "quiet": { "name": "The Quiet Shoal", "short": "ordinary worlds, very far from anyone",
+   "about": "Ordinary worlds round an ordinary star, and nobody has ever put a name on any of them. If we wanted a place out here of our own, it could be this one.",
+   "arrive": ["Nothing strange here at all. It took us a while to trust it."] }
+ },
+ "mats": {
+  "shearglass": { "name": "Shearglass", "many": "Shearglass", "icon": "◈", "about": "Hull metal the barrier has worn clear. It bends the Rift’s light without breaking. The Drive’s next Marks need it, six at a time." },
+  "quickbone": { "name": "Quickbone", "many": "Quickbone", "icon": "✜", "about": "Bone that hasn’t noticed it’s dead. One piece, set into a worn room, mends it completely." }
+ },
+ "dose": { "day": 0.3, "mission": 6 },
+ "cross": {
+  "_about": "hopHours: added to a relay hop for each barrier. inside: how many light-years past the barrier the far stars are. base: chance of trouble when we push through; readMul: after reading the currents. Pilot skill, sensors and a higher Mark lower it.",
+  "hopHours": 6, "inside": 15, "base": 0.38, "readMul": 0.45, "readHours": 4, "perPilot": 0.02, "perSensor": 0.002, "maxSensors": 0.06, "perMark": 0.04, "min": 0.05,
+  "events": [
+   { "id": "rough", "w": 3, "icon": "🌊", "label": "Rough water", "say": "The barrier has caught us side-on. The whole hull is flexing.", "about": "We can ride it out and take the knocks, or give ground and go round the worst of it.",
+    "choices": [ { "id": "ride", "label": "Ride it out", "hint": "No time lost. Three rooms take some wear.", "does": { "wear": [12, 22], "rooms": 3 }, "done": "We rode it out. Worn by the crossing: {rooms}." }, { "id": "round", "label": "Go round the worst of it", "hint": "Adds 8 to 14 hours. One room takes a little wear.", "does": { "hours": [8, 14], "wear": [5, 10], "rooms": 1 }, "done": "We went round. It added {hours} hours, and the {rooms} took a knock." } ] },
+   { "id": "stow", "w": 2, "icon": "🐾", "label": "Something came aboard", "say": "Something came through the hull with the light. It’s sitting in a corridor, watching people go by.", "about": "It’s about the size of a dog and doesn’t seem to mind us.",
+    "choices": [ { "id": "keep", "label": "Take it to the xenobiology lab", "hint": "A live animal from the far side.", "needs": "lab", "does": { "animal": 1, "mood": 2, "moodText": "Something new in the lab" }, "done": "The {name} walked into the lab by itself and lay down." }, { "id": "let", "label": "Let it find its own way out", "hint": "Everyone who meets it will feel a little stranger, and a little better.", "does": { "dose": 1, "mood": 4, "moodText": "It came right up to us" }, "done": "It wandered the ship for a day, looked in on everyone, and was gone in the morning." } ] },
+   { "id": "lost", "w": 2, "icon": "🛰", "label": "A lost ship", "say": "There’s a ship in the barrier with us. It’s been trying to get out for a long time.", "about": "No power, no answer. The currents will take it again soon.",
+    "choices": [ { "id": "search", "label": "Search it", "hint": "Adds 5 to 9 hours. Salvage, and maybe a piece of shearglass.", "does": { "hours": [5, 9], "res": { "metals": [20, 50], "parts": [10, 24] }, "mat": "shearglass", "matChance": 0.4 }, "done": "The crew had left long ago. We took {metals} metals and {parts} parts, and {hours} hours over it." }, { "id": "light", "label": "Leave a light on it and go", "hint": "No time lost. The crew will be glad you did.", "does": { "mood": 4, "moodText": "We left a light on for them" }, "done": "We left a lamp burning on its hull, so that someone will know it was found." } ] },
+   { "id": "slip", "w": 2, "icon": "⏳", "label": "A slip in time", "say": "The clocks fore and aft don’t agree. CAM would like us to pick one.", "about": "One of them says we’ve been in here a few minutes. The other says most of a day.",
+    "choices": [ { "id": "fore", "label": "Go by the clock on the bridge", "hint": "We arrive 6 to 12 hours sooner. It won’t sit well with people.", "does": { "sooner": [6, 12], "mood": -2, "moodText": "Lost some hours in the barrier" }, "done": "We came out {hours} hours before we should have. Nobody can account for lunch." }, { "id": "aft", "label": "Go by the clock in Engineering", "hint": "Adds 6 to 12 hours. Everyone gets a good long rest.", "does": { "hours": [6, 12], "mood": 5, "moodText": "The longest, best night’s sleep" }, "done": "It took {hours} hours longer, and everybody slept through it. CAM too, apparently." } ] }
+  ],
+  "scene": ["The edge of the cluster. Every ship before us turned round here.", "The Rift Drive is singing, and something is singing back.", "The light opens like water.", "We’re through. The stars on this side are older."]
+ },
+ "folk": {
+  "name": "Holdfast", "bestOff": 0.25,
+  "about": "Their great-great-grandparents were crew on the First Ark. They won’t say what happened to the rest of it.",
+  "meet": ["An old woman in a patched suit came to the airlock and looked at our flag for a long time. “We had one of those,” she said.", "They call the place Holdfast. They’ve asked us in for soup."],
+  "talk": [
+   { "at": 30, "say": "The children at Holdfast have started drawing our ship on the walls." },
+   { "at": 60, "say": "They told us about the First Ark tonight. It didn’t crash. It stopped, because something asked it to." },
+   { "at": 90, "say": "“If you ever go all the way in,” she said, “tell it we’re still here.”" }
+  ],
+  "sells": [
+   { "id": "glass", "mat": "shearglass", "label": "Shearglass", "price": 450, "stock": 2, "refill": 12 },
+   { "id": "bone", "mat": "quickbone", "label": "Quickbone", "price": 260, "stock": 2, "refill": 10 },
+   { "id": "kale", "crop": "lantern_kale", "label": "Lantern kale seed", "price": 380, "stock": 1, "refill": 1, "trust": 20 },
+   { "id": "wheat", "crop": "bell_wheat", "label": "Bell wheat seed", "price": 620, "stock": 1, "refill": 1, "trust": 40 }
+  ],
+  "wants": [
+   { "id": "food", "res": "food", "n": 40, "pays": 120, "trust": 6, "label": "Fresh food" },
+   { "id": "med", "res": "medicine", "n": 5, "pays": 150, "trust": 8, "label": "Medicine" },
+   { "id": "parts", "res": "parts", "n": 10, "pays": 130, "trust": 6, "label": "Spare parts" }
+  ]
+ },
+ "crops": {
+  "lantern_kale": { "name": "Lantern kale", "about": "Grows in the dark and lights the bay it’s in. Hydroponics gives an eighth more food.", "food": 0.125 },
+  "bell_wheat": { "name": "Bell wheat", "about": "Rings very quietly when it’s ripe. Hydroponics gives a fifth more food.", "food": 0.2 }
+ },
+ "foes": ["raiders", "wakeful", "pickers"],
+ "words": {
+  "noStation": "Stations stay on their own side of the barrier.",
+  "noVessel": "Only the ship with the Rift Drive can cross the barrier for now.",
+  "noDrive": "The barrier turns ships round. We’d need a Rift Drive to get past it.",
+  "brokenDrive": "We can’t cross the barrier until the Rift Drive is working.",
+  "craft": "Our craft can’t cross the barrier yet.",
+  "atBarrierFirst": "🌊 We’re at the edge of the cluster. The ship is holding here until you give the word.",
+  "atBarrier": "🌊 We’ve reached the barrier. Push through, or read the currents first?",
+  "reading": "{name} is reading the currents. About {hours} hours.",
+  "firstThrough": "🌊 We’re through. Nobody has been out here in a very long time.",
+  "throughOut": "🌊 A clean crossing. We’re in the Shallows.",
+  "throughIn": "🌊 A clean crossing. We’re back inside the cluster.",
+  "foundOne": "There was a piece of {found} in the wreck.",
+  "pickedClean": "no {mat} left to take: it grows back, one every {days} days",
+  "mended": "The quickbone took. The {room} is as good as new.",
+  "planted": "{name} is in the hydroponics beds."
+ }
+}

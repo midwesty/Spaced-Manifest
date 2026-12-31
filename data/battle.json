@@ -909,7 +909,9 @@
     "Tally Ho"
    ],
    "_placeholder": true
-  }
+  },
+    {"id": "wakeful", "special": true, "label": "The Wakeful", "colors": ["#1c2a30", "#7de8e2"], "personality": "cunning", "classes": ["skiff", "jammer", "gunship", "carrier"], "names": ["Still On Watch", "Nobody Home", "Lights Left On", "Last Order", "Unrelieved", "Quiet Bridge"], "_placeholder": true},
+    {"id": "pickers", "special": true, "label": "Bone pickers", "colors": ["#4a4438", "#ffc070"], "personality": "reckless", "classes": ["brute", "frigate", "mender", "gunship"], "names": ["Marrow", "Long Tooth", "Ribcracker", "Finders Keepers", "Old Appetite", "Grist"], "_placeholder": true}
  ],
  "personalities": {
   "reckless": {
@@ -952,8 +954,7 @@
     3,
     5
    ]
-  }
- ],
+  }, {"mul": 1.8, "count": [3, 5]}],
  "openings": [
   {
    "id": "normal",
@@ -1365,7 +1366,7 @@
   "fromTier": 2,
   "resolve": {
    "2": 1,
-   "3": 2
+   "3": 2, "4": 2
   },
   "phases": [
    {

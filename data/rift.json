@@ -139,6 +139,7 @@
   "looked": "We went in and came straight back. Eleven seconds by my count. The clock says we never left. I’d like to look at the readings before we try to stay.",
   "lookedNote": "The first look inside: {n} research. There are places in there, four of them, one behind another.",
   "lookedAgain": "The same four places. The nearest one noticed us this time.",
+  "edge": "The Drive also gets a ship past the edge of the cluster. CAM can make out five stars on the far side.",
   "settling": "CAM can see four places in there, one behind another. The way into the first is still settling, and nobody goes in until it holds still. You can take a look inside whenever you like."
  },
  "drive": {

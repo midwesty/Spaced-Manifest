@@ -478,8 +478,25 @@ def rift_check(pg, name):   # v0.375: the thing at Landfall: fly out, scan it, a
             if pg.locator('#riftjump').count() or pg.evaluate(f'SIM.S.t - {t0}') > 60: errors.append(f'{name}: the {act} scene did not close cleanly')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('#riftcard').textContent)"): errors.append(f'{name}: a hole in the Rift card')
+        shal_check(pg, name)
         pg.evaluate("() => { const S = SIM.S, w = window.RIFTWAS; S.map.here = w[0]; S.map.at = w[1]; S.map.trip = JSON.parse(w[2]); S.econ.treasury = w[3]; S.rift = JSON.parse(w[4]); if (!S.rift) delete S.rift; S.contracts = JSON.parse(w[5]); UI_DEBUG.mission = null; UI_DEBUG.sysSel = null; UI_DEBUG.mapMode = null; UI_DEBUG.renderAll(); }")
     except Exception as ex: errors.append(f'{name}: the Rift: {str(ex)[:300]}')
+
+def shal_check(pg, name):   # v0.377: over the barrier, the choice there, and the places on the far side
+    pg.evaluate("() => { const S = SIM.S; S.shal = undefined; S.map.at = 'landfall_0'; for (const k in S.res) S.res[k] = Math.max(S.res[k], k === 'air' ? 100 : 700); S.fleet.forEach(c => { if (c.status === 'away') c.status = 'docked'; }); if (SIM.recallLeave) SIM.recallLeave(); UI_DEBUG.sysSel = 'out1'; UI_DEBUG.mapMode = 'cluster'; UI_DEBUG.spaceSeg = 'map'; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#setcourse', timeout=8000); pg.wait_for_timeout(900); no_overflow(pg, name, 'the far stars'); pg.screenshot(path=f'{SHOTS}/{name}_87_shallows_map.png')
+    if pg.locator('[data-sysl^="out"]').count() != 5: errors.append(f'{name}: the five far stars are not in the list')
+    pg.click('#setcourse'); pg.wait_for_timeout(300)
+    if not pg.evaluate("!!(SIM.S.map.trip && SIM.S.map.trip.cross)"): return errors.append(f'{name}: no course over the barrier: ' + pg.evaluate("SIM.canTravel('out1')"))
+    pg.evaluate("() => { SIM.shallows.jump('edge'); SIM.advance(20); UI_DEBUG.crossSeen = null; UI_DEBUG.spaceSeg = 'missions'; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#crossbody [data-shal="push"], #crosscard [data-shal="push"]', timeout=8000); pg.screenshot(path=f'{SHOTS}/{name}_88_barrier.png')
+    pg.locator('#crossbody [data-shal="push"]' if pg.locator('#crossbody').count() else '#crosscard [data-shal="push"]').first.click(); pg.wait_for_selector('#riftjump canvas', timeout=12000); pg.evaluate('RIFTJUMP.live.at(4.6)'); pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_89_crossing.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
+    pg.evaluate("() => { const w = SIM.S.map.trip.cross; w.done = false; w.ev = 'lost'; SIM.S.map.trip.held = 'cross'; document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; UI_DEBUG.crossSeen = null; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('[data-shal="pick:search"]', timeout=8000); pg.locator('[data-shal="pick:search"]').first.click(); pg.wait_for_timeout(300)
+    if pg.evaluate("!!SIM.shallows.waiting()"): errors.append(f'{name}: the choice at the barrier did nothing')
+    pg.evaluate("() => { SIM.shallows.jump('folk'); SIM.shallows.jump('mats'); UI_DEBUG.sysSel = null; UI_DEBUG.spaceSeg = 'map'; UI_DEBUG.mapMode = 'follow'; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#shalplace [data-shal="folk"]', timeout=8000); pg.click('#shalplace [data-shal="folk"]'); pg.click('#folkgo'); pg.wait_for_selector('#folkbody [data-shal^="give:"]', timeout=8000); no_overflow(pg, name, 'Holdfast'); pg.screenshot(path=f'{SHOTS}/{name}_90_holdfast.png'); t0 = pg.evaluate('SIM.shallows.trust()'); pg.click('#folkbody [data-shal="give:food"]')
+    if pg.evaluate('SIM.shallows.trust()') <= t0: errors.append(f'{name}: selling food at Holdfast did nothing')
+    pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.teleport('out1'); UI_DEBUG.spaceSeg = 'missions'; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#shalcard', timeout=8000); no_overflow(pg, name, 'the Shallows'); pg.screenshot(path=f'{SHOTS}/{name}_91_shallows.png')
+    if pg.locator('[data-mt="ring_dive"]').count() < 1: errors.append(f'{name}: the Ship Ring has no mission')
+    if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('main').textContent)"): errors.append(f'{name}: a hole in the Shallows screens')
+    pg.evaluate("() => { delete SIM.S.shal; SIM.S.map.visited = SIM.S.map.visited.filter(x => !/^out/.test(x)); UI_DEBUG.mapMode = null; UI_DEBUG.sysSel = null; }")
 
 def away_check(pg, name):   # v0.351, second version v0.359: the away team prototype, start to finish at skip speed; the save must not change
     idle = "() => document.querySelector('#awend') || (UI_DEBUG.awNow && !UI_DEBUG.awNow.st.busy)"

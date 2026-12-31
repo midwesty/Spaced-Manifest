@@ -981,3 +981,11 @@ A station, seed ship or headquarters ship has no fleet link of its own, so `feed
 - **The Rift Drive (v0.376)** is the room `rift_drive`, hidden from the build lists until the plans are read (`RFT.hidden`, `buildWhy`). `mark()` is 0 without a working one and `S.rift.mark` with. `wake()` sets `S.rift.open` (the minute it woke); `awake()` is what everything else asks. `look()` is the jump in and straight back.
 - **The scenes** are `js/riftjump.js` (`RIFTJUMP.play({mode:'wake'|'in'})`); lines in `data/rift.json` (`scenes`). `UI.inBattle` holds the clock while one plays. Without 3D the lines come up as a page. `RIFTJUMP.live.at(t)` freezes one at a second, for pictures.
 - **Testing:** `SIM.rift.jump(stage)`, on Settings → Admin tools, with a copy of the game kept first.
+
+## The barrier and the Shallows (v0.377 on)
+- **Files:** rules `js/shallows.js` (SHALKIT, `SIM.shallows`), screens `js/ui/shallows.js`, words and numbers `data/shallows.json`, looks `RIFTMAP.place` in `js/riftmap.js`, the crossing scene `RIFTJUMP.play({mode:'cross'})`. Tests: `tests/shallows_test.js`, `shal_check` in the browser test.
+- **The far systems are kept apart, in `S.map.outer`.** Everything that already loops over `S.map.systems` (ship names, factions, villages, traffic, rare life) never sees them, so nothing that existed can move or change. `sysOf`, `planetById` and `gidOf` find both. `nearSide(system)` is the list on that system's own side. Made from the galaxy's number on their own dice; each friend's galaxy gets five too (`ensure()`).
+- **`between(a, b)`** counts the barriers between two systems (0, 1, or 2 by way of a friend's portal). `crossWhy` says what stops a ship; `hopExtra` adds 6 hours a barrier to a relay hop. Craft, pods and couriers can't cross yet (`runLeg` gives nothing).
+- **Crossing by flying:** `trip.cross = { k, side, done }`; at share `k` of the way `trip.held = 'cross'` until the captain answers (`go(read)`, `choose(id)`). The first crossing is always clean. `S.cfg.crossing: 'push'` skips the question, never the trouble.
+- **Places** are worlds to fly to, not planets (`<system>_place`), like the Rift. Their missions are contracts with `rift: 'shal'`, always there while the ship is in the system. `stockOf` refills by the clock, nothing to tick.
+- **`S.shal`:** `mats`, `stock`, `met`, `trust`, `sold`, `crops`, `crossed`.

@@ -2292,6 +2292,30 @@
    "_placeholder": true
   },
   {
+   "id": "panel:barrier",
+   "cat": "space",
+   "title": "The barrier",
+   "text": "Flying past the edge of the cluster means crossing the barrier. The ship stops there and waits for you: push through now, or read the currents for a few hours to make trouble less likely. A good pilot, better sensors and a better Drive help too. Relay hops across have no trouble and take 12 hours. Nothing here is on a timer.",
+   "go": { "tab": "missions" },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:shallows",
+   "cat": "space",
+   "title": "The Shallows",
+   "text": "Five stars past the barrier, each with something of its own. Ships and creatures are tougher out here, and everyone aboard takes in a little Hollow exposure each day. Bring home shearglass for the Rift Drive and quickbone for mending rooms, a few pieces at a time; each place grows back slowly. Your freighters, gunships and stations can’t cross yet, but a relay works on either side.",
+   "go": { "tab": "missions" },
+   "_placeholder": true
+  },
+  {
+   "id": "panel:holdfast",
+   "cat": "space",
+   "title": "Holdfast",
+   "text": "The people of Holdfast trade only at their own home. Sell them what they’re short of and they’ll come to trust you: prices get better, and they’ll part with seed that grows in hydroponics.",
+   "go": { "tab": "missions" },
+   "_placeholder": true
+  },
+  {
    "id": "panel:riftjump",
    "cat": "space",
    "title": "The Rift Drive",

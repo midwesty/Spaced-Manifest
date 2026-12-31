@@ -8,7 +8,7 @@ function make(C) {
   const span = days => (days >= 1.5 ? 'about ' + Math.round(days) + ' days' : 'about ' + Math.max(1, Math.round(days * 24)) + ' hours');
   /* one hop between two systems, for a craft. Same system: a few hours. Anywhere else: a jump drive, by relay when there's one at the far end */
   function leg(c, a, b) { if (!a || !b) return null; if (a === b) return { days: X().inSystemHours / 24, fuel: 1, here: true }; if (!C.stats(c).jump) return null; return C.runLeg(c, a, b); }
-  function courier(a, b) { const A = C.sys(a), B = C.sys(b); if (!A || !B) return null; const ly = a === b ? 0 : C.ly(A, B), hop = a !== b && C.relayHop(A, B), days = a === b ? X().inSystemHours / 24 : hop ? C.hopDays(A, B) : Math.max(0.5, ly * X().courier.daysPerLy); return { ly, relay: hop, days: r1(days), price: Math.round(X().courier.base + X().courier.perLy * ly) }; }
+  function courier(a, b) { const A = C.sys(a), B = C.sys(b); if (!A || !B || (C.cross && C.cross(A, B))) return null; const ly = a === b ? 0 : C.ly(A, B), hop = a !== b && C.relayHop(A, B), days = a === b ? X().inSystemHours / 24 : hop ? C.hopDays(A, B) : Math.max(0.5, ly * X().courier.daysPerLy); return { ly, relay: hop, days: r1(days), price: Math.round(X().courier.base + X().courier.perLy * ly) }; }
   const destSys = to => (to === 'ship' ? C.galeSys() : (C.colony(String(to).slice(4)) || {}).sys || null), destName = to => (to === 'ship' ? 'our ship' : (C.colony(String(to).slice(4)) || {}).name || 'a settlement');
   const size = g => (g.kind === 'animals' ? g.n * (g.size || 1) * C.perSize() : g.n), load = gs => (gs || []).reduce((a, g) => a + size(g), 0);
   const able = c => { const v = C.stats(c); return c.built && v.cockpit && v.cargo > 0 && (c.cond == null ? 100 : c.cond) >= 30; };
