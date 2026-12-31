@@ -127,6 +127,15 @@ How to keep it:
 - **He wants the boarding questions settled up front,** so it can be built through without a stop to test in the middle.
 - *Claude's proposed answers, waiting for his:* boarding replaces the automatic loss when a raid beats our defenses; the captain can be hurt but never taken; friends' people come home hurt at worst; places in the turn order are shared out evenly between friends; the four pushes run without a stop, then one test before the Rift.
 
+### Dec 30, 2026, 19:12 (boarding, his answers; still HOLDING)
+- **Most of Claude's nine answers are fine.** Turn order for friends: whatever Claude thinks is best, using what we learned making racing and the Pit fast over the fleet sheet.
+- **Friends' people risk the same as in any fight:** hurt, pulled into space, materials lost. *Replaces:* Claude's "hurt at worst".
+- **Friend team sizes:** two players bring three each, three players bring two each, and it stops at three players for now. Up to six (the fleet limit) goes on the roadmap. *Replaces:* three or four players with two each.
+- **Where friends play together:** a challenge launched together, like fleet ship battles; helping when a fleetmate's ship is attacked or boarded; boarding the ships left after a fleet battle; the Rift later. Same picker, maps and system.
+- **He's torn on people lost in space:** he doesn't want a punishing game, but it's soft, and letting the team handle it must not be a way to dodge the risk.
+- **Settlement raids** could use away teams too (your team or the settlement's own people), on a handful of general settlement maps. He flagged it as possible scope creep, maybe later.
+- He asked how players make Flash Doses, and for a list of every chance to board or be boarded.
+
 ### Dec 30, 2026, 18:10 (LOCKED IN: first version of the next batch; still HOLDING while Mat tests)
 - **Seed ships:** founding a colony never costs the ship, even if everyone goes down (it waits in orbit for a crew); it can ride alongside again after founding; it needs the exterior relay array to be a relay point, and so do flying headquarters ships; stations stay automatic; a permanent relay can be built where a parked ship is the only relay point; Break up stays, with wording that lists what you get and lose. Turning a ship into an advanced settlement is on the roadmap.
 - **No free array for ships already parked.** *Why:* the only seed ship in the game is Mat's, and he'll mount one himself. *Replaced:* Claude's suggestion to grant it.
