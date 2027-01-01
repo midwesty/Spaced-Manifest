@@ -2,7 +2,7 @@
    a call for help when raiders are aboard, and boarding a ship together after a fleet battle. Who writes the next move is worked out in js/mpaway.js;
    the fight screen, the Ready Room and the rules are the usual ones. */
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
-import { D, HOME, S, UI, announce, closeSheet, esc, fleetLive, focusSel, mpMail, mpMe, mpPoke, openSheet, otherShips, renderAll, save, tip, toast } from '../ui.js';
+import { D, FST, HOME, S, UI, announce, closeSheet, esc, fleetLive, focusSel, mpMail, mpMe, mpPoke, openSheet, otherShips, renderAll, save, tip, toast } from '../ui.js';
 import { awayFight, awayFigure } from './away.js';
 import { brdRun } from './boarding.js';
 import { openReady } from './readyroom.js';
@@ -55,9 +55,9 @@ function awfFix(X) { for (const u of X.B.units) if (u.side === 'crew' && X.role 
 function awfLaunch() {
   const X = UI.aw; if (!X || !X.B || UI.inBattle && !UI.ready) return; if (UI.ready) { try { UI.ready.leave(() => {}, true); } catch (e) {} } closeSheet(true); const B0 = awfK(), host = X.role === 'host', B = X.B, me = X.me.id, own = B.owners || [me], ourIds = () => X.B.units.filter(u => u.owner === me).map(u => u.id.slice(me.length + 2)); X.keepB = true; X.plan = { at: {}, do: [] };
   const fix = () => { awfFix(X); const n = B0.now(); if (n) n.cmds = X.B.cmds; }; fix(); B0.friendJoin(X.cfg, { guest: X.cfg.kind === 'boarded' && !host, host, team: ourIds(), players: own.length, su: X.su }, X.B); tip('panel:awayturns');
-  AUDIO.play('klaxon'); announce('It’s starting.'); const col = f => AWC[Math.max(0, own.indexOf(f))], nm = f => (f === me ? 'You' : (X.su.ownerNames[f] || 'a friend').replace(/^t/, 'T'));
+  const trip0 = FST.tripN || 0; AUDIO.play('klaxon'); announce('It’s starting.'); const col = f => AWC[Math.max(0, own.indexOf(f))], nm = f => (f === me ? 'You' : (X.su.ownerNames[f] || 'a friend').replace(/^t/, 'T'));
   brdRun(close => awayFight(X.B, { where: awfWhat(X.cfg).replace(/^./, q => q.toUpperCase()), 
-    mp: { X, me, host, color: col, name: nm, timer: +X.cfg.timer || 0, poke: mpPoke, fix, gone: () => MPA.hostGone(X), stepIn: (f, v) => { X.stepIn = X.stepIn || {}; X.stepIn[f] = v; } },
+    mp: { X, me, host, color: col, name: nm, timer: +X.cfg.timer || 0, poke: mpPoke, fix, gone: () => MPA.hostGone(X), trips: () => (FST.trips || []).slice(-Math.max(0, (FST.tripN || 0) - trip0)), stepIn: (f, v) => { X.stepIn = X.stepIn || {}; X.stepIn[f] = v; } },
     real: { settle: B2 => { const r = B0.settle(B2, B2.shared ? 'shared' : 'you'); return r; }, finish: B2 => { B2.shared = true; if (!B2.over) awfLeave(); B0.finishIt(B2); }, save: now => { if (now) save().catch(() => {}); } },
     closed: () => close(() => { const X2 = UI.aw; if (X2) { UI.aw = null; mpPoke(); } renderAll(); }) })); save().catch(() => {}); }
 /* ---------- Space → Missions ---------- */

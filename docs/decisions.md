@@ -69,6 +69,9 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 21:38 (GO: the four pushes, then stop for him and his partner to test)
+- v0.381 friends, clearer; v0.382 rescues and rewards; v0.383 TV and names; v0.384 screen space (tray A). Nothing in them changes what the games send each other, or the hub.
+
 ### Dec 31, 2026, 21:35 (tray A; fleet sheet speed comes out of these pushes; still HOLDING for the go)
 - **Tray A, two rows:** his pick. Reward and tray risks don't worry him.
 - **Anything about fleet sheet speed waits for its own series,** with proper tests to find what works best. *Why:* no tweaking here and there that makes things more convoluted. *Replaces:* push 1's "whoever just played runs the raiders" and all of push 2 (lighter check-ins).

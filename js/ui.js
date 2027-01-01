@@ -35,7 +35,7 @@ import { teamPickHTML, teamsHTML, tempBadge, wireTeamPick } from './ui/teams.js'
 import { mutAttention, perkText, viewMutations } from './ui/trials.js';
 import { marksLine } from './ui/wardrobe.js';
 import { guardRowsHTML, initWards, kidsCardHTML, wardItems, wireKids } from './ui/wards.js';
-export { $, B, CR, D, HOME, MINI, MV, PTV, S, SIM_sys, UI, announce, applySettings, atHelm, bar, closeSheet, consequences, costText, craftLine, craftStatus, creatureSVG, deckName, dutyLabel, engineFor, esc, favBtn, fitMark, fleetLive, fleetSendGift, focusSel, goTo, herdLabel, hopAndGo, isWide, keyOf, legTime, linkNames, liveUi, mainMenu, miniRender, mpCallMs, mpClock, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openBattlePrep, openGameMenu, openMarket, openMusic, openPerson, openSheet, openStaffPicker, openVault, openVenue, openVoiceRec, otherShips, personCols, pic, pickOneButton, pkReg, ptvPause, renderAll, renderGame, renderMain, roleBadges, roomPresence, save, saveSettings, setSides, shipName, stateText, stationData, stationList, tip, toast, traitsHTML, tvUi, walkRooms, walkTo, whoBtn, withAshore, withStation };
+export { $, B, CR, D, FST, HOME, MINI, MV, PTV, S, SIM_sys, UI, announce, applySettings, atHelm, bar, closeSheet, consequences, costText, craftLine, craftStatus, creatureSVG, deckName, dutyLabel, engineFor, esc, favBtn, fitMark, fleetLive, fleetSendGift, focusSel, goTo, herdLabel, hopAndGo, isWide, keyOf, legTime, linkNames, liveUi, mainMenu, miniRender, mpCallMs, mpClock, mpLeave, mpMail, mpMe, mpPoke, nameFor, nowText, openBattlePrep, openGameMenu, openMarket, openMusic, openPerson, openSheet, openStaffPicker, openVault, openVenue, openVoiceRec, otherShips, personCols, pic, pickOneButton, pkReg, ptvPause, renderAll, renderGame, renderMain, roleBadges, roomPresence, save, saveSettings, setSides, shipName, stateText, stationData, stationList, tip, toast, traitsHTML, tvUi, walkRooms, walkTo, whoBtn, withAshore, withStation };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), live = $('#live');
@@ -5530,7 +5530,7 @@ async function fleetSync() {
   if (galeNew) body.gale = JSON.stringify(Object.assign({}, galeNew, { ship: HOME.S.shipName }));
   let snapK = null; if (!inMatch()) try { snapK = HOME.snapKey(); if (snapK !== F.snapKey || Date.now() - (FST.snapAt || 0) > 300000) { const sn = JSON.stringify(HOME.shipSnapshot()); if (sn.length <= 135000) body.snap = sn; } } catch (e) { console.warn('ship plans:', e); }
   try {
-    const t0 = Date.now(), r = await FLEET.call(fleetCfg(), body); mpClockSet(t0, Date.now(), r && r.now);
+    const t0 = Date.now(), r = await FLEET.call(fleetCfg(), body); FST.tripN = (FST.tripN || 0) + 1; FST.trips = (FST.trips || []).concat([Date.now() - t0]).slice(-200); mpClockSet(t0, Date.now(), r && r.now);
     if (HOME.S.fh !== F) return;   // a different game was loaded meanwhile
     if (!r.ok) {
       if (r.code === 'removed' || r.code === 'member') { HOME.fleetLeave(); toast(r.code === 'removed' ? 'The fleet host removed this ship from the fleet.' : 'This ship is no longer in that fleet. Join again from Space → Comms.', 7000); fleetRefresh(true); return; }

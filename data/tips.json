@@ -1303,7 +1303,7 @@
    "id": "panel:awayturns",
    "cat": "fleet",
    "title": "Taking turns with friends",
-   "text": "It plays just like it does on your own. Our side's places in the turn order are shared evenly, and each shows whose it is. In yours, do as much as you like: move, act, move again. While you wait you can use small moves, look around and check cards and odds. A small move you make while someone else is playing goes in as soon as their move is done. If someone drops out, the game plays their people until they're back."
+   "text": "It plays just like it does on your own. Our side's places in the turn order are shared evenly, and each shows whose it is. In yours, do as much as you like: move, act, move again. While you wait you can use small moves, look around and check cards and odds. A small move you make while someone else is playing shows as sent, and goes in as soon as their move is done. Raiders go on their own: if you're the host, Wait for me stops before each one. The bar at the bottom pulses while it's someone else's go and turns gold when it's yours. The small number beside it is how long the last check-in took. If someone drops out, the game plays their people until they're back."
   },
   {
    "id": "panel:awayreal",
@@ -2349,7 +2349,7 @@
    "id": "panel:away",
    "cat": "battle",
    "title": "Away teams (prototype)",
-   "text": "A fight on foot, on a real deck. The row across the top is the turn order: raiders have fixed places, and you pick which of us fills each of ours. Whoever goes gets movement and one action, in any order. Small moves are separate and can be used any time, even just before a raider goes. With three or fewer of ours standing, everyone gets two a round. Blue squares are where you can walk; pale ones need a Sprint. Cover works from one side only. Hover over a move for what it does, or press What do these do? to read them all. Terminals glow: an engineer who takes one can run the doors, lights, air, gravity and guns around it. Tap anyone in the turn order to see them and their card. The camera leans in for big moments; Show me now skips ahead, and Settings turns the action shots off. Try it from Menu, Prototypes. Nothing here touches your save.",
+   "text": "A fight on foot, on a real deck. The row across the top is the turn order: raiders have fixed places, and you pick which of us fills each of ours. Whoever goes gets movement and one action, in any order. Small moves are separate and can be used any time, even just before a raider goes. With three or fewer of ours standing, everyone gets two a round. Blue squares are where you can walk; pale ones need a Sprint. Cover works from one side only. Hover over a move for what it does, or press What do these do? to read them all. Terminals glow: an engineer who takes one can run the doors, lights, air, gravity and guns around it. Tap anyone in the turn order to see them and their card. The camera leans in for big moments; Skip skips ahead, and Settings turns the action shots off. Try it from Menu, Prototypes. Nothing here touches your save.",
    "_placeholder": true
   },
   {

@@ -39,7 +39,7 @@ with sync_playwright() as p:
                 if s == 'wait':
                     if not waited and shots: x.screenshot(path=os.path.join(SHOTS, 'awf_wait.png'))
                     waited = True
-                    if not asked and x is C: asked = x.evaluate("""() => { const A = UI_DEBUG.awNow, u = A.B.units.find(u => u.owner === UI_DEBUG.aw.me.id && AWAY.isUp(u) && u.small > 0 && !AWAY.can(A.B, u.id, 'clip')); if (!u) return false; A.st.sel = u.id; A.give('clip', {}); return UI_DEBUG.aw.asks.length > 0; }""")
+                    if not asked and x is C: asked = x.evaluate("""() => { const A = UI_DEBUG.awNow, u = A.B.units.find(u => u.owner === UI_DEBUG.aw.me.id && AWAY.isUp(u) && u.small > 0 && !AWAY.can(A.B, u.id, 'clip')); if (!u) return false; A.st.sel = u.id; A.give('clip', {}); const n = UI_DEBUG.aw.asks.length; A.give('clip', {}); return UI_DEBUG.aw.asks.length === n && n > 0 && A.st.sent.length === 1 && !!document.querySelector('.awb.sent'); }""")
                 elif s in ('mine', 'carry'):
                     seen += 1
                     if shots and s == 'mine' and seen < 4: x.wait_for_timeout(600); x.screenshot(path=os.path.join(SHOTS, f'awf_mine{seen}.png'))
@@ -47,9 +47,10 @@ with sync_playwright() as p:
             A.wait_for_timeout(150)
         if not all(x.locator('#awend').count() for x in P): errors.append(f'{name}: never finished: ' + str([x.evaluate("(() => { const A = UI_DEBUG.awNow, X = UI_DEBUG.aw; return A && X ? [A.B.phase, A.B.turn, A.st.busy, A.st.pumping, A.B.cmds.length, (X.L || []).length, MPA.pen(X)] : 'none'; })()") for x in P])); return
         r = [x.evaluate("(() => { const B = UI_DEBUG.awNow.B; return JSON.stringify([B.over, B.rng, B.units.map(u => [u.id, u.hp, u.at, u.out])]); })()") for x in P]
+        if 'sheet trips' not in A.inner_text('.awend'): errors.append(f'{name}: the last page does not say how long the sheet took')
         if r[0] != r[1]: errors.append(f'{name}: the two screens saw different fights')
         if not waited: errors.append(f'{name}: nobody ever waited')
-        if not asked: errors.append(f'{name}: no small move was asked for out of turn')
+        if not asked: errors.append(f'{name}: no small move was asked for out of turn, or it did not show as sent once')
         if shots: A.wait_for_timeout(800); A.screenshot(path=os.path.join(SHOTS, 'awf_end.png')); C.screenshot(path=os.path.join(SHOTS, 'awf_end2.png'))
         print(f'  {name}: ' + A.inner_text('#awend') + f', {round(time.time() - t0)}s, {len(r[0])} characters the same on both')
         for x in P: x.evaluate("document.querySelector('#awclose').click()"); x.wait_for_timeout(500)

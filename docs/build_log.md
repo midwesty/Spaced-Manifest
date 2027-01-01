@@ -1,5 +1,12 @@
 # Build log
 
+## v0.381.0 — Fighting beside friends, clearer (Dec 31, 2026)
+- **With friends, raiders go by themselves.** The host no longer has to press Carry on. If you'd like the chance to use a small move first, press **Wait for me**, and it stops before each raider.
+- **Small moves show they've been sent.** Use one while someone else is playing and the button changes to "Sent: goes in after this move". It can't be pressed twice, and if it can't happen you get it back with the reason.
+- **Whose go it is, at a glance.** A bar over the buttons moves while it's someone else's go, and turns gold when it's yours. Calm mode uses steady colors.
+- **Action shots always let go.** If a room blew out at the very end of a turn, the camera could hold that view until you pressed a button. Now it moves on by itself. That button is now called **Skip**.
+- **How long the sheet takes.** A small number beside "Waiting for…" shows the last check-in, and the last page of the fight shows the typical and longest.
+
 ## v0.380.0 — The Choir: pick, hear, and two endings (Dec 31, 2026)
 - **The Choir has a beginning and an ending.** Your team walks in while the pillars light up one by one. Win, and each note rises into a beam of light and the six of them make a chord. Lose, and the Rift throws everyone out. Show me now skips any of it, and calm mode leaves it out.
 - **Pick your team with the normal people picker:** pictures, skills and full cards. It starts with people who have keen ears, and Show everyone is right beside it.

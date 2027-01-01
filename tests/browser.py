@@ -555,6 +555,8 @@ def away_check(pg, name):   # v0.351, second version v0.359: the away team proto
             if not pg.locator('#awpick.on').count(): errors.append(f'{name}: nothing says a place still has to be picked')
             pg.locator('.awopts [data-pc]').first.click(); pg.wait_for_function(idle, timeout=20000)
             if pg.evaluate("(() => { const A = UI_DEBUG.awNow, u = A.B.units.find(u => u.id === A.st.sel); return u.at; })()") == at: errors.append(f'{name}: moving did not move anyone')
+            pg.evaluate("(async () => { const A = UI_DEBUG.awNow, P = A.V.play; window.letGo = 0; A.V.play = async (e, sp, hit) => { hit(); A.caption('The room blows out', ''); }; A.st.speed = 2; await A.replay([{ t: 'guard' }]); A.V.play = P; A.st.speed = 0; window.letGo = document.querySelector('#away').classList.contains('shooting') ? 2 : 1; })()"); pg.wait_for_function('() => window.letGo', timeout=20000)
+            if pg.evaluate('window.letGo') != 1: errors.append(f'{name}: an action shot at the end of a turn never lets go')   # v0.381
             if pg.locator('#awback2').count():
                 pg.click('#awback2'); pg.wait_for_timeout(200)
                 if pg.evaluate("(() => { const A = UI_DEBUG.awNow; return A.B.units.find(u => u.id === A.st.sel).at; })()") != at: errors.append(f'{name}: take back did not put them back')
