@@ -69,6 +69,14 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, evening (my calls while building the GO; Mat can change any of them)
+- **Blocking:** wrecks block what they look like they block, measured the way the picture is drawn, about one line of fire in eight. They used to sit so far apart that nothing was ever in the way.
+- **The reactor takes two more rounds** after it's restarted. Without the wait, rushing it was as quick as before.
+- **Losing pocket 1:** Cozy keeps the hunt won; Standard and Hard start the pocket again. Nobody is ever captured, lost or killed inside the Rift, at any difficulty.
+- **Pays:** 40 parts, 60 metals, 80 research, 4 Shearglass. Mark II is one pocket and 6 Shearglass, so two still have to come from the Shallows.
+- **"Look inside" is gone,** replaced by going in, as agreed.
+- **CAM's first line is "Eleven ships",** not nine, because there are eleven wrecks now.
+
 ### Jan 1, 2027, 17:06 (GO: the hunt, on foot, pocket 1 in the real game)
 - **GO,** in order, one push each, live as each passes ("keep the pipeline full and moving. Testing smartly but thoroughly"): **v0.389** the hunt (thrown wrecks, more wrecks that block shots, two firing at once on Hard, fairer matching, every neighbor in ramming range); **v0.390** on foot (Steady aim / Clip on button A and red Cancel in every on-foot fight, the Keepers' reactor step, doubles that attack by themselves); **v0.391** pocket 1 in the real game (Ready Room, cutaways, rewards, injuries, four lights, mission card, story lines). Then **STOP** for him to test. Pockets 2, 3 and 4 in one series after that.
 - **Thrown wrecks as scoped at 16:30:** aimed at a spot and shown a turn ahead; a thrown wreck always breaks up; one bump at most; a shove only into a free spot, otherwise nobody moves and both are hurt; the long wreck can't be thrown or hurt by it; about 12 wrecks at most, a few more drift in; a throw every other turn at most; on Hard one system is out for a turn.

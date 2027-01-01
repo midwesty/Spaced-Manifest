@@ -411,7 +411,7 @@ def wardrobe_check(pg, name):   # v0.358: dress an alien from the wardrobe, undo
         pg.evaluate("() => { const p = SIM.awake().find(p => !p.isCaptain && !p.robot && SIM.ageOf(p) >= 18), keep = JSON.stringify([p.species || null, p.look || null]); window.__wd = { p, keep }; p.species = 'lumari'; delete p.look; const b = document.createElement('button'); b.id = 'wdopen'; b.dataset.lookedit = p.id; document.body.appendChild(b); b.click(); }")
         pg.wait_for_selector('[data-wslot="torso"]', timeout=8000); pg.click('[data-wpick="lab_coat"]'); pg.click('[data-wslot="head"]'); pg.click('[data-wpick="party_hat"]'); pg.click('[data-wcol="#6f9a44"]'); pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_83_wardrobe.png')
         pg.click('[data-lundo]'); pg.click('#lesave'); pg.wait_for_timeout(300)
-        got = pg.evaluate("[__wd.p.look.wear.torso, __wd.p.look.wear.head, __wd.p.look.wear.c.head || '', SIM.outfitOf(__wd.p).look.alien.wear.torso[0]].join()")
+        pg.evaluate("__wd.p.act = null"); got = pg.evaluate("[__wd.p.look.wear.torso, __wd.p.look.wear.head, __wd.p.look.wear.c.head || '', SIM.outfitOf(__wd.p).look.alien.wear.torso[0]].join()")
         if got != 'lab_coat,party_hat,,lab_coat': errors.append(f'{name}: the wardrobe saved {got}')
         pg.evaluate("() => { const [s, l] = JSON.parse(__wd.keep), p = __wd.p; if (s) p.species = s; else delete p.species; if (l) p.look = l; else delete p.look; document.querySelector('#wdopen').remove(); UI_DEBUG.renderAll(); }")
     except Exception as e: errors.append(f'{name}: the wardrobe broke: {str(e)[:300]}')
@@ -516,16 +516,37 @@ def rift_check(pg, name):   # v0.375: the thing at Landfall: fly out, scan it, a
                 pg.evaluate("() => { SIM.S.econ.treasury = 99999; UI_DEBUG.renderAll(); }"); pg.click('#riftcard [data-rift="buy"]'); pg.wait_for_timeout(300)
                 if pg.evaluate('SIM.S.rift.at') != 'read': errors.append(f'{name}: the circuitry could not be bought')
         pg.evaluate("() => { SIM.rift.jump('built'); const S = SIM.S; S.res.fuel = Math.max(S.res.fuel, 60); S.missions = S.missions.filter(m => m.done); S.map.here = 'landfall'; S.map.at = 'landfall_rift'; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#riftcard [data-rift="wake"]', timeout=8000)
-        for act, at in (('wake', 7.4), ('look', 5.5)):   # v0.376: waking it, and the jump
+        for act, at in (('wake', 7.4),):   # v0.376: waking it, and the jump
             pg.click(f'#riftcard [data-rift="{act}"]'); pg.wait_for_selector('#riftjump canvas', timeout=12000); t0 = pg.evaluate('SIM.S.t'); pg.evaluate(f'RIFTJUMP.live.at({at})'); pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_86_{act}.png')
             if not pg.evaluate("document.querySelector('.rjt').textContent.length > 5"): errors.append(f'{name}: the {act} scene has no words')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
             if pg.locator('#riftjump').count() or pg.evaluate(f'SIM.S.t - {t0}') > 60: errors.append(f'{name}: the {act} scene did not close cleanly')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('#riftcard').textContent)"): errors.append(f'{name}: a hole in the Rift card')
-        shal_check(pg, name)
+        run_check(pg, name); shal_check(pg, name)
         pg.evaluate("() => { const S = SIM.S, w = window.RIFTWAS; S.map.here = w[0]; S.map.at = w[1]; S.map.trip = JSON.parse(w[2]); S.econ.treasury = w[3]; S.rift = JSON.parse(w[4]); if (!S.rift) delete S.rift; S.contracts = JSON.parse(w[5]); UI_DEBUG.mission = null; UI_DEBUG.sysSel = null; UI_DEBUG.mapMode = null; UI_DEBUG.renderAll(); }")
     except Exception as ex: errors.append(f'{name}: the Rift: {str(ex)[:300]}')
+
+def run_check(pg, name):   # v0.391: pocket 1 for real: the four places on the card, going in, the hunt with our own ship, alongside, the Ready Room, the Keepers, and home with the log
+    def scene(tag, at):
+        pg.wait_for_selector('#riftjump canvas', timeout=15000); pg.evaluate(f'RIFTJUMP.live.at({at})'); pg.wait_for_timeout(900); pg.screenshot(path=f'{SHOTS}/{name}_98_{tag}.png')
+        if not pg.evaluate("document.querySelector('.rjt').textContent.length > 5"): errors.append(f'{name}: the {tag} film has no words')
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
+    keep = pg.evaluate("() => { window.NO_COMMAND = false; const S = SIM.S; window.RUNWAS = JSON.stringify([S.rooms.map(r => r.cond), S.res, S.mag || null, S.order.map(i => [S.people[i].health, S.people[i].injured, S.people[i].state, S.people[i].duty]), S.battles || null, S.brd || null, S.shal || null]); SIM.riftRun.jump('p1'); SIM.boarding.setLevel('cozy'); S.cfg.switches.boarding = true; S.brd = null; let n = SIM.boarding.fit().length; for (const i of S.order) { const p = S.people[i]; if (n >= 7) break; if (p.state === 'asleep' || p.injured) { p.state = 'active'; p.injured = false; p.health = 90; p.duty = null; n = SIM.boarding.fit().length; } } UI_DEBUG.tab = 'missions'; UI_DEBUG.spaceSeg = 'missions'; UI_DEBUG.renderAll(); return SIM.riftRun.enterWhy(); }")
+    if keep: errors.append(f'{name}: the first pocket will not open: {keep}'); return
+    pg.wait_for_selector('#riftcard .riftrow.four li.now', timeout=8000); pg.evaluate("document.querySelector('#riftcard').scrollIntoView()"); pg.wait_for_timeout(300); pg.screenshot(path=f'{SHOTS}/{name}_98_four.png'); no_overflow(pg, name, 'the four places'); t0 = pg.evaluate('SIM.S.t'); pg.click('#riftcard [data-rift="go"]'); scene('enter', 6)
+    ready = "!!UI_DEBUG.huntNow && UI_DEBUG.huntNow.B.waiting === 'gale' && !!document.querySelector('#battle [data-bo]')"; pg.wait_for_selector('#battle .bcanvas', timeout=15000); pg.evaluate("document.querySelector('#battle').dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }))"); pg.wait_for_function(ready, timeout=40000); pg.evaluate("document.querySelector('#battle [data-bspd=\"0\"]')?.click()")
+    pg.evaluate("(() => { const H = UI_DEBUG.huntNow, x = H.B.x; x.hp = 1; x.last = true; const n = H.B.ships.find(s => s.id === x.need); HUNT.bot(H.B); H.pump(); })()"); pg.wait_for_selector('#battle .bsum [data-hn="on"]', timeout=40000); pg.wait_for_timeout(700); pg.screenshot(path=f'{SHOTS}/{name}_98_hunted.png'); pg.click('#battle [data-hn="on"]'); scene('dock', 5.5)
+    pg.wait_for_selector('#brdgo', timeout=10000); pg.screenshot(path=f'{SHOTS}/{name}_98_ask.png'); pg.click('#brdgo'); pg.wait_for_selector('#ready #awstart', timeout=15000); pg.wait_for_timeout(900); pg.screenshot(path=f'{SHOTS}/{name}_98_ready.png'); pg.click('#awstart'); pg.wait_for_selector('#away #awgo', timeout=20000); pg.wait_for_timeout(900)
+    if not pg.evaluate("UI_DEBUG.awNow.B.units.some(u => u.keeper) && !!UI_DEBUG.awNow.B.goal.lock"): errors.append(f'{name}: aboard the long wreck there are no Keepers, or the heart is open already')
+    pg.evaluate("UI_DEBUG.awNow.st.speed = 0"); pg.click('#awgo'); pg.wait_for_function("document.querySelector('#awend') || !UI_DEBUG.awNow.st.busy", timeout=40000)
+    pg.evaluate("(() => { const B = UI_DEBUG.awNow.B; for (const u of B.units) if (u.keeper && !u.out) { u.hp = 1; u.apart = true; u.out = 'down'; } })()"); pg.click('[data-quit]'); pg.wait_for_selector('#awteamdo', timeout=8000); pg.click('#awteamdo'); pg.wait_for_selector('#awend', timeout=60000); pg.wait_for_timeout(500); pg.screenshot(path=f'{SHOTS}/{name}_98_end.png'); won = pg.evaluate('SIM.S.rift.go.clear')
+    if won != 1: errors.append(f'{name}: the pocket did not go quiet: {pg.inner_text("#awend")}')
+    pg.click('#awclose'); scene('out', 8.5); pg.wait_for_selector('#rlok', timeout=10000); pg.screenshot(path=f'{SHOTS}/{name}_98_log.png'); pg.click('#rlcard'); pg.wait_for_selector('#riftcard .riftrow.four li.got', timeout=8000); pg.wait_for_timeout(300); pg.screenshot(path=f'{SHOTS}/{name}_98_after.png')
+    if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('#riftcard').textContent)"): errors.append(f'{name}: a hole in the four places')
+    if pg.evaluate('SIM.S.t') - t0 > 60: errors.append(f'{name}: time passed inside the Rift')
+    pg.evaluate("() => { SIM.riftRun.jump('p1k'); SIM.S.rift.go.show = 'back'; UI_DEBUG.renderAll(); }"); scene('back', 3.5); pg.wait_for_timeout(300)
+    pg.evaluate("() => { window.NO_COMMAND = true; const S = SIM.S, w = JSON.parse(window.RUNWAS); S.rooms.forEach((r, i) => { r.cond = w[0][i]; }); S.res = w[1]; if (w[2]) S.mag = w[2]; S.order.forEach((id, i) => { if (!w[3][i]) return; [S.people[id].health, S.people[id].injured, S.people[id].state, S.people[id].duty] = w[3][i]; }); S.battles = w[4]; S.brd = w[5]; if (w[6]) S.shal = w[6]; else delete S.shal; SIM.rift.jump('open'); UI_DEBUG.renderAll(); }")
 
 def shal_check(pg, name):   # v0.377: over the barrier, the choice there, and the places on the far side
     pg.evaluate("() => { const S = SIM.S; S.shal = undefined; S.map.at = 'landfall_0'; for (const k in S.res) S.res[k] = Math.max(S.res[k], k === 'air' ? 100 : 700); S.fleet.forEach(c => { if (c.status === 'away') c.status = 'docked'; }); if (SIM.recallLeave) SIM.recallLeave(); UI_DEBUG.sysSel = 'out1'; UI_DEBUG.mapMode = 'cluster'; UI_DEBUG.spaceSeg = 'map'; UI_DEBUG.renderAll(); }"); pg.wait_for_selector('#setcourse', timeout=8000); pg.wait_for_timeout(900); no_overflow(pg, name, 'the far stars'); pg.screenshot(path=f'{SHOTS}/{name}_87_shallows_map.png')
@@ -601,7 +622,9 @@ def threshold_check(pg, name):   # v0.386: the Threshold: move, shoot, listen, t
 def pair_check(pg, name):   # v0.390: Steady aim as an on/off button beside Shoot: the chances rise, nothing is spent until the shot, and then both are
     ok = pg.evaluate("(() => { const L = AWAYVIEW.now, B = L.B, W = AWAY, u = B.units.find(x => x.side === 'us' && W.isUp(x) && !x.done && !x.turn && !x.grip && !x.carry && !W.openWhy(B, x)); if (!u) return 'nobody free'; const f = B.units.find(v => v.side === 'them' && !v.out), n = W.near(B, u.at, 5).filter(i => !W.who(B, i) && W.line(B, u.at, i) && W.dist(B, u.at, i) > 2); if (!n.length) return 'no room'; f.at = n[0]; u.small = 1; u.steady = false; if (L.V) L.V.settle(true); L.st.pick = null; L.st.sel = u.id; L.draw(); window.PAIR = { u: u.id, f: f.id }; return ''; })()")
     if ok: print('   pair:', name, ok); return
-    pg.evaluate("document.querySelector('#awpanels [data-aw=shoot]').click()"); pg.wait_for_selector('button[data-awsm]', timeout=5000); num = "(() => +/(\\d+)%/.exec(document.querySelector('[data-pu=\"' + PAIR.f + '\"]').textContent)[1])()"; a = pg.evaluate(num); h0 = pg.evaluate("document.querySelector('#awpanels').offsetHeight"); pg.screenshot(path=f'{SHOTS}/{name}_95_pair_off.png'); pg.click('button[data-awsm]'); pg.wait_for_timeout(200); b = pg.evaluate(num); pg.screenshot(path=f'{SHOTS}/{name}_95_pair_on.png')
+    pg.evaluate("document.querySelector('#awpanels [data-aw=shoot]').click()"); pg.wait_for_selector('button[data-awsm]', timeout=5000); num = "(() => +/(\\d+)%/.exec(document.querySelector('[data-pu=\"' + PAIR.f + '\"]').textContent)[1])()"; a = pg.evaluate(num); h0 = pg.evaluate("document.querySelector('#awpanels').offsetHeight"); pg.wait_for_timeout(500); pg.screenshot(path=f'{SHOTS}/{name}_95_pair_off.png')
+    if not pg.evaluate("(() => { const b = document.querySelector('button[data-awsm]').getBoundingClientRect(), e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!(e && e.closest('[data-awsm]')); })()"): errors.append(f'{name}: the Steady aim button is out of sight')
+    pg.click('button[data-awsm]'); pg.wait_for_timeout(200); b = pg.evaluate(num); pg.screenshot(path=f'{SHOTS}/{name}_95_pair_on.png')
     if b <= a and a < 95: errors.append(f'{name}: Steady aim does not raise the chance shown: {a} to {b}')
     if pg.evaluate("document.querySelector('#awpanels').offsetHeight") > h0 + 4: errors.append(f'{name}: the panel grows when Steady aim is on')
     if pg.evaluate("AWAYVIEW.now.B.units.find(x => x.id === PAIR.u).small") != 1: errors.append(f'{name}: the small move was spent before the shot')
@@ -612,7 +635,7 @@ def wreck_check(pg, name):   # v0.388: aboard the wreck: Keepers on the board, a
     try:
         before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])"); pocket_away(pg, name, 'wreck', ['level:standard', 'level:cozy', 'dark:on', 'dark:off'], 5)
         q = pg.evaluate("(() => { const B = AWAYVIEW.now.B; return { k: B.units.filter(u => u.keeper).length, imgs: document.querySelectorAll('#awrow img, #awrow svg').length, t: document.querySelector('#awgoal').textContent }; })()")
-        if 'eactor' not in q['t']: errors.append(f'{name}: the wreck does not say the reactor comes first')
+        if 'eactor' not in q['t'] and not pg.evaluate('!!AWAYVIEW.now.B.x.lit'): errors.append(f'{name}: the wreck does not say the reactor comes first')
         pair_check(pg, name)
         if q['k'] < 3 or 'log' not in q['t'].lower() and 'heart' not in q['t'].lower(): errors.append(f'{name}: the wreck is set up wrong: {q}')
         pg.evaluate("(() => { const L = AWAYVIEW.now, B = L.B, d = B.units.find(u => u.keeper === 'hauler'); L.st.card = d.id; L.draw(); if (L.V) L.V.seat(d.at, 13); })()"); pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_95_wreck_keeper.png'); pocket_end(pg, name, 'wreck')

@@ -9,7 +9,7 @@ function make(C) {
   const say = (k, o, tone) => { const t = K().words[k]; if (t) C.log(fill(t, o), tone || 'cam'); };
   /* ---------- the Rift as a place: it sits past Landfall's last world, and the ship can fly to it like one ---------- */
   const PID = 'landfall_rift', isRift = id => id === PID;
-  function world(sys) { return K() && C.S.cfg.switches.riftSigns !== false && sys === K().asleep.system ? { id: PID, name: awake() ? K().world.awake : K().world.name, biome: 'airless', size: 'large', gravity: 'low', atmosphere: 'none', scan: peek().at ? 1 : 0, note: '', rift: true, awake: awake() } : null; }
+  function world(sys) { return K() && C.S.cfg.switches.riftSigns !== false && sys === K().asleep.system ? { id: PID, name: awake() ? K().world.awake : K().world.name, biome: 'airless', size: 'large', gravity: 'low', atmosphere: 'none', scan: peek().at ? 1 : 0, note: '', rift: true, awake: awake(), clear: (peek().go || {}).clear || 0 } : null; }
   const awake = () => !!peek().open, atRift = () => !!C.S.map && !C.S.map.trip && !C.S.map.hop && C.S.map.at === PID;
   /* ---------- scanning it ---------- */
   const scanHours = () => Math.round(clamp(K().scan.hours[1] - C.sensors() * K().scan.perSensor, K().scan.hours[0], K().scan.hours[1]) * 10) / 10;
@@ -66,7 +66,7 @@ function make(C) {
   /* ---------- for testing: jump to any point in the story ---------- */
   const STAGES = [['asleep', 'Asleep'], ['heard', 'Scanned'], ['r0', 'Find the power cell'], ['r1', 'Find the circuitry'], ['r2', 'Find the keystone'], ['plans', 'All three read'], ['built', 'Drive built'], ['open', 'The Rift is open']];
   function jump(id) { if (id === 'built' || id === 'open') { jump('plans'); const s = C.S.rift; s.testDrive = !C.S.rooms.some(r => r.type === ROOM && r.built); s.mark = 1; if (id === 'open') s.open = C.S.t || 1; return; } C.S.contracts = (C.S.contracts || []).filter(c => c.rift == null); const old = C.S.rift || {}; C.S.rift = { at: '', n: 0, spots: old.spots || [] }; const s = C.S.rift; if (id === 'heard') s.at = 'hear'; const q = /^r(\d)$/.exec(id); if (q) { for (let i = 0; i <= +q[1]; i++) spot(i); s.done = +q[1]; begin(+q[1]); } if (id === 'plans') { for (let i = 0; i < 3; i++) spot(i); s.done = 3; s.n = 2; s.at = 'plans'; s.news = true; } }
-  return { on, K, peek, PID, isRift, world, awake, atRift, scanHours, scanWhy, scan, rate, work, spot: n => (peek().spots || [])[n] || null, relic: REL, step, sync, odds, result, price, buyWhy, buy, talkPlan, talkWhy, talk, studyWhy, study, STAGES, jump, gotIt, ROOM, planned, hidden, buildWhy, drive, mark, wakeWhy, wake, lookWhy, look, seen: () => { if (C.S.rift) delete C.S.rift.news; } };
+  return { on, K, peek, PID, isRift, world, awake, atRift, scanHours, scanWhy, scan, rate, work, spot: n => (peek().spots || [])[n] || null, relic: REL, step, sync, odds, result, price, buyWhy, buy, talkPlan, talkWhy, talk, studyWhy, study, STAGES, jump, gotIt, ROOM, planned, hidden, buildWhy, drive, mark, goWhy, wakeWhy, wake, lookWhy, look, seen: () => { if (C.S.rift) delete C.S.rift.news; } };
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.RIFTKIT = make;
 })(typeof window !== 'undefined' ? window : globalThis);

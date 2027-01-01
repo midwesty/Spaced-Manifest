@@ -26,6 +26,7 @@ import { openHullRun, openProtoPit, openProtos, openScrapPit } from './ui/racing
 import { recHallHTML, recordsHTML, wireRecords } from './ui/records.js';
 import { newCraftScreen, refitOn, refitScreen } from './ui/refit.js';
 import { riftAdmin, riftCard, riftHere, riftIn, riftNeeds, riftSheet } from './ui/rift.js';
+import { riftWatch } from './ui/riftrun.js';
 import { crossCard, crossWatch, shalCard, shalHere, shalLine, shalNeeds } from './ui/shallows.js';
 import { craftPic, shipPic } from './ui/shippics.js';
 import { initStores } from './ui/stores.js';
@@ -7516,7 +7517,7 @@ function tick() {
   }
   if (STN() && !document.hidden) stationTick(Math.round(SIM.DAY / (PACE() * 60) * 0.25));
   const d = Math.floor(S.t / SIM.DAY);
-  updateTop(); helmBar(); followText(); try { ixWatch(); } catch (e) {} hazardWatch(); cmdWatch(); boardWatch(); crossWatch(); paperWatch(); eventWatch(); fpWatch(); chalWatch(); fleetWatch(); monsterWatch();
+  updateTop(); helmBar(); followText(); try { ixWatch(); } catch (e) {} hazardWatch(); cmdWatch(); boardWatch(); riftWatch(); crossWatch(); paperWatch(); eventWatch(); fpWatch(); chalWatch(); fleetWatch(); monsterWatch();
   if (S.log.length !== UI.lastLogLen) { UI.lastLogLen = S.log.length; window.TOUCH.free('cam', renderCam); const ae = document.activeElement, typing = ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName) && $('#main') && $('#main').contains(ae); if (!UI.sheet && !typing && (UI.tab === 'log' || UI.tab === 'missions')) window.TOUCH.free('main', renderMain); }
   if (d !== UI.lastDay) { UI.lastDay = d; if (!UI.sheet && UI.tab !== 'menu' && !(document.activeElement && /SELECT|INPUT/.test(document.activeElement.tagName))) setTimeout(() => { if (!UI.sheet && UI.tab !== 'menu') window.TOUCH.free('main', renderMain); }, 90); clearTimeout(UI.daySave); UI.daySave = setTimeout(() => window.TOUCH.idle(save, 200), 700); }   // v0.362: the new day, the redraw and the save each get their own moment, so big ships don't freeze at midnight (leaving the page still saves at once)
 }

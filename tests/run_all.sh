@@ -12,6 +12,7 @@ node tests/battle_test.js
 node tests/away_test.js
 node tests/boarding_test.js
 node tests/rift_test.js
+node tests/riftrun_test.js
 node tests/shallows_test.js
 node tests/choir_test.js
 node tests/pockets_test.js

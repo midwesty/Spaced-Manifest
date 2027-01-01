@@ -1,5 +1,15 @@
 # Build log
 
+## v0.391.0 — Into the Graveyard (Jan 1, 2027)
+- **The first place inside the Rift is real.** With the Rift awake and the Drive working, fly to it at Landfall and go in. It replaces the look inside. It costs 8 fuel, and no time passes at home.
+- **Two parts.** First your own ship, as it is now, against the thing in the wrecks. Then a team you pick in the Ready Room, aboard the long wreck. The first part stays won if you go home in between, for as long as you like.
+- **Four lights.** You fly in past them, and on the way out the one behind you goes quiet and the next one wakes. Every film can be skipped, and has a still, gentle version.
+- **The Rift card** on Space → Missions shows the four places in a row, where you are in this one, and what to do next. You can see the four lights in the Rift's mouth from Landfall too.
+- **Losing** puts you back at Landfall with damage. Nobody is ever left behind in there. On Cozy the part you won stays won. On Standard and Hard the place starts again.
+- **Winning** brings home 40 parts, 60 metals, 80 research, 4 Shearglass, and a ship's log to read. One place and 6 Shearglass takes the Drive to Mark II.
+- **The next one is awake,** but the way in is still settling.
+- **For testing:** the admin page can jump to any point in it. A copy of your game is kept first.
+
 ## v0.390.0 — On foot, clearer (Jan 1, 2027)
 - **One button for the small move.** When you pick Shoot, "Steady aim +15" sits beside it as an on/off button, and every chance on screen goes up the moment it's on. Nothing is spent until you take the shot. Blow the room out has "Clip on first" the same way. It's in every fight on foot, boarding included.
 - **Cancel is red** everywhere on foot.

@@ -164,5 +164,147 @@
    "There’s light ahead, and shapes in it.",
    "It let us look. Now it’s putting us back."
   ]
+ },
+ "go": {
+  "_about": "v0.391: going into the pockets for real. pockets: the four, in order; built: playable now; reward: res and mats (data/shallows.json); story: what CAM says once it’s quiet; page: what the log says, on its own page. thrown: what losing costs at each difficulty (keep: the part already won stays won). job: the fight on foot. scenes: the words over each short film. All text is Mat’s to rewrite.",
+  "_placeholder": true,
+  "pockets": [
+   {
+    "id": "graveyard",
+    "name": "The Graveyard",
+    "icon": "☠",
+    "about": "Dead ships, drifting where no time passes. Something in there collects them.",
+    "built": true,
+    "parts": [
+     "The thing in the wrecks",
+     "Aboard the long wreck"
+    ],
+    "reward": {
+     "res": {
+      "parts": 40,
+      "metals": 60,
+      "research": 80
+     },
+     "mats": {
+      "shearglass": 4
+     }
+    },
+    "story": [
+     "The last entry is an address. It’s further in."
+    ],
+    "page": {
+     "title": "The ship’s log",
+     "lines": [
+      "Most of it is maintenance. Filters changed. Floors swept. The same hand, for a very long time, and then a hand that isn’t one.",
+      "She was part of a fleet. She was told to wait for the Ark, and to be ready when it called.",
+      "CAM: “I’ve seen this mark before. The Poignant paint it on their ships.”",
+      "CAM: “The last entry is an address. It’s further in.”"
+     ]
+    }
+   },
+   {
+    "id": "choir",
+    "name": "The Choir",
+    "icon": "♪",
+    "about": "Six pillars, and something that wants to hear them sing.",
+    "built": false
+   },
+   {
+    "id": "fold",
+    "name": "The Fold",
+    "icon": "🌀",
+    "about": "Our own ship, the wrong way round.",
+    "built": false
+   },
+   {
+    "id": "threshold",
+    "name": "The Threshold",
+    "icon": "⚓",
+    "about": "The last door, and whatever is holding it.",
+    "built": false
+   }
+  ],
+  "markCost": {
+   "shearglass": 6
+  },
+  "thrown": {
+   "cozy": {
+    "keep": true,
+    "wear": 1,
+    "hurt": 0
+   },
+   "standard": {
+    "keep": false,
+    "wear": 2,
+    "hurt": 1
+   },
+   "hard": {
+    "keep": false,
+    "wear": 3,
+    "hurt": 2
+   }
+  },
+  "job": {
+   "title": "The long wreck",
+   "place": "Aboard the long wreck",
+   "why": "We’re alongside the long wreck. The floors inside have been swept.",
+   "brief": "No lights, no gravity, and machines that still look after her. Restart the reactor, then bring home the ship’s log.",
+   "word": "Keeper",
+   "vague": "Four or five Keepers, more on the harder settings",
+   "pays": "40 parts, 60 metals, 80 research, 4 Shearglass, and the next place wakes up.",
+   "goal": {
+    "say": "Get the ship’s log"
+   },
+   "note": "Nobody is left behind in there. Anyone who goes down comes home hurt.",
+   "titles": {
+    "won": "We have the log",
+    "late": "Too many of them",
+    "lost": "They put us out",
+    "withdrew": "We pulled out"
+   }
+  },
+  "words": {
+   "go": "Go in",
+   "on": "Go aboard the long wreck",
+   "allQuiet": "All four are quiet.",
+   "soon": "{name} is awake, but the way in is still settling.",
+   "soonCam": "The next one is awake. I’d let it finish waking before we knock.",
+   "hunted": "The thing in the wrecks let go. The long wreck is ours to board.",
+   "camHunted": "It let go. I don’t think it’s dead. I think it’s embarrassed.",
+   "left": "We came home from the Rift.",
+   "leftNote": "We came home. It starts again when we go back in.",
+   "keepNote": "We don’t have to start over: the long wreck is still waiting for us.",
+   "redo": "Next time we start the Graveyard from the beginning.",
+   "thrown": "The Rift put us back at Landfall.",
+   "broke": "The long wreck broke up, and the Rift put us back at Landfall. By the time we go in again, she’ll be whole.",
+   "camBack": "It put us back where it found us. I’d call that polite.",
+   "quiet": "{name} has gone quiet for good.",
+   "marked": "The Rift Drive is Mark {m} now.",
+   "markAbout": "One pocket and 6 Shearglass take the Drive to its next Mark. Shearglass comes from the Shallows, past the edge of the cluster.",
+   "time": "No time passes at home while we’re in there. We can leave, heal, and come back."
+  },
+  "scenes": {
+   "enter": [
+    "Taking her in.",
+    "Four lights, one behind another.",
+    "Eleven ships. None of them are on any list I have."
+   ],
+   "again": [
+    "Taking her in.",
+    "The long wreck is where we left her."
+   ],
+   "dock": [
+    "Bringing us alongside.",
+    "This one is older than the others. Someone has been sweeping."
+   ],
+   "out": [
+    "Going home.",
+    "One of the four has gone quiet. The next one is awake."
+   ],
+   "back": [
+    "Hold on to something.",
+    "It put us back where it found us. I’d call that polite."
+   ]
+  }
  }
 }

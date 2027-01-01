@@ -3,7 +3,7 @@
 import { D, HOME, S, UI, announce, closeSheet, esc, openSheet, pic, pkReg, tip, toast } from '../ui.js';
 import { asciiMap, awCrew, awTeam, awayFight, awayFigure, face, shipDecks, shipMap } from './away.js';
 import { hrFigure, openProtos, protoRun } from './racing.js';
-export { openPocket, pocketList };
+export { keeperLook, openPocket, pocketList };
 const TIP = { fold: () => tip('panel:fold'), threshold: () => tip('panel:threshold'), hunt: () => tip('panel:hunt'), wreck: () => tip('panel:wreck') }, IDS = ['hunt', 'wreck', 'fold', 'threshold'], PKS = id => { UI.pockets = UI.pockets || {}; return (UI.pockets[id] = UI.pockets[id] || { level: 'cozy', where: null, team: null, kit: {} }); };
 const pocketList = () => (D.pockets && window.POCKETS && window.AWAY && window.AWAYVIEW ? IDS.filter(k => D.pockets[k]).map(k => Object.assign({ id: k }, D.pockets[k])) : []);
 const earOf = p => Math.max(SIM.effSkill(p, 'arts'), SIM.effSkill(p, 'comms'), SIM.effSkill(p, 'xenobiology'));
@@ -23,14 +23,16 @@ const seedOf = () => UI.pocketSeed || (Date.now() ^ 0x6f01) >>> 0, next = (id, c
 const like = u => { const p = u.like.pid && S.people[u.like.pid]; if (p) { const m = {}; for (const x of SIM.mutations(p)) m[x.zone] = { type: x.m.type, tier: x.m.tier }; return { look: SIM.outfitOf(p).look || p.look, m }; } return { fig: hrFigure({ id: u.like.name + 'x' }) }; };
 function foldMap(U, seed) {   // our own deck if it's picked: a part of it with the Bridge in, when there is one
   const K = window.AWAY, A = D.away; if (U.where === 'sample') return asciiMap(A.maps[0]); const m = shipMap(+U.where.slice(1)), has = q => q.rooms.some(r => r.t === 'bridge' || r.t === 'command'), br = m.rooms.find(r => r.t === 'bridge' || r.t === 'command'); let q = null; for (let k = 0; k < 14; k++) { q = K.section(m, seed + k * 101, { want: A.rules.section, keep: A.rules.keep, loot: [], term: D.pockets.fold.rooms.power, prefer: br ? br.c[0][1] * m.w + br.c[0][0] : -1 }); if (!br || has(q)) break; } return q; }
+/* how Keepers look and what their cards say: the prototype and the real thing (js/ui/boarding.js) both use it */
+function keeperLook() { const P = D.pockets.wreck, shot = (u, n) => { const src = window.POCKETVIEW.keeperShot(u.keeper); return src ? `<img src="${src}" width="${n}" height="${n}" alt="" style="object-fit:cover">` : `<span class="awnoface" aria-hidden="true">⚙</span>`; };
+  return { word: 'Keeper', figureOf: u => (u.keeper ? window.POCKETVIEW.keeperFig(u, D.mutationLooks) : awayFigure(u)), face: (u, n) => (u.keeper ? shot(u, n) : face(u, n)), foeLabel: u => (u.keeper ? 'A Keeper' : ''), about: u => (u.keeper ? P.keepers[u.keeper].about + (u.woke ? '' : ' It hasn’t noticed you yet.') : '') }; }
 const RUN = { fold() {
   const U = PKS('fold'), P = D.pockets.fold, seed = seedOf(), T = awTeam(U); let B; try { B = window.AWAY.create(window.POCKETS.foldSetup({ seed, level: U.level, map: foldMap(U, seed), team: T }, D.pockets, { away: D.away }), { away: D.away }); } catch (e) { console.warn(e); return toast('That deck is too small to fight on. Try the sample ship.'); }
   protoRun(close => awayFight(B, { title: P.name, where: U.where === 'sample' ? 'The sample ship, backwards' : 'Our own ship, backwards', word: 'double', figureOf: u => (u.of ? window.POCKETVIEW.double(u, like(u), D.mutationLooks) : awayFigure(u)), face: (u, n) => (u.of ? `<span class="awdbl">${face(window.AWAY.byId(B, u.of) || u, n)}</span>` : face(u, n)), foeLabel: u => (u.of ? 'Your double' : ''), about: u => (u.of ? P.text.card.replace('{who}', (window.AWAY.byId(B, u.of) || u).name) : ''), closed: next('fold', close) })); },
 /* ---------- the wreck, and the Keepers ---------- */
 wreck() {
-  const U = PKS('wreck'), P = D.pockets.wreck, B = window.AWAY.create(window.POCKETS.wreckSetup({ seed: seedOf(), level: U.level, team: awTeam(U), darker: U.dark === 'on', rooms: D.rooms }, D.pockets), { away: D.away });
-  const shot = (u, n) => { const src = window.POCKETVIEW.keeperShot(u.keeper); return src ? `<img src="${src}" width="${n}" height="${n}" alt="" style="object-fit:cover">` : `<span class="awnoface" aria-hidden="true">⚙</span>`; };
-  protoRun(close => awayFight(B, { title: 'Aboard the wreck', where: 'No lights, no gravity, and the Keepers still at work', word: 'Keeper', figureOf: u => (u.keeper ? window.POCKETVIEW.keeperFig(u, D.mutationLooks) : awayFigure(u)), face: (u, n) => (u.keeper ? shot(u, n) : face(u, n)), foeLabel: u => (u.keeper ? 'A Keeper' : ''), about: u => (u.keeper ? P.keepers[u.keeper].about + (u.woke ? '' : ' It hasn’t noticed you yet.') : ''), closed: next('wreck', close) })); },
+  const U = PKS('wreck'), B = window.AWAY.create(window.POCKETS.wreckSetup({ seed: seedOf(), level: U.level, team: awTeam(U), darker: U.dark === 'on', rooms: D.rooms }, D.pockets), { away: D.away });
+  protoRun(close => awayFight(B, { title: 'Aboard the wreck', where: 'No lights, no gravity, and the Keepers still at work', ...keeperLook(), closed: next('wreck', close) })); },
 /* ---------- the Graveyard hunt: our own ship as it is now, or a plain one if there's no ship yet ---------- */
 hunt() {
   const U = PKS('hunt'); let gale = null, crew = {}; try { if (S && S.rooms && window.SIM === HOME && SIM.battleSetup) { const b = SIM.battleSetup({ admin: true }); gale = b.gale; crew = b.crew; gale.hullNow = gale.hull; } } catch (e) { console.warn(e); } if (!gale) gale = { name: 'the Virgin Gale', hull: 300, shield: 60, guns: 22, sensors: 12, mass: 1500, speed: 1, rooms: { gun_pod: [{ mk: 1, out: 1, crew: true }, { mk: 2, out: 1.3, crew: true }], drone_bay: [{ mk: 1, out: 1, crew: true }] }, craft: [], colors: ['#6a6e6a', '#c8402a'] };

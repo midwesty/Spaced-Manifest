@@ -148,7 +148,11 @@
     "few": 4,
     "spare": 3,
     "flat": 0.3,
-    "loose": 50
+    "loose": 50,
+    "cam": {
+      "wake": "One of them just turned its lights on. Nobody is aboard.",
+      "beat": "It let go. I don’t think it’s dead. I think it’s embarrassed."
+    }
   },
   "wreck": {
     "name": "The Keepers",
@@ -472,7 +476,17 @@
         "icon": "⚡"
       }
     },
-    "warm": 3
+    "warm": 3,
+    "cam": {
+      "meet": "They aren’t guarding it. They’re maintaining it. We’re the mess."
+    },
+    "match": {
+      "_about": "Keepers partly keep up with how well our team fights: health by per for each point of skill either side of par",
+      "par": 4,
+      "per": 0.09,
+      "min": 0.62,
+      "max": 1.2
+    }
   },
   "fold": {
     "name": "The Fold",
