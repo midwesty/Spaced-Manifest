@@ -19,6 +19,7 @@ Updated: Dec 31, 2026 (v0.380).
 - **The payoffs at the start:** what the win, the prisoners and each bonus are worth, shown in the Ready Room. (Mat: yes, 20:40.)
 - **Freeing people:** a button that says "Free (name)", the captives in the room with their own faces, and an ending where they're cut loose and join the cheer. (He agreed 17:52; goes in with the rest of his notes.)
 - **Later:** the TV you can move and shrink, in the other game modes, once it works in boarding. A galactic news feed beside the Daily Gale. Tap a log line to see that moment again.
+- **Fleet sheet speed, its own series** (Mat, Dec 31 21:35): measure on the real sheet first, try each idea side by side, build only the winner. Ideas: whoever just played runs the raiders; a lighter check-in during matches; a direct link between browsers with the sheet as backup; the line that shows what the other player is choosing.
 - **Later scope:** what killing costs. Today nothing beyond the prisoners you don't get.
 - His 17 multiplayer notes are in `decisions.md`, Dec 31 20:40, with what the code really does today.
 

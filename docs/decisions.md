@@ -69,6 +69,11 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 21:35 (tray A; fleet sheet speed comes out of these pushes; still HOLDING for the go)
+- **Tray A, two rows:** his pick. Reward and tray risks don't worry him.
+- **Anything about fleet sheet speed waits for its own series,** with proper tests to find what works best. *Why:* no tweaking here and there that makes things more convoluted. *Replaces:* push 1's "whoever just played runs the raiders" and all of push 2 (lighter check-ins).
+- *Claude's proposal:* the activity line moves there too, since it changes what the games send. Four pushes now: 1 friends, clearer; 2 rescues and rewards; 3 TV and names; 4 screen space. Then his Rift notes, pockets 1 to 4, the speed series, pockets with friends, the Hollow Station.
+
 ### Dec 31, 2026, 21:28 (five pushes locked in as a plan; still HOLDING for the go)
 - The plan and the tray mockups "sound good"; he didn't name a tray, and Claude recommended **A, two rows**. Confirm with the go.
 - **Nothing he already likes may go backward.** *Why:* the game is really playable now. He asked for the risks first.
