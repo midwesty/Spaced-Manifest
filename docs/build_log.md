@@ -1,5 +1,13 @@
 # Build log
 
+## v0.386.0 — The Threshold, a Rift prototype (Jan 1, 2027)
+- **The Threshold, a new prototype.** Your team stands outside on your own hull, in suits. The anchor in the middle holds the last door open, and something reaches through it to tear the anchor loose.
+- **It can't be killed.** Set four emitters to the right notes (1 to 5) and it calms. Each emitter moves one note a round. Every round ends by telling you how many of the four are right, never which.
+- **Hold it off while you work.** Red squares show where each arm lands when the round ends. Shoot an arm until it pulls back, hold the anchor to soften the pull, or get out of the way. An arm that lands on an emitter makes its note slip.
+- **Everyone has a job.** Good shots drive arms off, the strong hold the anchor, and anyone with 3 or more in arts, comms or xenobiology hears two clues at a time.
+- Any order you like, nothing is timed, every square has a button, and there's a setting so the anchor can't break.
+- Nothing in it touches your save.
+
 ## v0.385.0 — The Fold, a Rift prototype (Jan 1, 2027)
 - **The Fold, a new prototype.** It's in the prototypes list. Your own ship (or the sample one) the wrong way round, with the power, gravity and lights out, and a double of everyone you bring: same face, gone pale, with a mutation.
 - **Doubles copy you.** Each one does whatever its original did last. It can't copy someone helping: treat a friend, or switch something back on, and that double wastes its turn reaching for nothing.

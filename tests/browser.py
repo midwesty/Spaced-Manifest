@@ -575,6 +575,29 @@ def fold_check(pg, name):   # v0.385: the Fold: mirrored ship, doubles, three th
         if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])") != before: errors.append(f'{name}: the Fold changed the save')
     except Exception as e: errors.append(f'{name}: the Fold: {str(e)[:300]}')
 
+def threshold_check(pg, name):   # v0.386: the Threshold: move, shoot, listen, tune, end a round, win and lose. The save must not change
+    try:
+        before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])"); pocket_open(pg, name, 'threshold', ['level:standard', 'soft:on', 'soft:off']); pg.wait_for_selector('#thresh .chstage canvas', timeout=15000); pg.wait_for_timeout(1800); idle = "!THRESHOLDVIEW.live.st.busy"
+        if not pg.evaluate("!!THRESHOLDVIEW.live.V"): errors.append(f'{name}: the Threshold has no 3D view')
+        pg.screenshot(path=f'{SHOTS}/{name}_96_threshold.png'); pg.click('#thresh [data-th="listen"]'); pg.wait_for_function(idle); pg.locator('#thresh [data-th^="shoot:"]:not([aria-disabled])').first.click(); pg.wait_for_function(idle, timeout=8000); pg.locator('#thresh [data-th^="go:e"]:not([aria-disabled])').first.click(); pg.wait_for_function(idle, timeout=8000)
+        q = pg.evaluate("(() => { const B = THRESHOLDVIEW.live.B; return [B.stats.shots, B.moves, B.known.length]; })()")
+        if q[0] != 1 or q[1] != 3 or q[2] < 2: errors.append(f'{name}: moves at the Threshold did not go through: {q}')
+        pg.click('#thresh [data-th="back"]'); pg.click('#thresh [data-th="sug"]'); pg.wait_for_timeout(200)
+        if 'Suggestion' not in pg.inner_text('#thresh .chsay'): errors.append(f'{name}: no suggestion at the Threshold')
+        pg.click('#thresh [data-th="end"]')
+        if pg.locator('#thresh .chleave').count(): pg.click('#thresh [data-chq="yes"]')
+        pg.wait_for_function("THRESHOLDVIEW.live.B.round === 2 && " + idle, timeout=30000); pg.wait_for_timeout(700); pg.screenshot(path=f'{SHOTS}/{name}_96_threshold_round2.png')
+        if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('#thresh').textContent)"): errors.append(f'{name}: a hole in the Threshold screen')
+        if pg.evaluate("document.querySelector('#thresh').scrollWidth > innerWidth + 1"): errors.append(f'{name}: the Threshold is wider than the screen')
+        for how in ('won', 'lost'):
+            pg.evaluate("how => { const L = THRESHOLDVIEW.live, B = L.B, W = THRESHOLD, u = B.team[0]; if (how === 'won') { B.v = B.goal.slice(); const e = B.v.findIndex(n => n > 1); B.v[e]--; B.set = {}; u.hp = 3; u.act = 1; for (const q of B.team) if (q !== u && W.dist(B, q.at, B.em[e]) <= 1) q.at = W.at(B, 7, 6); u.at = B.em[e] + B.D.w; L.st.sel = u.id; L.act({ k: 'up', u: u.id }); } else { B.anchor = 1; B.team.forEach(q => q.brace = false); L.act({ k: 'end' }); } }", how); pg.wait_for_selector('#thresh .chend [data-chq="again"]', timeout=25000); pg.screenshot(path=f'{SHOTS}/{name}_96_threshold_{how}.png')
+            if pg.evaluate("THRESHOLDVIEW.live.B.done") != how: errors.append(f'{name}: the Threshold should be {how}')
+            if how == 'won': pg.click('#thresh .chend [data-chq="again"]'); pg.wait_for_selector('#thresh .chstage canvas', timeout=12000); pg.wait_for_timeout(600)
+        pg.locator('#thresh .chend [data-chq=""]').click(); pg.wait_for_timeout(400)
+        if pg.locator('#thresh').count(): errors.append(f'{name}: the Threshold did not close')
+        if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])") != before: errors.append(f'{name}: the Threshold changed the save')
+    except Exception as e: errors.append(f'{name}: the Threshold: {str(e)[:300]}')
+
 def choir_check(pg, name):   # v0.378: the Choir prototype: pick, move, listen, win and leave; the save must not change
     try:
         before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])"); pg.evaluate("UI_DEBUG.openProtos()"); pg.click('#prch'); pg.wait_for_selector('#chset [data-chl="hard"]', timeout=8000); no_overflow(pg, name, 'Choir setup'); pg.evaluate("UI_DEBUG.choirSeed = 77"); pg.click('#chgo'); pg.wait_for_selector('#choir .chstage canvas', timeout=12000); pg.wait_for_timeout(1500); pg.evaluate("CHOIRVIEW.live.skip()"); pg.wait_for_timeout(400)
@@ -1033,7 +1056,9 @@ def seg_gameroom(pg, name):
             pg.fill('#grtvurl', 'https://youtu.be/dQw4w9WgXcQ'); pg.click('#grtvgo'); pg.wait_for_timeout(600)
             tv = pg.evaluate("GROOM.current().debug().tv")
             if not tv or tv.get('id') != 'dQw4w9WgXcQ': errors.append(f'{name}: the TV did not take a YouTube link')
-            pg.click('#grtvpop'); pg.wait_for_timeout(300)
+            pg.click('#grtvpop')
+            try: pg.wait_for_selector('.grtv.pop', state='attached', timeout=8000)
+            except Exception: pass
             if not pg.evaluate("!!document.querySelector('.grtv.pop')"): errors.append(f'{name}: the TV did not pop out')
             pg.click('#grtvoff'); pg.click('#grtvx'); pg.evaluate("GROOM.current().use('jukebox')"); pg.wait_for_selector('.jk-modal', timeout=9000)
             shot_loc(pg, pg.locator('.jk-modal'), f'{SHOTS}/{name}_5gr3_jukebox.png')
@@ -2815,7 +2840,7 @@ def seg_battles(pg, name):
         pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.events = false; }")
     except Exception as e: errors.append(f'{name}: take command broke: {str(e)[:200]}')
     boarding_check(pg, name); rescue_check(pg, name)
-    rift_check(pg, name); choir_check(pg, name); fold_check(pg, name)
+    rift_check(pg, name); choir_check(pg, name); fold_check(pg, name); threshold_check(pg, name)
     # v0.350: save a team, put it on call, pick it for a mission; pick temp crew
     try:
         pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_selector('#squads', timeout=8000); pg.click('[data-tmnew]'); pg.wait_for_selector('#tmname', timeout=8000); pg.fill('#tmname', 'Test Team')

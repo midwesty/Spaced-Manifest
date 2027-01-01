@@ -119,5 +119,187 @@
     "backHp": 0.6,
     "pickWhere": true,
     "short": "Your own ship, backwards, with the power, gravity and lights out, and a double of everyone you bring."
+  },
+  "threshold": {
+    "name": "The Threshold",
+    "icon": "🚪",
+    "short": "Outside on your own hull. Hold the last door open against what lives in it, and find the four notes that calm it.",
+    "about": "Your team is outside on the hull, in suits. The anchor is holding the last door open, and something reaches through it.",
+    "w": 15,
+    "h": 8,
+    "anchor": [
+      7,
+      3
+    ],
+    "grip": 20,
+    "mend": 1,
+    "hp": 3,
+    "move": 4,
+    "keenEar": 3,
+    "strongHold": 4,
+    "emitters": [
+      {
+        "name": "Crown",
+        "icon": "▲",
+        "color": "#ffb03a",
+        "at": [
+          3,
+          1
+        ],
+        "sound": "choir_crown"
+      },
+      {
+        "name": "Tide",
+        "icon": "●",
+        "color": "#5fe0d8",
+        "at": [
+          11,
+          1
+        ],
+        "sound": "choir_tide"
+      },
+      {
+        "name": "Thorn",
+        "icon": "◆",
+        "color": "#c79aff",
+        "at": [
+          2,
+          5
+        ],
+        "sound": "choir_thorn"
+      },
+      {
+        "name": "Ember",
+        "icon": "■",
+        "color": "#ff7a6a",
+        "at": [
+          12,
+          5
+        ],
+        "sound": "choir_ember"
+      }
+    ],
+    "blocks": [
+      [
+        0,
+        3
+      ],
+      [
+        14,
+        3
+      ],
+      [
+        5,
+        7
+      ]
+    ],
+    "start": [
+      [
+        7,
+        5
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        8,
+        5
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        9,
+        4
+      ]
+    ],
+    "shoot": {
+      "base": 58,
+      "per": 5,
+      "far": 3,
+      "strong": 5
+    },
+    "levels": {
+      "cozy": {
+        "name": "Cozy",
+        "about": "Two arms at a time, and they pull back after one or two good hits.",
+        "arms": 2,
+        "more": 7,
+        "pulls": 1,
+        "pull": 3,
+        "armHp": 1,
+        "rest": 1,
+        "hurt": 1,
+        "dist": [
+          6,
+          9
+        ],
+        "clues": 2
+      },
+      "standard": {
+        "name": "Standard",
+        "about": "Three arms at a time. Most need two hits.",
+        "arms": 3,
+        "more": 6,
+        "pulls": 2,
+        "pull": 3,
+        "armHp": 2,
+        "rest": 1,
+        "hurt": 1,
+        "dist": [
+          7,
+          10
+        ],
+        "clues": 1
+      },
+      "hard": {
+        "name": "Hard",
+        "about": "Three arms, then four, and nothing to start from but your ears.",
+        "arms": 3,
+        "more": 4,
+        "pulls": 2,
+        "pull": 3,
+        "armHp": 2,
+        "rest": 1,
+        "hurt": 1,
+        "dist": [
+          8,
+          12
+        ],
+        "clues": 0
+      }
+    },
+    "text": {
+      "how": "Set the four emitters to the right notes to calm it. Until then, keep its arms off the anchor. It can’t be killed.",
+      "intro": "Red squares show where each arm lands when the round ends. Shoot an arm until it pulls back, hold the anchor, or stand beside an emitter and move its note.",
+      "won": [
+        "The door is open",
+        "It goes still, and draws back into the dark. Past the door there’s something huge, and old, and it isn’t a ship."
+      ],
+      "lost": [
+        "The anchor broke",
+        "The door slams shut and throws us back to Landfall. Nobody’s lost. It’ll open again."
+      ],
+      "fell": [
+        "Nobody left standing",
+        "The ship hauls everyone in on their lines. The door shuts behind us."
+      ]
+    },
+    "clues": {
+      "is": "{a} is {n}",
+      "isnt": "{a} isn’t {n}",
+      "higher": "{a} sings higher than {b}",
+      "match": "{a} and {b} match",
+      "apart": "{a} and {b} are {n} apart",
+      "sum": "{a} and {b} add up to {n}",
+      "low": "{a} is 2 or lower",
+      "high": "{a} is 4 or higher"
+    },
+    "ours": false,
+    "soft": "The anchor can’t break",
+    "who": "Two to five people; four or five is best. Good shots drive arms off, the strong hold the anchor, and anyone with 3 or more in arts, comms or xenobiology hears two clues at a time.",
+    "ears": true
   }
 }
