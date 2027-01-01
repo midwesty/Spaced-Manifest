@@ -69,6 +69,11 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 07:10 (chatting about the pockets; HOLDING, nothing decided)
+- **The Rift so far is fun and "a good change of pace"** (Mat, two of three relics found). Quick for him because he had already visited nearly every system; he expects it to be a longer, exciting hunt for newer players, and is happy with that. He felt good about the Choir, and hasn't replayed it since v0.380.
+- *His questions:* should small ships get the Rift Drive automatically with the Gale's, or be fitted with one; would building the four pockets as prototypes first help or get in the way.
+- *Claude's answers, waiting for his yes:* fitted, one part per craft in a place of its own (no cargo or guns given up), 3 Shearglass once, working at the Gale's Mark forever after; several craft fitted at once from one screen. Prototypes: yes, the Fold and the Threshold first because they're the new ones, then the Graveyard, then the Choir with things waking up; then wired into the real game. Prototype buttons come out before the public sees them, since they give the story away.
+
 ### Dec 31, 2026, 21:38 (GO: the four pushes, then stop for him and his partner to test)
 - v0.381 friends, clearer; v0.382 rescues and rewards; v0.383 TV and names; v0.384 screen space (tray A). Nothing in them changes what the games send each other, or the hub.
 
