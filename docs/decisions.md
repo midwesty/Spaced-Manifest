@@ -91,6 +91,12 @@ How to keep it:
 - **The Fold's doubles copying their originals is fine, but it must always come to an end:** no stalemate of heal for heal, nothing drawn out.
 - *Claude's answers, waiting for his yes:* the Fold is won by taking back power, gravity and lights and then the Bridge, not by beating every double; each system won back weakens the doubles; they never copy healing; tested with hundreds of computer-played fights, aiming for 8 to 10 rounds. The Threshold is a fight on foot, outside on our own hull in suits: our anchor holds the last door open, the creature's arms come down on marked squares to tear it loose, some of the team fight them off while others set four emitters to the right notes (the Choir's rule, smaller). It can't be killed; the right notes calm it and the door opens. Lost if the anchor breaks. Mockups before building.
 
+### Jan 1, 2027, 07:53 (pocket mockups made; still HOLDING)
+- **Yes to mockups while holding.** Names can go in as stand-ins and change later in the Builder or through Claude.
+- **The creature at the Threshold: Mat suggests the Maw.** One of the agreed grafted rooms is already called the Maw (Dec 29), so that room needs another name if the creature takes it. *Claude's idea:* the room becomes the Gullet.
+- *Claude's stand-ins, his to change:* the Ark's machines are **the Keepers** (kinds: Mender, Hauler, Tender); the thing in the wrecks is **the Passenger**; the Choir's small creatures need no name unless he wants one.
+- *Mockups to approve* (`archive/mockups/endgame/`): `rift_keepers`, `rift_graveyard_hunt`, `rift_graveyard_wreck`, `rift_fold`, `rift_threshold`. Made with the game's own rooms and people on a sample ship.
+
 ### Dec 31, 2026, 21:38 (GO: the four pushes, then stop for him and his partner to test)
 - v0.381 friends, clearer; v0.382 rescues and rewards; v0.383 TV and names; v0.384 screen space (tray A). Nothing in them changes what the games send each other, or the hub.
 
