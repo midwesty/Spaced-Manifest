@@ -2291,6 +2291,7 @@
    "go": { "tab": "missions" },
    "_placeholder": true
   },
+  {"id": "panel:fold", "cat": "battle", "title": "The Fold", "text": "Your own ship, the wrong way round, with a double of everyone you brought. Get the power, gravity and lights back on, then take the Bridge. Each double does whatever its original did last, except helping: treat a friend or put something back on, and its double wastes a turn. While the power is out, a beaten double pulls itself together two rounds later. Each thing you get back weakens all of them, and from round 10 they start coming apart by themselves.", "go": {"tab": "menu"}, "_placeholder": true},
   {
    "id": "panel:choir",
    "cat": "battle",

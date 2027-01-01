@@ -1,0 +1,123 @@
+{
+  "_about": "v0.385: the Rift's pockets, as prototypes. Rules in js/pockets.js. Names are stand-ins Mat can change.",
+  "_placeholder": true,
+  "fold": {
+    "name": "The Fold",
+    "icon": "🌀",
+    "about": "Your own ship, backwards, with the power, gravity and lights out. Everyone you bring has a double in there.",
+    "hp": 1,
+    "skill": 1,
+    "limit": 18,
+    "fray": 10,
+    "frayDmg": 20,
+    "apart": 6,
+    "farthest": {
+      "grav": 8,
+      "dark": 11,
+      "power": 16
+    },
+    "rooms": {
+      "power": [
+        "reactor",
+        "engineering",
+        "battery_bank",
+        "workshop"
+      ],
+      "grav": [
+        "cargo_hold",
+        "docking_bay",
+        "workshop",
+        "machine_shop"
+      ],
+      "dark": [
+        "lab",
+        "commons",
+        "galley",
+        "medbay"
+      ]
+    },
+    "sys": {
+      "power": {
+        "name": "power",
+        "label": "Power",
+        "icon": "⚡",
+        "did": "gets the power back on.",
+        "them": "The doubles can’t hold their shape: every hit does more, their mutations fade, and a beaten one stays beaten.",
+        "tough": 2
+      },
+      "grav": {
+        "name": "gravity",
+        "label": "Gravity",
+        "icon": "⬇",
+        "did": "turns the gravity back on.",
+        "them": "We can run again, and the doubles are slower.",
+        "fast": -2,
+        "floaty": false
+      },
+      "dark": {
+        "name": "lights",
+        "label": "Lights",
+        "icon": "☀",
+        "did": "gets the lights back on.",
+        "them": "The doubles can’t stand it. Their aim is worse, and there’s nowhere left to hide.",
+        "aim": -3
+      }
+    },
+    "moves": {
+      "mend": {
+        "short": "Put it back",
+        "kind": "act",
+        "name": "Put it back on",
+        "about": "Power, gravity or lights",
+        "more": "Gets this part of the ship working the right way round. All the doubles are weaker for the rest of the fight, and the double of whoever does it wastes its next turn copying them.",
+        "icon": "hack",
+        "when": "can",
+        "cat": "tool"
+      },
+      "mime": {
+        "kind": "act",
+        "name": "Reach for nothing",
+        "about": "Copies someone helping",
+        "icon": "aim",
+        "foe": true,
+        "cat": "tool"
+      }
+    },
+    "noMoves": [
+      "hack",
+      "lights",
+      "gravity",
+      "air",
+      "doors",
+      "turret",
+      "cuff",
+      "drag"
+    ],
+    "noPowers": [
+      "hollow"
+    ],
+    "lock": "Not until the power, gravity and lights are back.",
+    "begin": "It’s our ship, the wrong way round. Nothing works. Somebody is standing in the dark up ahead, and they have your faces.",
+    "late": "The Fold closes up again. We’re back where we started.",
+    "text": {
+      "say": "Put the ship right",
+      "btn": "Take the Bridge back",
+      "how": "Get the power, gravity and lights back, then take the Bridge. You don’t have to beat every double.",
+      "how2": "Everything’s back. Now get someone to the Bridge.",
+      "open": "Everything’s running the right way round. The Bridge will answer now.",
+      "fray": "The doubles are starting to come apart.",
+      "fell": "comes apart like smoke.",
+      "won": "The Fold comes right",
+      "late": "It closed up again",
+      "lost": "They took our places",
+      "card": "Does whatever {who} did last. It can’t copy someone helping: treat a friend, or put something back on, and it wastes its turn.",
+      "back": " pulls itself together again.",
+      "withdrew": "We pulled out"
+    },
+    "tough": 0.5,
+    "back": 2,
+    "backHp": 0.6,
+    "pickWhere": true,
+    "short": "Your own ship, backwards, with the power, gravity and lights out, and a double of everyone you bring."
+  }
+}

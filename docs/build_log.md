@@ -1,5 +1,12 @@
 # Build log
 
+## v0.385.0 — The Fold, a Rift prototype (Jan 1, 2027)
+- **The Fold, a new prototype.** It's in the prototypes list. Your own ship (or the sample one) the wrong way round, with the power, gravity and lights out, and a double of everyone you bring: same face, gone pale, with a mutation.
+- **Doubles copy you.** Each one does whatever its original did last. It can't copy someone helping: treat a friend, or switch something back on, and that double wastes its turn reaching for nothing.
+- **Put the ship right.** Get the power, gravity and lights back on, then take the Bridge. Each one weakens all the doubles. While the power is out, a beaten double pulls itself together two rounds later, so it's better to go for the switches than to beat everyone.
+- **It can't drag.** From round 10 the doubles start coming apart by themselves. The computer played it hundreds of times: typically 7 to 10 rounds, and it always ends.
+- Nothing in it touches your save.
+
 ## v0.384.0 — More of the board: a two-row tray, boxes that fold, effects on impact (Dec 31, 2026)
 - **A much smaller tray.** Two rows: actions on top, small moves and End turn below. It used to take almost half the screen; now it's about a fifth. Each button is a picture, a short name and how many are left. Shoot shows your best chance.
 - **What does it do?** Point at a move, press and hold it on a phone, or open "What do these do?". Moves you can't use right now go last, greyed out. On phones they're under "Not ready".

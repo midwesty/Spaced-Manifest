@@ -544,6 +544,37 @@ def shal_check(pg, name):   # v0.377: over the barrier, the choice there, and th
     if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('main').textContent)"): errors.append(f'{name}: a hole in the Shallows screens')
     pg.evaluate("() => { delete SIM.S.shal; SIM.S.map.visited = SIM.S.map.visited.filter(x => !/^out/.test(x)); UI_DEBUG.mapMode = null; UI_DEBUG.sysSel = null; }")
 
+def pocket_open(pg, name, pid, picks, steps=4):   # v0.385: open a Rift pocket from the prototypes list, set it up, start it and play some of it
+    pg.evaluate("UI_DEBUG.openProtos()"); pg.click(f'[data-pocket="{pid}"]'); pg.wait_for_selector('#pkset #pkgo', timeout=8000); no_overflow(pg, name, pid + ' setup')
+    for p in picks: pg.click(f'#pkset [data-pks="{p}"]')
+    pg.screenshot(path=f'{SHOTS}/{name}_95_{pid}_setup.png'); pg.evaluate("UI_DEBUG.pocketSeed = 4242"); pg.click('#pkgo')
+def pocket_away(pg, name, pid, picks, steps=4):
+    pocket_open(pg, name, pid, picks); pg.wait_for_selector('#away .awstage canvas', timeout=15000); pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_95_{pid}_place.png'); pg.click('#awgo')
+    idle = "AWAYVIEW.now.idle() && ((AWAYVIEW.now.B.phase === 'us') || !!AWAYVIEW.now.B.over)"; pg.evaluate("(() => { const s = AWAYVIEW.now.st; s.pause = false; s.speed = 0; })()"); pg.wait_for_function(idle, timeout=60000)
+    for _ in range(steps):
+        if pg.evaluate("!!AWAYVIEW.now.B.over"): break
+        pg.evaluate("(() => { const A = AWAYVIEW.now, u = AWAY.cue(A.B); if (u) { A.st.sel = u.id; A.draw(); const b = document.querySelector('#awauto'); if (b) b.click(); } })()"); pg.wait_for_function(idle, timeout=60000)
+    pg.wait_for_timeout(700); pg.screenshot(path=f'{SHOTS}/{name}_95_{pid}_play.png')
+    if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('#away').textContent)"): errors.append(f'{name}: a hole in the {pid} screen')
+    if pg.evaluate("document.querySelector('#away').scrollWidth > innerWidth + 1"): errors.append(f'{name}: {pid} is wider than the screen')
+def pocket_end(pg, name, pid):
+    pg.evaluate("(() => { const L = AWAYVIEW.now; if (!L.B.over) { if (L.B.phase === 'place') AWAY.begin(L.B); AWAY.bot(L.B); L.after(); } })()"); pg.wait_for_selector('#awend', timeout=40000); pg.wait_for_timeout(500); pg.screenshot(path=f'{SHOTS}/{name}_95_{pid}_end.png')
+    if pg.evaluate("/undefined|NaN|raider/i.test(document.querySelector('#away .awend').textContent)"): errors.append(f'{name}: {pid} ends with the wrong words')
+    pg.click('#awclose'); pg.wait_for_timeout(400)
+    if pg.locator('#away').count(): errors.append(f'{name}: {pid} did not close')
+def fold_check(pg, name):   # v0.385: the Fold: mirrored ship, doubles, three things to put back, then the Bridge. The save must not change
+    try:
+        before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])"); pocket_away(pg, name, 'fold', ['level:standard', 'level:cozy', 'where:sample'])
+        q = pg.evaluate("(() => { const B = AWAYVIEW.now.B; return { d: B.units.filter(u => u.of).length, us: B.units.filter(u => u.side === 'us').length, s: B.x.S.length, lock: !!B.goal.lock, txt: document.querySelector('#awgoal').textContent, lab: document.querySelector('#awlabels').textContent }; })()")
+        if q['d'] != q['us'] or q['s'] != 3: errors.append(f'{name}: the Fold is set up wrong: {q}')
+        if 'Power' not in q['txt'] + q['lab']: errors.append(f'{name}: the Fold does not say what to put back')
+        pg.evaluate("(() => { const L = AWAYVIEW.now, B = L.B, d = B.units.find(u => u.of && !u.out); if (d) { const n = [...document.querySelectorAll('[data-foe]')].find(b => b.dataset.foe === d.id); L.st.card = d.id; L.draw(); } })()"); pg.wait_for_timeout(300); pg.screenshot(path=f'{SHOTS}/{name}_95_fold_card.png')
+        pocket_end(pg, name, 'fold')
+        own = pg.evaluate("(() => { UI_DEBUG.openProtos(); document.querySelector('[data-pocket=fold]').click(); const b = document.querySelector('#pkset [data-pks^=\"where:d\"]'); return b ? b.dataset.pks : ''; })()")
+        if own: pg.click(f'#pkset [data-pks="{own}"]'); pg.click('#pkgo'); pg.wait_for_selector('#away .awstage canvas', timeout=15000); pg.wait_for_timeout(1200); pg.screenshot(path=f'{SHOTS}/{name}_95_fold_own.png'); pocket_end(pg, name, 'fold')
+        if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])") != before: errors.append(f'{name}: the Fold changed the save')
+    except Exception as e: errors.append(f'{name}: the Fold: {str(e)[:300]}')
+
 def choir_check(pg, name):   # v0.378: the Choir prototype: pick, move, listen, win and leave; the save must not change
     try:
         before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])"); pg.evaluate("UI_DEBUG.openProtos()"); pg.click('#prch'); pg.wait_for_selector('#chset [data-chl="hard"]', timeout=8000); no_overflow(pg, name, 'Choir setup'); pg.evaluate("UI_DEBUG.choirSeed = 77"); pg.click('#chgo'); pg.wait_for_selector('#choir .chstage canvas', timeout=12000); pg.wait_for_timeout(1500); pg.evaluate("CHOIRVIEW.live.skip()"); pg.wait_for_timeout(400)
@@ -2784,7 +2815,7 @@ def seg_battles(pg, name):
         pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.events = false; }")
     except Exception as e: errors.append(f'{name}: take command broke: {str(e)[:200]}')
     boarding_check(pg, name); rescue_check(pg, name)
-    rift_check(pg, name); choir_check(pg, name)
+    rift_check(pg, name); choir_check(pg, name); fold_check(pg, name)
     # v0.350: save a team, put it on call, pick it for a mission; pick temp crew
     try:
         pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_selector('#squads', timeout=8000); pg.click('[data-tmnew]'); pg.wait_for_selector('#tmname', timeout=8000); pg.fill('#tmname', 'Test Team')

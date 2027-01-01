@@ -3,7 +3,7 @@
 import { D, S, UI, announce, applySettings, esc, pic, tip, toast } from '../ui.js';
 import { hrFigure, openProtos, protoRun } from './racing.js';
 import { openReady } from './readyroom.js';
-export { awayFight, awayFigure, openAway };
+export { asciiMap, awCrew, awTeam, awayFight, awayFigure, face, openAway, shipDecks, shipMap };
 const AWB = () => UI.awb = UI.awb || { mode: 'defend', where: S && S.decks ? 'ours' : 'gale', foes: 5, stun: true, wave: true, level: 'cozy', team: null, squad: null };
 function asciiMap(m) { const h = m.rows.length, w = Math.max(...m.rows.map(r => r.length)), hull = [], corr = [], R = {}; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = m.rows[y][x] || '.'; hull.push(c !== '.'); corr.push(c === '#'); if (c !== '.' && c !== '#') (R[c] = R[c] || { uid: c, t: m.legend[c], label: (D.rooms.find(q => q.id === m.legend[c]) || {}).label, c: [] }).c.push([x, y]); } return { w, h, hull, corr, rooms: Object.values(R), seed: m.seed, sys: m.sys, things: m.things, only: m.only }; }
 const shipMap = di => SIM.boarding.shipMap(di), shipDecks = () => (SIM.boarding ? SIM.boarding.decks() : []);   // v0.371: the same decks the real fights use
