@@ -74,6 +74,10 @@ How to keep it:
 - *His questions:* should small ships get the Rift Drive automatically with the Gale's, or be fitted with one; would building the four pockets as prototypes first help or get in the way.
 - *Claude's answers, waiting for his yes:* fitted, one part per craft in a place of its own (no cargo or guns given up), 3 Shearglass once, working at the Gale's Mark forever after; several craft fitted at once from one screen. Prototypes: yes, the Fold and the Threshold first because they're the new ones, then the Graveyard, then the Choir with things waking up; then wired into the real game. Prototype buttons come out before the public sees them, since they give the story away.
 
+### Jan 1, 2027, 07:28 (more on Rift Drives for craft, and prototypes; HOLDING)
+- **The jump drive taking up room on a craft is a good small challenge; keep it as it is** (Mat). He leans toward scoping what's left of the pockets, building all four as prototypes, then putting them in the game.
+- *Claude's new answer, waiting for his yes:* the Rift Drive is an upgrade to the jump drive a craft already has (3 Shearglass), same slot, no bonus slot. *Replaces* Claude's 07:10 "a place of its own".
+
 ### Dec 31, 2026, 21:38 (GO: the four pushes, then stop for him and his partner to test)
 - v0.381 friends, clearer; v0.382 rescues and rewards; v0.383 TV and names; v0.384 screen space (tray A). Nothing in them changes what the games send each other, or the hub.
 
