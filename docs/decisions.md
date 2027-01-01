@@ -69,6 +69,11 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 21:28 (five pushes locked in as a plan; still HOLDING for the go)
+- The plan and the tray mockups "sound good"; he didn't name a tray, and Claude recommended **A, two rows**. Confirm with the go.
+- **Nothing he already likes may go backward.** *Why:* the game is really playable now. He asked for the risks first.
+- After these: his Rift notes, then finish the Rift.
+
 ### Dec 31, 2026, 20:57 (the next pushes agreed in outline; still HOLDING for his GO)
 - **Anything he doesn't question is agreed:** the friend fixes, Carry on, small moves, the activity line, rescues, about three times the friend rewards with less for same-day repeats, pulling in raiders from space, names, the TV in boarding.
 - **Trip times he saw in a race:** 5.5 to 7.5 seconds each. The 10 to 15 he feels in boarding fits two trips: one up from you, one down to them.
