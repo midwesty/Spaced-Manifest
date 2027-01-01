@@ -69,6 +69,12 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 20:49 (scoping the next pushes; still HOLDING)
+- **Moving and shrinking the TV:** boarding fights first; the other game modes go on the roadmap once it works there.
+- **Knocked down (7):** stays as it is. **Galactic news (14) and log replays (17):** scope later.
+- **Fire and sticky (11), his detail:** it's the action cutaway. The tiles show the effect before the throw; they should be clean until it lands.
+- *Claude's ideas for a faster sheet (15), not approved:* a lighter check-in during fights, and a direct link between browsers (as live voice already does) with the sheet as backup.
+
 ### Dec 31, 2026, 20:40 (Mat's multiplayer notes, by way of the scoping chat; HOLDING, nothing approved but the two roadmap items)
 - **Overall: a lot of fun, works well, don't risk what works.** About 15 seconds slower a turn than Baldur's Gate.
 - **On the roadmap by his yes:** the heads-up before finishing early, and the payoffs at the start. What killing costs: scope later.
