@@ -69,6 +69,13 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 16:51 (small-move button approved; HOLDING, no GO yet)
+- **Approved: button A,** in the panel beside the action's name ("yes to what you said about that... we can go with your recommendation of where it goes").
+- **Sub-menus are still too tall:** after picking an action the panel grows and has a lot of dead space (his photo). The main action menu is the model: "looks great". Roadmap: make the sub-menus as space-efficient as that.
+- **Listening at the Threshold: no changes.** *Replaces* Claude's proposal from 16:39 to drop keen ears there. Who to bring is a question for the Ready Room when the pockets go in.
+- Four pockets on the mission card: yes. Asked what the four lights in the Rift are (background or cutaway).
+- His photo shows "Sprint there, 5 squares, uses the action" when the pointer is over a white-outlined square without Sprint being picked. One click there sprints. Still his to test.
+
 ### Jan 1, 2027, 16:39 (small moves beside an action, the Threshold, coming back to the Rift; HOLDING, no GO yet)
 - **Steady aim and clip on: one on/off button, his idea.** Shown once after picking the action, never two buttons per target; always there while the small move is unused. It must not make the smaller action panel big again. *Replaces* Claude's two buttons per target and the 90% rule. He wants a mockup approved first because it goes into every on-foot fight: `archive/mockups/endgame/small_move_*.jpg` sent (A in the panel, Claude's pick; B in the yellow bar). Waiting for his choice.
 - **The Threshold's ending (wrong station):** he'd put it on the roadmap for a polish pass, not now. Must not be forgotten.
