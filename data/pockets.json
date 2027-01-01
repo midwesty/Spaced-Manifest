@@ -1,6 +1,122 @@
 {
   "_about": "v0.385: the Rift's pockets, as prototypes. Rules in js/pockets.js. Names are stand-ins Mat can change.",
   "_placeholder": true,
+  "hunt": {
+    "name": "The Graveyard hunt",
+    "icon": "☠",
+    "short": "A ship battle among nine dead ships. Something flies from wreck to wreck and shoots at you from inside them.",
+    "about": "Nine dead ships, drifting where no time passes. One of them wakes up and fires. Then a different one.",
+    "wrecks": 9,
+    "lastAt": 0.3,
+    "thrown": 0.1,
+    "lost": 0.05,
+    "cap": 24,
+    "needName": "the long wreck",
+    "ours": false,
+    "team": false,
+    "names": [
+      "the Patient Hand",
+      "the Ashlar",
+      "the Corrigan",
+      "the Little Mercy",
+      "the Halloran",
+      "the Sundial",
+      "the Broad Street",
+      "the Old Accord",
+      "the Wren",
+      "the Tallow Jack"
+    ],
+    "levels": {
+      "cozy": {
+        "name": "Cozy",
+        "about": "It hits softly and takes its time.",
+        "hits": 9,
+        "bite": 0.07,
+        "shield": 0.35,
+        "wreck": 1.7,
+        "stay": 3,
+        "speed": 1,
+        "missiles": 0
+      },
+      "standard": {
+        "name": "Standard",
+        "about": "It hits hard and stays two turns in each wreck.",
+        "hits": 11,
+        "bite": 0.125,
+        "shield": 0.5,
+        "wreck": 1.9,
+        "stay": 2,
+        "speed": 1.05,
+        "missiles": 1
+      },
+      "hard": {
+        "name": "Hard",
+        "about": "It moves fast, and it throws everything the old ships still carry.",
+        "hits": 12,
+        "bite": 0.138,
+        "shield": 0.6,
+        "wreck": 2.1,
+        "stay": 2,
+        "speed": 1.2,
+        "missiles": 2
+      }
+    },
+    "text": {
+      "how": "Hit the Passenger while it’s inside a wreck. The one that flickers is where it goes next: break it first and it loses its way. Don’t break the long wreck. We need that one.",
+      "begin": "Dead ships on every side. {w} just lit up, and it’s aiming at us.",
+      "goes": "It lets go and slips across the dark.",
+      "thrown": "The wreck comes apart around it, and it’s thrown clear, hurt.",
+      "hurt": "It’s badly hurt.",
+      "lostway": "It reached for a wreck that isn’t there any more, and it hurt itself doing it.",
+      "stand": "It has gone into {w}, and it isn’t leaving.",
+      "tired": "It’s running out of strength. Every round now costs it something.",
+      "won": "It lets go of {w}, and there’s nothing left to go to. We can board her.",
+      "gone": "The long wreck is gone, and what we came for went with it.",
+      "wonHead": "The Passenger is gone",
+      "lostHead": "We had to pull out",
+      "goneHead": "We broke the one we needed",
+      "leftHead": "We left it to its graveyard"
+    },
+    "foe": "the Passenger",
+    "paint": [
+      [
+        "#6a5a48",
+        "#7a4a30"
+      ],
+      [
+        "#4a5458",
+        "#5a3a30"
+      ],
+      [
+        "#5a5650",
+        "#8a7a5a"
+      ],
+      [
+        "#66523e",
+        "#3a4448"
+      ],
+      [
+        "#5a5048",
+        "#7a4a30"
+      ],
+      [
+        "#4e5658",
+        "#6a4a3a"
+      ],
+      [
+        "#6a6258",
+        "#4a4a50"
+      ],
+      [
+        "#504a48",
+        "#8a5a3a"
+      ],
+      [
+        "#56504a",
+        "#5a6a6a"
+      ]
+    ]
+  },
   "fold": {
     "name": "The Fold",
     "icon": "🌀",

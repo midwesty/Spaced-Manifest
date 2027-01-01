@@ -1,5 +1,11 @@
 # Build log
 
+## v0.387.0 — The Graveyard hunt, a Rift prototype (Jan 1, 2027)
+- **The Graveyard hunt, a new prototype.** A ship battle among nine dead ships. The Passenger flies from wreck to wreck and shoots at you from inside them. It's fought with your own ship, and matched to how strong it is.
+- **Watch for the flicker.** The wreck that flickers is where it goes next. Break that one first and it loses its way. Every wreck you break is one fewer place to hide.
+- **Mind the long wreck.** It's the one with the blue ring, and it's the one you need, so don't shoot through it. When the Passenger is badly hurt it makes its last stand in there.
+- Everything else works like the ship battles you know. Nothing in it touches your save, your ammo or your hull.
+
 ## v0.386.0 — The Threshold, a Rift prototype (Jan 1, 2027)
 - **The Threshold, a new prototype.** Your team stands outside on your own hull, in suits. The anchor in the middle holds the last door open, and something reaches through it to tear the anchor loose.
 - **It can't be killed.** Set four emitters to the right notes (1 to 5) and it calms. Each emitter moves one note a round. Every round ends by telling you how many of the four are right, never which.

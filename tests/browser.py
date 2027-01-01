@@ -598,6 +598,21 @@ def threshold_check(pg, name):   # v0.386: the Threshold: move, shoot, listen, t
         if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])") != before: errors.append(f'{name}: the Threshold changed the save')
     except Exception as e: errors.append(f'{name}: the Threshold: {str(e)[:300]}')
 
+def hunt_check(pg, name):   # v0.387: the Graveyard hunt: nine wrecks, one of them awake, an order at it, and the ending. The save must not change
+    try:
+        before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res, SIM.S.ammo || null])"); pocket_open(pg, name, 'hunt', ['level:standard', 'level:cozy']); pg.wait_for_selector('#battle .bcanvas', timeout=15000); ready = "UI_DEBUG.huntNow.B.waiting === 'gale' && !!document.querySelector('#battle [data-bo]')"
+        pg.evaluate("document.querySelector('#battle').dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }))"); pg.wait_for_function(ready, timeout=30000); pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_97_hunt.png'); q = pg.evaluate("(() => { const B = UI_DEBUG.huntNow.B; return { w: B.ships.filter(s => s.hulk).length, tags: [...document.querySelectorAll('#blabels .hntag')].length, box: (document.querySelector('#bhunt') || {}).textContent || '' }; })()")
+        if q['w'] != 9 or q['tags'] < 3 or 'Passenger' not in q['box']: errors.append(f'{name}: the hunt is set up wrong: {q}')
+        pg.evaluate("(() => { const b = document.querySelector('#battle [data-bspd=\"0\"]'); if (b) b.click(); document.querySelector('#battle [data-bo=\"point_guns\"]').click(); })()"); pg.wait_for_timeout(200); first = pg.inner_text('#battle [data-bt] >> nth=0')
+        if 'in here' not in first: errors.append(f'{name}: the first target offered is not the one it is in: {first}')
+        pg.evaluate("document.querySelector('#battle [data-bt]').click()"); pg.wait_for_timeout(200); pg.evaluate("(() => { const b = document.querySelector('#battle #bconfirm'); if (b && !b.disabled) b.click(); })()"); pg.wait_for_function("UI_DEBUG.huntNow.B.round >= 1 && " + ready, timeout=30000); pg.wait_for_timeout(600); pg.screenshot(path=f'{SHOTS}/{name}_97_hunt_play.png')
+        if pg.evaluate("/undefined|NaN|\\{\\w+\\}/.test(document.querySelector('#battle').textContent)"): errors.append(f'{name}: a hole in the hunt')
+        if pg.evaluate("document.querySelector('#battle').scrollWidth > innerWidth + 1"): errors.append(f'{name}: the hunt is wider than the screen')
+        pg.evaluate("(() => { const H = UI_DEBUG.huntNow; HUNT.bot(H.B); H.pump(); })()"); pg.wait_for_selector('#battle .bsum [data-hn="again"]', timeout=40000); pg.wait_for_timeout(900); pg.screenshot(path=f'{SHOTS}/{name}_97_hunt_end.png'); pg.click('#battle [data-hn=""]'); pg.wait_for_timeout(500)
+        if pg.locator('#battle').count(): errors.append(f'{name}: the hunt did not close')
+        if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res, SIM.S.ammo || null])") != before: errors.append(f'{name}: the hunt changed the save')
+    except Exception as e: errors.append(f'{name}: the hunt: {str(e)[:300]}')
+
 def choir_check(pg, name):   # v0.378: the Choir prototype: pick, move, listen, win and leave; the save must not change
     try:
         before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])"); pg.evaluate("UI_DEBUG.openProtos()"); pg.click('#prch'); pg.wait_for_selector('#chset [data-chl="hard"]', timeout=8000); no_overflow(pg, name, 'Choir setup'); pg.evaluate("UI_DEBUG.choirSeed = 77"); pg.click('#chgo'); pg.wait_for_selector('#choir .chstage canvas', timeout=12000); pg.wait_for_timeout(1500); pg.evaluate("CHOIRVIEW.live.skip()"); pg.wait_for_timeout(400)
@@ -2840,7 +2855,7 @@ def seg_battles(pg, name):
         pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.events = false; }")
     except Exception as e: errors.append(f'{name}: take command broke: {str(e)[:200]}')
     boarding_check(pg, name); rescue_check(pg, name)
-    rift_check(pg, name); choir_check(pg, name); fold_check(pg, name); threshold_check(pg, name)
+    rift_check(pg, name); choir_check(pg, name); fold_check(pg, name); threshold_check(pg, name); hunt_check(pg, name)
     # v0.350: save a team, put it on call, pick it for a mission; pick temp crew
     try:
         pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_selector('#squads', timeout=8000); pg.click('[data-tmnew]'); pg.wait_for_selector('#tmname', timeout=8000); pg.fill('#tmname', 'Test Team')

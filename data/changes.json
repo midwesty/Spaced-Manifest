@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.387.0",
+   "date": "Jan 1, 2027",
+   "title": "The Graveyard hunt, a Rift prototype",
+   "items": [
+    "The Graveyard hunt, a new prototype. A ship battle among nine dead ships. The Passenger flies from wreck to wreck and shoots at you from inside them. It's fought with your own ship, and matched to how strong it is.",
+    "Watch for the flicker. The wreck that flickers is where it goes next. Break that one first and it loses its way. Every wreck you break is one fewer place to hide.",
+    "Mind the long wreck. It's the one with the blue ring, and it's the one you need, so don't shoot through it. When the Passenger is badly hurt it makes its last stand in there.",
+    "Everything else works like the ship battles you know. Nothing in it touches your save, your ammo or your hull."
+   ]
+  },
+  {
    "v": "v0.386.0",
    "date": "Jan 1, 2027",
    "title": "The Threshold, a Rift prototype",

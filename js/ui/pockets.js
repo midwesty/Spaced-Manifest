@@ -1,10 +1,10 @@
 /* SPACED: Manifest — setting up the Rift's pockets (v0.385, prototypes): where, how hard, and who goes. Nothing here touches the save. Rules in js/pockets.js, looks in js/pocketview.js, words in data/pockets.json. */
 /* ---------- shared with the other screen files (kept by tools/dev/split_ui.js) ---------- */
-import { D, S, UI, closeSheet, esc, openSheet, pic, pkReg, tip, toast } from '../ui.js';
+import { D, HOME, S, UI, announce, closeSheet, esc, openSheet, pic, pkReg, tip, toast } from '../ui.js';
 import { asciiMap, awCrew, awTeam, awayFight, awayFigure, face, shipDecks, shipMap } from './away.js';
 import { hrFigure, openProtos, protoRun } from './racing.js';
 export { openPocket, pocketList };
-const TIP = { fold: () => tip('panel:fold'), threshold: () => tip('panel:threshold') }, IDS = ['fold', 'threshold'], PKS = id => { UI.pockets = UI.pockets || {}; return (UI.pockets[id] = UI.pockets[id] || { level: 'cozy', where: null, team: null, kit: {} }); };
+const TIP = { fold: () => tip('panel:fold'), threshold: () => tip('panel:threshold'), hunt: () => tip('panel:hunt') }, IDS = ['hunt', 'fold', 'threshold'], PKS = id => { UI.pockets = UI.pockets || {}; return (UI.pockets[id] = UI.pockets[id] || { level: 'cozy', where: null, team: null, kit: {} }); };
 const pocketList = () => (D.pockets && window.POCKETS && window.AWAY && window.AWAYVIEW ? IDS.filter(k => D.pockets[k]).map(k => Object.assign({ id: k }, D.pockets[k])) : []);
 const earOf = p => Math.max(SIM.effSkill(p, 'arts'), SIM.effSkill(p, 'comms'), SIM.effSkill(p, 'xenobiology'));
 const fights = p => SIM.effSkill(p, 'marksmanship') + SIM.effSkill(p, 'security');
@@ -26,6 +26,11 @@ function foldMap(U, seed) {   // our own deck if it's picked: a part of it with 
 const RUN = { fold() {
   const U = PKS('fold'), P = D.pockets.fold, seed = seedOf(), T = awTeam(U); let B; try { B = window.AWAY.create(window.POCKETS.foldSetup({ seed, level: U.level, map: foldMap(U, seed), team: T }, D.pockets, { away: D.away }), { away: D.away }); } catch (e) { console.warn(e); return toast('That deck is too small to fight on. Try the sample ship.'); }
   protoRun(close => awayFight(B, { title: P.name, where: U.where === 'sample' ? 'The sample ship, backwards' : 'Our own ship, backwards', word: 'double', figureOf: u => (u.of ? window.POCKETVIEW.double(u, like(u), D.mutationLooks) : awayFigure(u)), face: (u, n) => (u.of ? `<span class="awdbl">${face(window.AWAY.byId(B, u.of) || u, n)}</span>` : face(u, n)), foeLabel: u => (u.of ? 'Your double' : ''), about: u => (u.of ? P.text.card.replace('{who}', (window.AWAY.byId(B, u.of) || u).name) : ''), closed: next('fold', close) })); },
+/* ---------- the Graveyard hunt: our own ship as it is now, or a plain one if there's no ship yet ---------- */
+hunt() {
+  const U = PKS('hunt'); let gale = null, crew = {}; try { if (S && S.rooms && window.SIM === HOME && SIM.battleSetup) { const b = SIM.battleSetup({ admin: true }); gale = b.gale; crew = b.crew; gale.hullNow = gale.hull; } } catch (e) { console.warn(e); } if (!gale) gale = { name: 'the Virgin Gale', hull: 300, shield: 60, guns: 22, sensors: 12, mass: 1500, speed: 1, rooms: { gun_pod: [{ mk: 1, out: 1, crew: true }, { mk: 2, out: 1.3, crew: true }], drone_bay: [{ mk: 1, out: 1, crew: true }] }, craft: [], colors: ['#6a6e6a', '#c8402a'] };
+  let B; try { B = BATTLE.start(window.HUNT.setup({ seed: seedOf(), level: U.level, gale, crew }, D.pockets), D); } catch (e) { console.warn(e); return toast('That couldn’t start: ' + (e.message || e)); }
+  protoRun(close => { UI.huntNow = BVIEW.open({ B, D, S: gale.name === 'the Virgin Gale' && !(S && S.rooms) ? null : HOME.S, settings: UI.settings, sound: id => AUDIO.play(id), music: id => AUDIO.music(id), announce, toast, done: () => ({}), closed: q => next('hunt', close)(q && q.hunt) }); }); },
 /* ---------- the Threshold ---------- */
 threshold() {
   const U = PKS('threshold'), P = D.pockets.threshold, ear = p => Math.floor(earOf(p)), T = awTeam(U).map((u, i) => { const p = u.pid && S.people[u.pid]; return { id: u.id, pid: u.pid || null, name: u.name, aim: Math.round(u.sk.aim || 0), hold: Math.round(Math.max(u.sk.eva || 0, u.sk.melee || 0)), ear: p ? ear(p) : i === 0 || i === 2 ? 3 : 1 }; });
