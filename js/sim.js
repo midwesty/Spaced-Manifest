@@ -4,7 +4,7 @@
    seed and the same actions always give the same ship. */
 (function (root) {
 'use strict';
-const VERSION = '0.381.0';
+const VERSION = '0.382.0';
 const KIT = (n, f) => root[n] || (typeof require !== 'undefined' ? require(f) : null);   // engine parts kept in their own files; a station's or seed ship's copy of this file uses the page's
 const DAY = 1440, STEP = 10;           // game minutes per day; sim step
 const DECKS = 3;   // starting decks; more can be added
@@ -373,6 +373,7 @@ const RFT = KIT('RIFTKIT', './rift.js')({ get S() { return S; }, get D() { retur
 const FLS = KIT('FLASHKIT', './doses.js')({ get S() { return S; }, get D() { return D; }, known: k => MCH.st().p[k] || MCH.st().t[k], lab: () => okRooms('mutation_lab').length > 0, staff: () => out0('mutation_trial'), busy: () => labBusy(), slots: () => labSlots(), afford: c => afford(c), pay: c => pay(c), log: (...a) => log(...a), moodlet: (...a) => moodlet(...a), plog: (...a) => plog(...a) });   // v0.373: Flash Doses (js/doses.js)
 const BRD = KIT('BOARDKIT', './boarding.js')({ get S() { return S; }, get D() { return D; }, away: () => KIT('AWAY', './away.js'), readyteam: () => KIT('READYTEAM', './readyteam.js'), hash: k => hstr(k), ageOf: p => ageOf(p), effSkill: (p, k) => effSkill(p, k), mutations: p => mutations(p), inBrig: p => !!inBrig(p), fullName: p => fullName(p), ours: () => shipStats().val.defense + shipStats().val.armor * 0.5, log: (...a) => log(...a), plog: (...a) => plog(...a), kill: (p, w) => kill(p, w), gainXp: (p, k, n) => gainXp(p, k, n),
   takeCredits: n => { const v = Math.min(Math.floor(econ().treasury), n); if (v > 0) econ().treasury -= v; return Math.max(0, v); }, doses: k => FLS.have(k), takeDoses: L => FLS.take(L), doseBack: k => FLS.back(k), doseList: () => (FLS.on() ? FLS.list() : []), strain: p => FLS.wear(p), worn: p => FLS.worn(p), skillName: k => (D.skill[k] || { label: k }).label.toLowerCase(), capture: (L, job) => shipCaptives(L, job), lose: p => { p.prevDuty = p.duty; p.state = 'captive'; p.adrift = true; p.duty = null; if (S.heir === p.id) S.heir = null; if (S.acting === p.id) S.acting = null; }, found: p => { delete p.adrift; p.state = 'active'; p.duty = p.prevDuty || null; delete p.prevDuty; p.health = Math.min(p.health, D.boarding.hurt.down); moodlet(p, 'Found, out in the dark', 6, 6); plog(p, 'Lost in space, then found alive.'); },
+  brig: () => [brigCap(), brigUsed()],
   jail: (n, job) => { const cap = brigCap(), room = Math.max(0, cap - brigUsed()), take = CB() ? Math.min(n, room) : 0; S.prisoners = S.prisoners || []; for (let i = 0; i < take; i++) S.prisoners.push(makePrisoner('poignant', job.who === 'hunters' ? 'bounty hunter’s crew' : job.from || 'raiders who boarded us')); return { got: take, let: n - take, cap }; },
   mood: (k, L) => { const M = { held: ['We threw them off our ship', 5, 5], lost: ['Raiders were aboard our home', -5, 6], took: ['We took it to them', 4, 4], fell: ['It went badly over there', -4, 4] }[k]; if (M) for (const p of awake()) moodlet(p, M[0], M[1], M[2]); for (const p of L) if (p.state === 'active' && k === 'held') moodlet(p, 'I fought for this ship', 4, 6); },
   trail: job => { if (!S.map.trip && FR()) attackTrail(S.map.here, (job.who === 'hunters' ? 'The hunters' : 'The raiders') + ' who boarded the ' + bareShip(S.shipName)); }, done: (job, res, r, out) => footDone(job, res, r, out || {}) });   // v0.371: raiders aboard, and away fights in the real game (js/boarding.js)
@@ -3701,7 +3702,7 @@ function contractReward(m, result, got) {
 function footDue(m) { const Q = BRD.on() && D.boarding.foot && D.boarding.foot.kinds[m.type]; return !!Q && !m.fought && !m.waiting && (S.t - m.start) / Math.max(1, m.end - m.start) >= Q.at; }
 function footHold(m) {   // true: the clock should wait. False: nobody to fight it, so the old way
   if (S.brd && S.brd.wait) return false; const z = m.type === 'board' ? prizeById(m.prep.target) : null, c = m.type === 'breakout' ? (S.contracts || []).find(x => x.id === m.prep.target) : null, q = c && P(c.pid); if (m.type === 'board' && !z || m.type === 'breakout' && !q) return false;
-  const go = BRD.foot({ type: m.type, id: m.uid, team: m.team, odds: m.odds, name: z ? z.name : null, big: z && z.big, crew: z ? z.crew : null, who: q ? q.name.first : null }); if (!go) { m.fought = 'no'; return false; } if (m.feed) { m.feed.push({ t: S.t, text: 'They’re there, and it’s come to a fight.', tone: 'event' }); m.news = true; } log('⚔ ' + S.brd.wait.why, 'alert'); return true; }
+  const go = BRD.foot({ type: m.type, id: m.uid, team: m.team, odds: m.odds, name: z ? z.name : null, big: z && z.big, crew: z ? z.crew : null, who: q ? q.name.first : null, held: q ? [q.id] : null }); if (!go) { m.fought = 'no'; return false; } if (m.feed) { m.feed.push({ t: S.t, text: 'They’re there, and it’s come to a fight.', tone: 'event' }); m.news = true; } log('⚔ ' + S.brd.wait.why, 'alert'); return true; }
 function footDone(job, res, r, out) {
   const won = res === 'won', lines = r ? r.lines : [];
   if (job.kind === 'rescue') { const g = (S.captives || []).find(x => x.id === job.ref); if (g && won) { lines.push(g.people.map(id => fullName(P(id))).join(' and ') + (g.people.length > 1 ? ' are' : ' is') + ' free and coming home.'); freeCaptives(g, 'rescue'); } else if (g) lines.push('They still have ' + g.people.map(id => P(id).name.first).join(' and ') + '. We can try again.'); return; }
@@ -5240,7 +5241,7 @@ function canRescue(gid, crew) {
 }
 function campFight(gid) {   // v0.372: go and get them, on foot
   const g = (S.captives || []).find(x => x.id === gid); if (!g) return 'No such captives.'; if (S.map.here !== g.camp || S.map.trip) return 'The ' + bareShip(S.shipName) + ' has to be in ' + sysOf(g.camp).name + ', where the camp is.'; if (S.brd && S.brd.wait) return 'There’s a fight waiting already.'; if (!BRD.canField()) return 'We need at least ' + D.boarding.minTeam + ' people fit to fight.';
-  return BRD.foot({ type: 'rescue', id: g.id, who: g.people.map(id => P(id).name.first).join(' and '), cancel: true }) ? '' : 'Not right now.'; }
+  return BRD.foot({ type: 'rescue', id: g.id, who: g.people.map(id => P(id).name.first).join(', ').replace(/, ([^,]*)$/, ' and $1'), held: g.people, cancel: true }) ? '' : 'Not right now.'; }
 function rescue(gid, crew) {   // the Gale is in the camp's system: storm it
   const why = canRescue(gid, crew); if (why) return why; const g = S.captives.find(x => x.id === gid), X = C3().rescue, odds = rescueOdds(g, null, crew);
   for (const id of crew) { const p = P(id); if (rand() < 0.4) p.health = Math.max(5, p.health - ri(X.hurt[0], X.hurt[1])); gainXp(p, 'security', 4); }

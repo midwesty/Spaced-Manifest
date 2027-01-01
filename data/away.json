@@ -1240,7 +1240,7 @@
    "kind": "act",
    "name": "Throw a line",
    "about": "Pull someone back in",
-   "more": "Hauls in one of ours who’s been pulled out into space, from up to 6 squares.",
+   "more": "Hauls in someone who’s been pulled out into space, from up to 6 squares. Haul in a raider and they’re caught.",
    "icon": "line",
    "range": 6,
    "when": "drift",

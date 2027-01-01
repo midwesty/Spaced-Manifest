@@ -178,7 +178,8 @@
      "rooms": [
       "bridge"
      ]
-    }
+    },
+    "pays": "The {name} is ours, to strip for parts or keep."
    },
    "raider_base": {
     "where": [
@@ -197,7 +198,8 @@
       "reactor",
       "bridge"
      ]
-    }
+    },
+    "pays": "The base is shut down, and the team brings home what’s in it."
    },
    "track_raiders": {
     "where": [
@@ -219,7 +221,8 @@
       "strongroom",
       "bridge"
      ]
-    }
+    },
+    "pays": "We get back what they took."
    },
    "breakout": {
     "where": [
@@ -239,7 +242,8 @@
      ]
     },
     "word": "guard",
-    "letGo": true
+    "letGo": true,
+    "pays": "{who} goes free, and the job pays what was agreed."
    },
    "rescue": {
     "where": [
@@ -259,7 +263,8 @@
       "quarters",
       "bridge"
      ]
-    }
+    },
+    "pays": "We bring {who} home."
    },
    "trap": {
     "where": [
@@ -276,7 +281,8 @@
      "rooms": [
       "bridge"
      ]
-    }
+    },
+    "pays": "Everyone gets out, with whatever parts they can strip on the way."
    },
    "relic_raid": {
     "where": [
@@ -298,7 +304,8 @@
      ]
     },
     "word": "guard",
-    "letGo": true
+    "letGo": true,
+    "pays": "The circuitry is ours."
    }
   }
  },
@@ -416,7 +423,7 @@
   "cap": 8
  },
  "friends": {
-  "_about": "v0.374: fights with fleetmates. places: what a challenge set up together can be. foes: raiders for two players and for three. reward: what each player gets for winning; prize: extra out of the hold after a fleet battle",
+  "_about": "v0.374: fights with fleetmates. places: what a challenge set up together can be. foes: raiders for two players and for three. reward: what each player gets for winning; prize: extra out of the hold after a fleet battle. v0.382: levels: by difficulty; again: each win the same day pays this share of the usual; a place can have pay (a share) and extra (something of its own)",
   "foes": [
    6,
    6
@@ -424,22 +431,22 @@
   "wave": 2,
   "reward": {
    "parts": [
-    8,
-    16
+    24,
+    48
    ],
    "metals": [
-    20,
-    45
+    60,
+    135
    ]
   },
   "prize": {
    "parts": [
-    6,
-    12
+    18,
+    36
    ],
    "fuel": [
-    10,
-    25
+    30,
+    75
    ]
   },
   "places": [
@@ -448,36 +455,75 @@
     "name": "A raider freighter",
     "place": "a raider freighter",
     "where": "raider",
-    "about": "Take the bridge of a raider freighter."
+    "about": "Take the bridge of a raider freighter.",
+    "pay": 1,
+    "extra": {
+     "chemicals": [
+      6,
+      14
+     ]
+    }
    },
    {
     "id": "rig",
     "name": "A captured mining rig",
     "place": "a captured mining rig",
     "where": "rig",
-    "about": "Raiders hold a mining rig. Plenty of fuel tanks about."
+    "about": "Raiders hold a mining rig. Plenty of fuel tanks about.",
+    "pay": 1.1,
+    "extra": {
+     "fuel": [
+      10,
+      25
+     ]
+    }
    },
    {
     "id": "liner",
     "name": "A hijacked liner",
     "place": "a hijacked liner",
     "where": "liner",
-    "about": "Small cabins, a big lounge, and windows everywhere."
+    "about": "Small cabins, a big lounge, and windows everywhere.",
+    "pay": 1,
+    "extra": {
+     "medicine": [
+      4,
+      10
+     ]
+    }
    },
    {
     "id": "post",
     "name": "A frontier outpost",
     "place": "a frontier outpost",
     "where": "post",
-    "about": "A wide yard with nowhere to hide."
+    "about": "A wide yard with nowhere to hide.",
+    "pay": 0.95,
+    "extra": {
+     "water": [
+      20,
+      45
+     ]
+    }
    },
    {
     "id": "hulk",
     "name": "A dead ship",
     "place": "a dead ship",
     "where": "hulk",
-    "about": "The lights are out and so is the gravity."
+    "about": "The lights are out and so is the gravity.",
+    "pay": 1.15
    }
+  ],
+  "levels": {
+   "cozy": 0.85,
+   "standard": 1,
+   "hard": 1.25
+  },
+  "again": [
+   1,
+   0.6,
+   0.4
   ]
  }
 }

@@ -79,3 +79,12 @@ body:has(#away) .gmbtn { left: auto; bottom: auto; right: calc(20px + env(safe-a
 @keyframes awgoes { to { background-position: 166% 0; } } .awdots { display: inline-flex; gap: 4px; margin-right: 9px; } .awdots s { width: 8px; height: 8px; border-radius: 50%; background: #8ecdf2; animation: awdot 1.2s ease-in-out infinite; } .awdots s:nth-child(2) { animation-delay: .2s; } .awdots s:nth-child(3) { animation-delay: .4s; } @keyframes awdot { 0%, 100% { opacity: .25; } 40% { opacity: 1; } } #away.ourgo .awdots { display: none; } #away.theirgo #awwait { color: #bfe4fa; } .awtrip { font: 600 13px var(--ui); color: #aeb4bf; margin-left: 8px; white-space: nowrap; }
 .awb.sent { border-style: dashed !important; border-width: 2px !important; animation: awsent 1.4s ease-in-out infinite; } .awb.sent i { color: #ffe0a0 !important; } @keyframes awsent { 50% { box-shadow: inset 5px 0 0 var(--k, #888), 0 0 14px #ffe0a088; } }
 .calm #away .awpanels::before, .calm .awdots s, .calm .awb.sent { animation: none !important; } .calm #away.theirgo .awpanels::before { background: #8ecdf2; } @media (prefers-reduced-motion: reduce) { #away .awpanels::before, .awdots s, .awb.sent { animation: none !important; } #away.theirgo .awpanels::before { background: #8ecdf2 !important; } }
+
+/* v0.382: what wins it, finishing early, and what a fight is worth */
+.awhow { margin: 2px 0 6px; font-size: .86rem; color: #c9d4dc; }
+.awearly { border-color: #e0b04a; }
+.awearly h3 { color: #ffd98a; }
+.awearly ul { margin: 4px 0 8px; padding-left: 20px; line-height: 1.5; }
+.rrpay { margin: 0 0 12px; }
+.rrpay dt { font-weight: 700; }
+.rrpay dd { margin: 0 0 8px; opacity: .88; }

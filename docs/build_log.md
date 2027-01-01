@@ -1,5 +1,14 @@
 # Build log
 
+## v0.382.0 — Rescues and rewards (Dec 31, 2026)
+- **Rescues look like rescues.** The people you came for are really in the room, tied up, with their own faces. The button says **Free (name)**. They're cut loose at the end, join the cheer, and show on the last page. The room they're in can't be blown out.
+- **What wins it, in words.** The goal box says "Reach them, or beat every raider."
+- **A heads-up before finishing early.** If raiders are still standing, it says how many and what you'd go without (prisoners, the clean sweep bonus), with a button to stay and fight.
+- **What it's worth, up front.** The Ready Room lists what winning, each prisoner and each bonus is worth.
+- **Fights with friends pay about three times as much.** It varies by place and difficulty, and each place has a little something of its own. Another win the same day pays less.
+- **Fixed:** a move could stop before it started when one of our own people was hiding in the doorway.
+- **Haul in a raider and they're caught.** Throw a line to a raider who's been pulled out into space and they count as a prisoner. Any still in reach when you win are hauled in too.
+
 ## v0.381.0 — Fighting beside friends, clearer (Dec 31, 2026)
 - **With friends, raiders go by themselves.** The host no longer has to press Carry on. If you'd like the chance to use a small move first, press **Wait for me**, and it stops before each raider.
 - **Small moves show they've been sent.** Use one while someone else is playing and the button changes to "Sent: goes in after this move". It can't be pressed twice, and if it can't happen you get it back with the reason.
