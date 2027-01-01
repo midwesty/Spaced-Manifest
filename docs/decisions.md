@@ -69,6 +69,11 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 16:54 (order of the pockets; HOLDING, no GO yet)
+- **Sprint:** he thinks he clicked a sprint square without realizing. Not a problem yet; roadmap a look at it. He keeps testing.
+- **The roadmap as listed at 16:51 is fine.** Smaller sub-menus stay in later polish.
+- He asked whether stopping to test before the pockets go in is worth it, and whether all four would go in one series. *Claude's proposal:* don't stop after the two fix pushes; put pocket 1 (hunt and Keepers) into the real game, stop there, then pockets 2, 3 and 4 in one run.
+
 ### Jan 1, 2027, 16:51 (small-move button approved; HOLDING, no GO yet)
 - **Approved: button A,** in the panel beside the action's name ("yes to what you said about that... we can go with your recommendation of where it goes").
 - **Sub-menus are still too tall:** after picking an action the panel grows and has a lot of dead space (his photo). The main action menu is the model: "looks great". Roadmap: make the sub-menus as space-efficient as that.
