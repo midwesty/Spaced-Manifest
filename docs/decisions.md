@@ -78,6 +78,13 @@ How to keep it:
 - **The jump drive taking up room on a craft is a good small challenge; keep it as it is** (Mat). He leans toward scoping what's left of the pockets, building all four as prototypes, then putting them in the game.
 - *Claude's new answer, waiting for his yes:* the Rift Drive is an upgrade to the jump drive a craft already has (3 Shearglass), same slot, no bonus slot. *Replaces* Claude's 07:10 "a place of its own".
 
+### Jan 1, 2027, 07:41 (what's in the four pockets; scoping, HOLDING, nothing locked)
+- **The Graveyard** (Mat's idea): eight to ten derelicts floating round you, and something flying from ship to ship and taking them over, so it isn't just another fight with new animations. Then board a blown-out, spooky, ancient ship on its own map, against something unique: robots, or robots that are part living.
+- **What became of the First Ark's robots?** (Mat) A question we'd never asked. He's a little nervous because it touches other systems, but those can follow later; the player might end up with a couple aboard, or with what it takes to make advanced ones.
+- **The Choir:** he thought solving it just opens the way on, and isn't sure it needs a fight.
+- **The Fold:** rearranged rooms won't land, because everybody's ship is the same rooms rearranged. His idea: lights, power and gravity all gone at once, and the people you pick fight wrong versions of themselves (mutations, or part machine).
+- *Claude's answers, waiting for his yes:* the thing in the Graveyard shows where it's going a turn ahead, is only hurt inside a hull, and ends up in the hull we need to board (which we mustn't destroy). The Ark's machines followed their last order, keep the ship running, and mended it and themselves with the living thing it hit; that's how it survived. They see us as damage or spare parts. First met in the Graveyard, understood at the station, able to join later. No fight in the Choir: its creatures are already in the prototype. The Fold: our real layout, mirrored, dark, no gravity; each double does next what its original just did, and has one mutation. No machines in the Fold.
+
 ### Dec 31, 2026, 21:38 (GO: the four pushes, then stop for him and his partner to test)
 - v0.381 friends, clearer; v0.382 rescues and rewards; v0.383 TV and names; v0.384 screen space (tray A). Nothing in them changes what the games send each other, or the hub.
 
