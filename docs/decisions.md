@@ -97,6 +97,12 @@ How to keep it:
 - *Claude's stand-ins, his to change:* the Ark's machines are **the Keepers** (kinds: Mender, Hauler, Tender); the thing in the wrecks is **the Passenger**; the Choir's small creatures need no name unless he wants one.
 - *Mockups to approve* (`archive/mockups/endgame/`): `rift_keepers`, `rift_graveyard_hunt`, `rift_graveyard_wreck`, `rift_fold`, `rift_threshold`. Made with the game's own rooms and people on a sample ship.
 
+### Jan 1, 2027, 08:17 (mockups and names approved; last questions; HOLDING for his GO)
+- **Approved:** the five pocket mockups, the Keepers' look and name, and "everything else you said here": the Passenger, the Maw for the creature, the Gullet for the grafted room (*replaces* the Maw as that room's name, Dec 29), and the six points from 07:48 (injuries stay and you can leave and heal; each pocket counts as the real adventure for the next Mark; solo first; the Choir left as it is; stand-in names; mockups first).
+- **The Keepers must not be reskinned raiders** in what they can do. They don't have to match the cyborgs players build later, which aren't scoped.
+- *Claude's answers, waiting for his yes:* Keepers look after the ship first, so damage to it draws them (bait); they never panic, hold on without gravity and don't shoot; the grown arm reaches 3 squares, over cover. Mender: repairs, and stands a beaten Keeper back up unless it's cuffed or taken apart. Hauler: grabs somebody and carries them to the reactor for parts, slowly. Tender: grows cover and roots that slow people. Shock stops them for a round, fire burns the grown parts. Threshold: one team, normal turns; anyone beside an emitter can move its note one step as their action, listening for a clue is a small move, each round says how many are right, an arm that lands on an emitter knocks its note. Darker wreck: only our lamps and the amber veins, Keepers show as eyes until someone is within 3 squares; a brightness setting and the lists keep it fair.
+- *Proposed order:* the Fold, the Threshold, the hunt, the wreck with the Keepers; one push each with its own full test; then STOP.
+
 ### Dec 31, 2026, 21:38 (GO: the four pushes, then stop for him and his partner to test)
 - v0.381 friends, clearer; v0.382 rescues and rewards; v0.383 TV and names; v0.384 screen space (tray A). Nothing in them changes what the games send each other, or the hub.
 
