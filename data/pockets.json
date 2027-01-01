@@ -117,6 +117,307 @@
       ]
     ]
   },
+  "wreck": {
+    "name": "The Keepers",
+    "icon": "⚙",
+    "short": "On foot inside a wreck older than any ship of ours, with the machines that still look after it.",
+    "about": "The ship the Passenger couldn’t let go of. No lights, no gravity, holes in the floor, and half of it has grown over. The Keepers are still at work.",
+    "ours": false,
+    "soft": null,
+    "switches": [
+      {
+        "k": "dark",
+        "on": "Lights: darker",
+        "off": "Lights: normal",
+        "about": "Darker: you only see a Keeper’s eyes until somebody is within 3 squares of it, or it’s lit up."
+      }
+    ],
+    "limit": 22,
+    "notice": 5,
+    "fixes": 2,
+    "hands": 2,
+    "burns": 1.8,
+    "loosen": 18,
+    "standHp": 0.6,
+    "repair": 35,
+    "strip": 30,
+    "reach": 3,
+    "haulHit": 70,
+    "goal": "ai_core",
+    "crew": [
+      [
+        "hauler",
+        "mender",
+        "tender"
+      ],
+      [
+        "hauler",
+        "mender",
+        "tender",
+        "tender"
+      ],
+      [
+        "hauler",
+        "mender",
+        "tender",
+        "tender"
+      ],
+      [
+        "hauler",
+        "mender",
+        "mender",
+        "tender",
+        "tender"
+      ]
+    ],
+    "keepers": {
+      "mender": {
+        "label": "Mender",
+        "hp": 140,
+        "sk": {
+          "aim": 0,
+          "melee": 5
+        },
+        "about": "Mends the others, and can stand a beaten one back up. Take beaten ones apart before it gets to them."
+      },
+      "hauler": {
+        "label": "Hauler",
+        "hp": 230,
+        "heavy": true,
+        "sk": {
+          "aim": 0,
+          "melee": 6
+        },
+        "about": "Grabs somebody and carries them, slowly, to the reactor for parts. One good hit makes it let go."
+      },
+      "tender": {
+        "label": "Tender",
+        "hp": 110,
+        "fast": 2,
+        "sk": {
+          "aim": 0,
+          "melee": 4
+        },
+        "about": "Quick. Grows roots that tangle people."
+      }
+    },
+    "grounds": {
+      "roots": {
+        "name": "Roots",
+        "color": "#c8a05a",
+        "slow": true,
+        "sets": {
+          "tangled": 1
+        },
+        "fear": 5,
+        "byUs": false
+      }
+    },
+    "statuses": {
+      "tangled": {
+        "name": "Tangled",
+        "icon": "🌿",
+        "mv": 0.5,
+        "aim": -8,
+        "gets": "is tangled in roots",
+        "worth": 11,
+        "text": "Half speed, and poorer aim."
+      },
+      "shorted": {
+        "name": "Shorted",
+        "icon": "⚡",
+        "noAct": true,
+        "gets": "is shorted out",
+        "worth": 26,
+        "text": "Loses the action on their next turn. A Keeper can’t even move."
+      }
+    },
+    "moves": {
+      "claw": {
+        "kind": "act",
+        "foe": true,
+        "name": "Grown arm",
+        "on": "foe",
+        "range": 3,
+        "arc": true,
+        "melee": true,
+        "hit": 75,
+        "dmg": [
+          28,
+          12
+        ],
+        "say": "{a} reaches for {b}.",
+        "look": "line",
+        "icon": "line",
+        "cat": "attack"
+      },
+      "haul": {
+        "kind": "act",
+        "foe": true,
+        "name": "Take hold",
+        "icon": "carry",
+        "cat": "attack"
+      },
+      "strip": {
+        "kind": "act",
+        "foe": true,
+        "name": "Parts",
+        "icon": "hack",
+        "cat": "attack"
+      },
+      "fix": {
+        "kind": "act",
+        "foe": true,
+        "name": "Fix the ship",
+        "icon": "patch",
+        "cat": "tool"
+      },
+      "stand": {
+        "kind": "act",
+        "foe": true,
+        "name": "Stand one up",
+        "icon": "heal",
+        "cat": "heal"
+      },
+      "repair": {
+        "kind": "act",
+        "foe": true,
+        "name": "Mend",
+        "icon": "heal",
+        "cat": "heal"
+      },
+      "roots": {
+        "kind": "act",
+        "foe": true,
+        "name": "Roots",
+        "on": "cell",
+        "range": 6,
+        "radius": 1,
+        "ground": {
+          "k": "roots",
+          "n": 3
+        },
+        "sets": {
+          "tangled": 1
+        },
+        "dmg": [
+          4,
+          3
+        ],
+        "say": "{a} sends roots up through the floor in {b}.",
+        "look": "spores",
+        "icon": "spores",
+        "cat": "power"
+      },
+      "breakfree": {
+        "short": "Struggle free",
+        "kind": "act",
+        "name": "Struggle free",
+        "about": "Get loose from a Keeper",
+        "more": "Try to pull loose. It’s easier for someone good with their fists. A friend can also make it let go with one good hit.",
+        "icon": "again",
+        "when": "can",
+        "cat": "move"
+      },
+      "apart": {
+        "short": "Take apart",
+        "kind": "act",
+        "name": "Take it apart",
+        "about": "So it can’t be stood up",
+        "more": "Pull a beaten Keeper to pieces. A Mender can’t stand it back up after that.",
+        "icon": "hack",
+        "pick": "Pick which beaten Keeper.",
+        "when": "can",
+        "cat": "tool"
+      },
+      "smash": {
+        "short": "Break a panel",
+        "kind": "act",
+        "name": "Break a panel",
+        "about": "Draws the Keepers here",
+        "more": "Break something where they’re standing. To a Keeper the ship comes first: the nearest two drop what they’re doing and come to fix it. Three times for the whole team. Anything that blows up does the same.",
+        "icon": "charge",
+        "team": 3,
+        "cat": "guard"
+      }
+    },
+    "noMoves": [
+      "hack",
+      "lights",
+      "gravity",
+      "air",
+      "doors",
+      "turret",
+      "cuff",
+      "drag"
+    ],
+    "map": {
+      "seed": 41,
+      "things": 6,
+      "vents": 1,
+      "only": [
+        "panel",
+        "pipe",
+        "tank"
+      ],
+      "legend": {
+        "A": "cryo_bay",
+        "B": "hydroponics",
+        "C": "cargo_hold",
+        "D": "quarters",
+        "E": "reactor",
+        "F": "lab",
+        "G": "workshop",
+        "H": "ai_core",
+        "I": "comms"
+      },
+      "labels": {
+        "A": "Cold room",
+        "B": "Overgrown garden",
+        "C": "Old hold",
+        "D": "Old quarters",
+        "E": "Reactor",
+        "F": "Seed store",
+        "G": "Workshop",
+        "H": "Ship’s heart",
+        "I": "Listening room"
+      },
+      "rows": [
+        "....AA##BBB.......",
+        "...AAA#oBBBB##....",
+        "CC#AAA###BB##DDD..",
+        "CCC###oo#####DDDD.",
+        "CCC#EEE##FFF#DDD#.",
+        "##o#EEEE#FFFo##HHH",
+        ".###EEEE#FFF###HHH",
+        "..GG##o######o#HHH",
+        "..GGG##II##.###...",
+        "...GG..II........."
+      ]
+    },
+    "late": "More of them are waking up, all over the ship. We have to go.",
+    "begin": "Nothing has lived here for longer than anyone can say. Somebody has kept the floors swept.",
+    "text": {
+      "say": "Get the ship’s log",
+      "btn": "Take the log",
+      "how": "Reach the ship’s heart and take the log, or stop every Keeper. They leave you alone until you come close or hurt one, and the ship comes first: break something, and the nearest go to fix it.",
+      "fell": "goes still.",
+      "won": "We have the log",
+      "late": "Too many of them",
+      "lost": "They put us away",
+      "withdrew": "We pulled out"
+    },
+    "few": 0.8,
+    "extra": {
+      "standard": [
+        "tender"
+      ],
+      "hard": [
+        "hauler",
+        "tender"
+      ]
+    }
+  },
   "fold": {
     "name": "The Fold",
     "icon": "🌀",

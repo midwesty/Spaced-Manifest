@@ -5,10 +5,10 @@ Older scope notes for many of these items are in `archive/roadmap_to_v0.290.md`;
 
 How to keep it short: when something is built, **delete it here** (the build log has it). When something is scoped or held, add one line.
 
-Updated: Jan 1, 2027 (v0.387).
+Updated: Jan 1, 2027 (v0.388).
 
 ## Next
-000. **GO, Jan 1 08:32: the Rift's other pockets as prototypes.** Still to come: v0.388 the wreck with the Keepers (v0.385 the Fold, v0.386 the Threshold and v0.387 the hunt are built). Then STOP: Mat and his partner test v0.381 to v0.388. After his notes: pockets into the real game (1 and 2, then 3 and 4), the fleet sheet speed series, pockets with friends, the Hollow Station. A "Wait for me" for guests goes in with the speed series. The prototype buttons for the pockets come out before the public plays (spoilers).
+000. **STOP here: Mat and his partner test v0.381 to v0.388** (friends clearer, rescues and rewards, TV and names, the two-row tray, and the four Rift pockets as prototypes: the Graveyard hunt, the Keepers, the Fold, the Threshold). After his notes: pockets into the real game (1 and 2, then 3 and 4), the fleet sheet speed series, pockets with friends, the Hollow Station. A "Wait for me" for guests goes in with the speed series. The prototype buttons for the pockets come out before the public plays (spoilers).
 00. **Mat tests v0.369 to v0.374** (seed ships, move colors, boarding both ways, Flash Doses, friends) **and v0.375 to v0.378** (the Rift wakes, the Drive, the Shallows, the Choir), then a tuning pass. Rift pushes 5 to 7 need his boarding notes first, settlement raids after the Rift. Later ideas: a broken-up seed ship becomes an advanced settlement; up to six players in an away team; planning ahead with friends, only if waiting drags.
 0. Mat tests v0.300 to v0.305 (herds, splicing, who lives aboard, homes, children), then a tuning pass on his notes: rent and fees, how fast guardians step up, splice odds.
 1. Mat tests the Dec 26 run (v0.296 to v0.299: Pit fixes and Take off, two arenas, the runner builder, fleet multiplayer). Then a tuning pass on his notes, and scoping circuits together: a season across both games, how it fits the real game, and progression.

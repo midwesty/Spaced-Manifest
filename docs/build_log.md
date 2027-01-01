@@ -1,5 +1,14 @@
 # Build log
 
+## v0.388.0 — The Keepers, a Rift prototype (Jan 1, 2027)
+- **The Keepers, a new prototype.** On foot inside the wreck the Passenger couldn't let go of: no lights, no gravity, holes in the floor you can see and shoot across. Reach the ship's heart and take the log, or stop every Keeper.
+- **They aren't raiders.** They never panic, never shoot, and no gravity doesn't slow them. They leave you alone until you come close or hurt one, and then they reach three squares, over cover.
+- **The ship comes first.** Break a panel, or blow something up, and the nearest two drop everything to go and fix it. That's your bait.
+- **Three kinds.** A Mender stands beaten Keepers back up, so take those apart. A Hauler grabs someone and carries them to the reactor for parts, until one good hit makes it let go. Tenders are quick, and grow roots that tangle people.
+- Shock freezes them for a round, and fire burns what has grown on them.
+- **Lights: normal or darker.** Darker shows only their eyes until somebody is close.
+- Nothing in it touches your save.
+
 ## v0.387.0 — The Graveyard hunt, a Rift prototype (Jan 1, 2027)
 - **The Graveyard hunt, a new prototype.** A ship battle among nine dead ships. The Passenger flies from wreck to wreck and shoots at you from inside them. It's fought with your own ship, and matched to how strong it is.
 - **Watch for the flicker.** The wreck that flickers is where it goes next. Break that one first and it loses its way. Every wreck you break is one fewer place to hide.

@@ -598,6 +598,17 @@ def threshold_check(pg, name):   # v0.386: the Threshold: move, shoot, listen, t
         if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])") != before: errors.append(f'{name}: the Threshold changed the save')
     except Exception as e: errors.append(f'{name}: the Threshold: {str(e)[:300]}')
 
+def wreck_check(pg, name):   # v0.388: aboard the wreck: Keepers on the board, a panel broken, somebody close, the cards, the darker lights, and the ending
+    try:
+        before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])"); pocket_away(pg, name, 'wreck', ['level:standard', 'level:cozy', 'dark:on', 'dark:off'], 5)
+        q = pg.evaluate("(() => { const B = AWAYVIEW.now.B; return { k: B.units.filter(u => u.keeper).length, imgs: document.querySelectorAll('#awrow img, #awrow svg').length, t: document.querySelector('#awgoal').textContent }; })()")
+        if q['k'] < 3 or 'log' not in q['t'].lower() and 'heart' not in q['t'].lower(): errors.append(f'{name}: the wreck is set up wrong: {q}')
+        pg.evaluate("(() => { const L = AWAYVIEW.now, B = L.B, d = B.units.find(u => u.keeper === 'hauler'); L.st.card = d.id; L.draw(); if (L.V) L.V.seat(d.at, 13); })()"); pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_95_wreck_keeper.png'); pocket_end(pg, name, 'wreck')
+        pocket_open(pg, name, 'wreck', ['dark:on']); pg.wait_for_selector('#away .awstage canvas', timeout=15000); pg.wait_for_timeout(1500); pg.evaluate("(() => { const L = AWAYVIEW.now, d = L.B.units.find(u => u.keeper); if (L.V) L.V.seat(d.at, 15); })()"); pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_95_wreck_dark.png')
+        if name == 'desktop' and not pg.evaluate("(() => { const L = AWAYVIEW.now; return L.B.units.some(u => u.keeper && L.V.hidden(u)); })()"): errors.append(f'{name}: with the lights darker the Keepers are still in plain sight')
+        pocket_end(pg, name, 'wreck')
+        if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])") != before: errors.append(f'{name}: the wreck changed the save')
+    except Exception as e: errors.append(f'{name}: the wreck: {str(e)[:300]}')
 def hunt_check(pg, name):   # v0.387: the Graveyard hunt: nine wrecks, one of them awake, an order at it, and the ending. The save must not change
     try:
         before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res, SIM.S.ammo || null])"); pocket_open(pg, name, 'hunt', ['level:standard', 'level:cozy']); pg.wait_for_selector('#battle .bcanvas', timeout=15000); ready = "UI_DEBUG.huntNow.B.waiting === 'gale' && !!document.querySelector('#battle [data-bo]')"
@@ -2855,7 +2866,7 @@ def seg_battles(pg, name):
         pg.evaluate("() => { document.querySelectorAll('#sheetback').forEach(e => e.remove()); UI_DEBUG.sheet = null; SIM.S.cfg.switches.events = false; }")
     except Exception as e: errors.append(f'{name}: take command broke: {str(e)[:200]}')
     boarding_check(pg, name); rescue_check(pg, name)
-    rift_check(pg, name); choir_check(pg, name); fold_check(pg, name); threshold_check(pg, name); hunt_check(pg, name)
+    rift_check(pg, name); choir_check(pg, name); fold_check(pg, name); threshold_check(pg, name); hunt_check(pg, name); wreck_check(pg, name)
     # v0.350: save a team, put it on call, pick it for a mission; pick temp crew
     try:
         pg.click('[data-tab="missions"]'); pg.click('[data-msub="missions"]'); pg.wait_for_selector('#squads', timeout=8000); pg.click('[data-tmnew]'); pg.wait_for_selector('#tmname', timeout=8000); pg.fill('#tmname', 'Test Team')
