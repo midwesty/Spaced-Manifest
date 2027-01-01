@@ -69,6 +69,13 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 17:03 (pocket 1's story; HOLDING, no GO yet)
+- **The long wreck is one of the First Ark's fleet ships** (the easiest of the two he weighed). Later: redraw it so it looks like an Ark ship and not one of our standard hulls (roadmap).
+- **The Keepers are the Ark's machines.** He likes that.
+- **The Passenger** stays unseen and unexplained: something grown out of the living-and-machine tangle, living in or collecting dead ships. We only ever see it as light and growth moving between hulls.
+- **Only a hint** about the First Ark here; Poignance isn't named yet. He's unsure about one name being both the ship and the people.
+- **Claude's stand-in lines are used as they are** (16:57 table), flagged in the data for him to rewrite in the Builder.
+
 ### Jan 1, 2027, 16:54 (order of the pockets; HOLDING, no GO yet)
 - **Sprint:** he thinks he clicked a sprint square without realizing. Not a problem yet; roadmap a look at it. He keeps testing.
 - **The roadmap as listed at 16:51 is fine.** Smaller sub-menus stay in later polish.
