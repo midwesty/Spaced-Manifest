@@ -4,9 +4,9 @@
   "hunt": {
     "name": "The Graveyard hunt",
     "icon": "☠",
-    "short": "A ship battle among nine dead ships. Something flies from wreck to wreck and shoots at you from inside them.",
-    "about": "Nine dead ships, drifting where no time passes. One of them wakes up and fires. Then a different one.",
-    "wrecks": 9,
+    "short": "A ship battle among dead ships. Something flies from wreck to wreck, shoots at you from inside them, and throws the rest.",
+    "about": "Dead ships, drifting where no time passes. One of them wakes up and fires. Then a different one.",
+    "wrecks": 11,
     "lastAt": 0.3,
     "thrown": 0.1,
     "lost": 0.05,
@@ -24,45 +24,61 @@
       "the Broad Street",
       "the Old Accord",
       "the Wren",
-      "the Tallow Jack"
+      "the Tallow Jack",
+      "the Long Errand",
+      "the Second Sunday",
+      "the Marrow",
+      "the Kind Stranger",
+      "the Ferris"
     ],
     "levels": {
       "cozy": {
         "name": "Cozy",
-        "about": "It hits softly and takes its time.",
+        "about": "It hits softly, takes its time, and seldom throws anything.",
         "hits": 9,
         "bite": 0.07,
         "shield": 0.35,
         "wreck": 1.7,
         "stay": 3,
         "speed": 1,
-        "missiles": 0
+        "missiles": 0,
+        "hurl": 0.09,
+        "every": 4,
+        "first": 3
       },
       "standard": {
         "name": "Standard",
-        "about": "It hits hard and stays two turns in each wreck.",
-        "hits": 11,
-        "bite": 0.125,
+        "about": "It hits hard, stays two turns in each wreck, and throws the others.",
+        "hits": 8.5,
+        "bite": 0.1,
         "shield": 0.5,
         "wreck": 1.9,
         "stay": 2,
         "speed": 1.05,
-        "missiles": 1
+        "missiles": 1,
+        "hurl": 0.14,
+        "every": 3,
+        "first": 2
       },
       "hard": {
         "name": "Hard",
-        "about": "It moves fast, and it throws everything the old ships still carry.",
-        "hits": 12,
-        "bite": 0.138,
+        "about": "It moves fast, a second wreck fires too, and a thrown one knocks something out.",
+        "hits": 7.5,
+        "bite": 0.074,
         "shield": 0.6,
-        "wreck": 2.1,
+        "wreck": 1.9,
         "stay": 2,
         "speed": 1.2,
-        "missiles": 2
+        "missiles": 2,
+        "hurl": 0.15,
+        "every": 2,
+        "first": 2,
+        "second": 0.4,
+        "knock": true
       }
     },
     "text": {
-      "how": "Hit the Passenger while it’s inside a wreck. The one that flickers is where it goes next: break it first and it loses its way. Don’t break the long wreck. We need that one.",
+      "how": "Hit the Passenger while it’s inside a wreck. The one that flickers is where it goes next: break it first and it loses its way. One that shakes is about to be thrown at the spot you’re in: move, or break it first. Wrecks block shots, yours and its. Don’t break the long wreck. We need that one.",
       "begin": "Dead ships on every side. {w} just lit up, and it’s aiming at us.",
       "goes": "It lets go and slips across the dark.",
       "thrown": "The wreck comes apart around it, and it’s thrown clear, hurt.",
@@ -75,7 +91,19 @@
       "wonHead": "The Passenger is gone",
       "lostHead": "We had to pull out",
       "goneHead": "We broke the one we needed",
-      "leftHead": "We left it to its graveyard"
+      "leftHead": "We left it to its graveyard",
+      "shakes": "{w} starts to shake. It’s going to be thrown at {at}, where we are.",
+      "past": "{w} tumbles through the place we just left and comes apart.",
+      "glance": "{w} breaks up against {t}. Not a scratch on her.",
+      "hits": "{w} slams into {t}: {n} damage.",
+      "wrong": "{w} is thrown, and hits {t} instead: {n} damage.",
+      "pinned": "We’re pinned against {t}, and both of us feel it.",
+      "shoved": "We’re knocked back to {at}.",
+      "spoiled": "{w} comes apart before it can be thrown. That hurt it.",
+      "drifts": "{w} drifts in out of the dark.",
+      "knock_jammed": "Our sensors are out for a turn.",
+      "knock_exposed": "Our shields are down on one side for a turn.",
+      "knock_anchored": "Our engines are out for a turn."
     },
     "foe": "the Passenger",
     "paint": [
@@ -115,7 +143,12 @@
         "#56504a",
         "#5a6a6a"
       ]
-    ]
+    ],
+    "block": 3.1,
+    "few": 4,
+    "spare": 3,
+    "flat": 0.3,
+    "loose": 50
   },
   "wreck": {
     "name": "The Keepers",

@@ -1,5 +1,15 @@
 # Build log
 
+## v0.389.0 — The hunt fights back (Jan 1, 2027)
+- **The Passenger throws wrecks.** One starts to shake, with a red line to the spot you're in. It lands a turn later. Move and it misses. Break it first and that hurts the Passenger. Or stand where another wreck takes the hit, even the one it's inside.
+- **No pool balls.** A thrown wreck always comes apart. If it hits you, you're knocked back one spot, and if something is behind you, you both feel it. That's the end of it.
+- **Wrecks really block shots now**, yours and its. The game tells you when one is in the way before you fire. Missiles and the Keel Lance go past.
+- **More wrecks:** eleven to start, and a few more drift in when it's running short.
+- **Hard has teeth.** A second wreck fires too (you can see which one a turn ahead), and a throw that lands knocks out your sensors, a shield or your engines for a turn.
+- **Fairer matching.** The fight now counts your missiles, your wingmate and your close-range weapons when it sizes itself to your ship.
+- **Ramming, in every battle:** any neighbouring spot is now close enough, above and below included.
+- The camera stays closer when the Passenger jumps.
+
 ## v0.388.0 — The Keepers, a Rift prototype (Jan 1, 2027)
 - **The Keepers, a new prototype.** On foot inside the wreck the Passenger couldn't let go of: no lights, no gravity, holes in the floor you can see and shoot across. Reach the ship's heart and take the log, or stop every Keeper.
 - **They aren't raiders.** They never panic, never shoot, and no gravity doesn't slow them. They leave you alone until you come close or hurt one, and then they reach three squares, over cover.

@@ -110,7 +110,7 @@ function movesOf(B, s, D) {   // which Orders this ship has, and why any are gre
     if (m.kind === 'withdraw' && B.berths[s.berth].shell !== 'outer') why = 'Only from the outer shell.';
     if (m.kind === 'withdraw' && s.withdrawing != null) why = 'Pulling out: ' + s.withdrawing + ' more turn' + (s.withdrawing === 1 ? '' : 's') + '.';   // v0.135: choosing it again used to restart the countdown
     if ((m.kind === 'move' || m.kind === 'withdraw') && (s.effects.anchored || 0) > 0) why = 'Anchored: you can’t move.';
-    if (m.close && !foes(B, s).some(o => dist(pos(B, s), pos(B, o)) <= CLOSE)) why = 'No enemy close enough: Burn in closer first.';
+    if (m.close && !foes(B, s).some(o => byUs(B, s, o))) why = 'No enemy close enough: Burn in closer first.';
     if (m.kind === 'lance' && s.lance) why = 'Already charging.';
     if (m.kind === 'interpose' && !friends(B, s).some(o => o !== s)) why = 'No ally here to cover.';
     if (m.ammo && !((s.ammo || {})[m.ammo] > 0)) why = 'None left: fabricate more before a fight.';
@@ -118,8 +118,8 @@ function movesOf(B, s, D) {   // which Orders this ship has, and why any are gre
     out.push({ id: m.id, label: m.label, kind: m.kind, about: m.about, why, needsTarget: ['attack', 'scan', 'debuff', 'heal', 'tractor', 'harpoon', 'lance', 'aegis', 'interpose', 'lock'].includes(m.kind) && m.shape !== 'all', ammo: m.ammo ? (s.ammo || {})[m.ammo] || 0 : null, needsBerth: m.kind === 'move' || m.kind === 'field' }); }
   return out;
 }
-const CLOSE = 13;
-function targetsFor(B, s, moveId, D) { const m = D.battle.orders.find(x => x.id === moveId); if (!m) return []; if (m.kind === 'interpose') return friends(B, s).filter(o => o !== s); if (m.kind === 'heal' || m.kind === 'aegis') return friends(B, s).filter(o => m.kind === 'aegis' || !o.wingOf || o.hull < o.hullMax); const f = foes(B, s); return m.close ? f.filter(o => dist(pos(B, s), pos(B, o)) <= CLOSE) : f; }
+const CLOSE = 13, byUs = (B, a, b) => dist(pos(B, a), pos(B, b)) <= CLOSE || B.berths[a.berth].nb.includes(b.berth);   // v0.389: every neighbouring berth is close enough to ram, above and below included
+function targetsFor(B, s, moveId, D) { const m = D.battle.orders.find(x => x.id === moveId); if (!m) return []; if (m.kind === 'interpose') return friends(B, s).filter(o => o !== s); if (m.kind === 'heal' || m.kind === 'aegis') return friends(B, s).filter(o => m.kind === 'aegis' || !o.wingOf || o.hull < o.hullMax); const f = foes(B, s); return m.close ? f.filter(o => byUs(B, s, o)) : f; }
 function fieldBerths(B, s) { const seen = new Map([[s.berth, 0]]), q = [s.berth]; while (q.length) { const b = q.shift(), d = seen.get(b); if (d >= 4) continue; for (const nb of B.berths[b].nb) if (!seen.has(nb)) { seen.set(nb, d + 1); q.push(nb); } }
   return [...seen.keys()].filter(b => b !== s.berth).map(b => ({ berth: b, hops: seen.get(b), name: B.berths[b].name, who: (alive(B).find(o => o.berth === b) || {}).name || null })); }
 
@@ -130,9 +130,9 @@ function callout(B, role, key, D) { const ppl = (B.crew[role] || []).concat(B.cr
 /* ---------- combat ---------- */
 function shellOf(B, s) { return B.R.shells.find(x => x.id === B.berths[s.berth].shell); }
 function blocker(B, a, t) {   // the first ship sitting in the line of fire, if any
-  const A = pos(B, a), T = pos(B, t), L = dist(A, T); let best = null, bk = 1;
-  for (const o of alive(B)) { if (o === a || o === t) continue; const P = pos(B, o), k = ((P.x - A.x) * (T.x - A.x) + (P.y - A.y) * (T.y - A.y) + (P.z - A.z) * (T.z - A.z)) / (L * L); if (k <= 0.05 || k >= 0.95) continue;
-    const C = { x: A.x + (T.x - A.x) * k, y: A.y + (T.y - A.y) * k, z: A.z + (T.z - A.z) * k }; if (dist(C, P) < B.R.blockRadius && k < bk) { bk = k; best = o; } }
+  const fl = (B.x && B.x.flat) || 1, at = s => { const p = pos(B, s); return fl === 1 ? p : { x: p.x, y: p.y * fl, z: p.z }; }, A = at(a), T = at(t), L = dist(A, T) || 1; let best = null, bk = 1;   // flat: measured the way it's drawn, so what you see in the way is in the way
+  for (const o of alive(B)) { if (o === a || o === t) continue; const P = at(o), k = ((P.x - A.x) * (T.x - A.x) + (P.y - A.y) * (T.y - A.y) + (P.z - A.z) * (T.z - A.z)) / (L * L); if (k <= 0.05 || k >= 0.95) continue;
+    const C = { x: A.x + (T.x - A.x) * k, y: A.y + (T.y - A.y) * k, z: A.z + (T.z - A.z) * k }; if (dist(C, P) < ((B.x && B.x.block) || B.R.blockRadius) && k < bk) { bk = k; best = o; } }
   return best;
 }
 function cloudFor(B, t) { return (B.clouds || []).find(c => c.hp > 0 && c.turns > 0 && c.side === t.side && (c.berth === t.berth || B.berths[t.berth].nb.includes(c.berth))); }
@@ -282,8 +282,8 @@ function enemyAct(B, s) { bossHelm(B, s);
   const D = B.D; let it = B.intent[s.id]; const t = it && it.target && shipById(B, it.target); if (!it || (it.target && (!t || t.down || t.gone))) { planIntent(B, s); it = B.intent[s.id]; }
   if (!it) { endTurn(B, s, { ct: B.R.baseCT }); return null; } const T = it.target && shipById(B, it.target); let out = null;
   if ((it.move === 'attack' || it.move === 'ram' || it.move === 'missile') && (s.effects.ghosted || 0) > 0) { out = log(B, s, '👻 ' + cap(s.name) + ' fires at a ghost signal. Nothing there.', 'good', { fx: 'enemyfire', target: s.id, hits: [{ target: s.id, miss: true }] }); }
-  else if (it.move === 'attack' || it.move === 'ram') { const bl = blocker(B, s, T), real = bl && bl.side !== s.side ? bl : T, base = it.move === 'ram' ? s.ram : s.guns;
-    const r = bl && bl.side === s.side ? { target: T.id, miss: true, blocked: bl.id } : hitOne(B, s, real, base, {}); if (bl && bl.side !== s.side) r.blockedFor = T.id;
+  else if (it.move === 'attack' || it.move === 'ram') { const bl = blocker(B, s, T), mine = bl && (bl.side === s.side || bl.needed), real = bl && !mine ? bl : T, base = it.move === 'ram' ? s.ram : s.guns;
+    const r = mine ? { target: T.id, miss: true, blocked: bl.id } : hitOne(B, s, real, base, {}); if (bl && !mine) r.blockedFor = T.id;
     if (it.move === 'ram' && !r.miss) addEffect(B, real, 'stalled', 1, s); s.heat += 14;
     const crit = !!r.crit, hitWord = r.miss ? (r.blocked ? 'blocked by ' + shipById(B, r.blocked).name : 'misses') : r.picket ? 'hits a picket drone' : (r.dmg + r.sh) + ' damage' + (crit ? ' (critical!)' : '') + (r.blockedFor ? ' (to ' + real.name + ', in the way)' : '');
     const c = real.side === 'us' && !r.miss ? callout(B, 'bridge', 'hit', D) : null;
@@ -336,7 +336,7 @@ function step(B, maxActs) {
     if (s.side === 'us' && s.you) { if (!B.queued[s.id]) { B.waiting = s.id; break; } B.waiting = null; if (!startTurn(B, s)) { check(B); continue; } const q = B.queued[s.id]; delete B.queued[s.id];
       if (canOrder(B, s.id, q)) { log(B, s, 'The order no longer works (' + canOrder(B, s.id, q) + '). ' + cap(s.name) + ' braces instead.', 'info'); s.braced = true; endTurn(B, s, { ct: 70 }); }
       else { out.push(act(B, s, q)); B.pacts = (B.pacts || 0) + 1; B.round = Math.floor(B.pacts / (B.np || 1)); if (B.round >= B.R.turnCap && !B.over && !B.x) { log(B, null, 'They’ve had enough: the enemy pulls back.', 'info'); B.over = { result: 'held' }; } } }
-    else if (s.side === 'them') { if (startTurn(B, s)) out.push(enemyAct(B, s)); if (xr(B, 'acted') && !B.over) xr(B, 'acted')(B, s); }
+    else if (s.side === 'them') { if (startTurn(B, s) && !(xr(B, 'act') && xr(B, 'act')(B, s))) out.push(enemyAct(B, s)); if (xr(B, 'acted') && !B.over) xr(B, 'acted')(B, s); }
     else if (s.convoy) { if (startTurn(B, s)) { s.braced = true; endTurn(B, s, { ct: B.R.baseCT }); } }
     else { s.next = Infinity; }
     if (B.hold && !B.over) holdTick(B);
@@ -380,6 +380,6 @@ function feed(B) {   // apply every recorded input due at this moment; returns f
   return !(B.waiting && !B.queued[B.waiting] && B.si >= (B.script || []).length); }
 function revive(B, D) { Object.defineProperty(B, 'D', { value: D, enumerable: false, writable: true }); return B; }   // after loading a saved battle
 
-const API = { X: XR, log, planIntent, addEffect, pos, dist, rng, players, replay, feed, _hitOne: hitOne, fieldBerths, start, revive, step, order, canOrder, helm, helmWhy, helmTick, turnOrder, current, card, reach, hopsOf, movesOf, odds, targetsFor, result, shipById, alive, foes, friends, berths, tierFor, speedOf };
+const API = { X: XR, blocker, endTurn, hitOne, down, log, planIntent, addEffect, pos, dist, rng, players, replay, feed, _hitOne: hitOne, fieldBerths, start, revive, step, order, canOrder, helm, helmWhy, helmTick, turnOrder, current, card, reach, hopsOf, movesOf, odds, targetsFor, result, shipById, alive, foes, friends, berths, tierFor, speedOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.BATTLE = API;
 })(typeof window !== 'undefined' ? window : globalThis);
