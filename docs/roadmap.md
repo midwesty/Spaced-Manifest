@@ -9,6 +9,15 @@ Updated: Jan 1, 2027 (v0.388).
 
 ## Next
 000. **STOP here: Mat and his partner test v0.381 to v0.388** (friends clearer, rescues and rewards, TV and names, the two-row tray, and the four Rift pockets as prototypes: the Graveyard hunt, the Keepers, the Fold, the Threshold). After his notes: pockets into the real game (1 and 2, then 3 and 4), the fleet sheet speed series, pockets with friends, the Hollow Station. A "Wait for me" for guests goes in with the speed series. The prototype buttons for the pockets come out before the public plays (spoilers).
+000a. **Mat's prototype notes, Jan 1 16:15 (HOLDING; proposals not yet approved).** All four played well, nothing blocks. Checked in the code after his notes:
+   - Hunt: too easy, a bit samey. Ideas on the table: the Passenger throws wrecks (his), two wrecks firing at once on harder levels (his), more wrecks. FOUND: wrecks never block a shot (0 of 2,427 in 60 test fights), though the tip says they do. Strength matching (`punch`) only counts our best single order without ammo, so a well-fitted ship outclasses it. Ramming reaches 13 units in any direction, which misses some spots that look adjacent.
+   - Keepers: a straight run to the log wins about 3 rounds in, 75 to 95% of the time (computer team that never shoots).
+   - Fold: doubles never shoot if we never do; a straight run wins in about 4 rounds on every level.
+   - "Move ate my action": a move never costs the action; the cream-outlined squares are a sprint, which does. No gravity halves the blue squares, so they come up far more.
+   - Threshold: the ending stops moving after about 3 seconds, and nothing says the thing behind the door is the station. No team picker yet; he asks if keen listeners belong.
+   - All away fights: steady aim used after shooting is wasted (cleared at the end of the round) though it says "next shot". Offer steady aim beside the shot, clip on beside blowing a room. Cancel needs its own color. The breach blast should come before we place people. Reaching the objective is too quick in general.
+   - Shared: the red and yellow "back to the fight" wipe is too fast to read.
+   - Real version: the usual away-team picker and Ready Room instead of the basic menus. No multiplayer in any of the four yet.
 00. **Mat tests v0.369 to v0.374** (seed ships, move colors, boarding both ways, Flash Doses, friends) **and v0.375 to v0.378** (the Rift wakes, the Drive, the Shallows, the Choir), then a tuning pass. Rift pushes 5 to 7 need his boarding notes first, settlement raids after the Rift. Later ideas: a broken-up seed ship becomes an advanced settlement; up to six players in an away team; planning ahead with friends, only if waiting drags.
 0. Mat tests v0.300 to v0.305 (herds, splicing, who lives aboard, homes, children), then a tuning pass on his notes: rent and fees, how fast guardians step up, splice odds.
 1. Mat tests the Dec 26 run (v0.296 to v0.299: Pit fixes and Take off, two arenas, the runner builder, fleet multiplayer). Then a tuning pass on his notes, and scoping circuits together: a season across both games, how it fits the real game, and progression.
