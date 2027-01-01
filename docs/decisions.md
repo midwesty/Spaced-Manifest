@@ -69,6 +69,14 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 16:30 (his notes on the four prototypes; HOLDING, no GO yet)
+- **"If I didn't comment, assume I agree":** wrecks should really block shots; the reactor restarted before the ship's heart opens; doubles attack by themselves if their original hasn't; no captures in the Fold; numbers tuned later; gameplay fixes before the pockets go into the real game. Small items stay on the roadmap.
+- **"Move used my action": hold off.** He doesn't think he hit Sprint. He'll test more; don't chase it yet.
+- **Thrown wrecks: liked, still scoping.** A system knocked out on Hard seems OK to him. His worries: no room to land, chain reactions, crowding. If it works here, pushing and crashing could go into all ship battles (roadmap).
+- **Listeners at the Threshold:** no requirement needed just because he suggested it.
+- **Prototypes must stay the same as the game** so they can keep being used for testing.
+- *Found:* the shape behind the Threshold's door doesn't match the approved Hollow Station (Dec 29: the spiral with the First Ark stuck in it). Use the approved one.
+
 ### Jan 1, 2027, 07:10 (chatting about the pockets; HOLDING, nothing decided)
 - **The Rift so far is fun and "a good change of pace"** (Mat, two of three relics found). Quick for him because he had already visited nearly every system; he expects it to be a longer, exciting hunt for newer players, and is happy with that. He felt good about the Choir, and hasn't replayed it since v0.380.
 - *His questions:* should small ships get the Rift Drive automatically with the Gale's, or be fitted with one; would building the four pockets as prototypes first help or get in the way.
