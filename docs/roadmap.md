@@ -19,6 +19,7 @@ Updated: Jan 1, 2027 (v0.388).
    - **Sub-menus smaller (Mat, Jan 1 16:51), all on-foot fights:** after picking an action the panel grows and is mostly empty. Make it as tight as the main two-row action menu: no paragraph, name and targets in two rows, no height change if it fits.
    - Sprint squares can be clicked without pressing Sprint, so a sprint can happen by accident. Might need a look: only let them work after Sprint is pressed. Waiting on his testing.
    - The long wreck redrawn as one of the First Ark's fleet ships, not one of our standard hulls.
+   - Wording: the Poignance is the ship, the Poignant are the people. Fix places that blur them (ship labels, tips).
    - Shared: the red and yellow "back to the fight" wipe is too fast to read.
    - Real version: the usual away-team picker and Ready Room instead of the basic menus. No multiplayer in any of the four yet.
 00. **Mat tests v0.369 to v0.374** (seed ships, move colors, boarding both ways, Flash Doses, friends) **and v0.375 to v0.378** (the Rift wakes, the Drive, the Shallows, the Choir), then a tuning pass. Rift pushes 5 to 7 need his boarding notes first, settlement raids after the Rift. Later ideas: a broken-up seed ship becomes an advanced settlement; up to six players in an away team; planning ahead with friends, only if waiting drags.

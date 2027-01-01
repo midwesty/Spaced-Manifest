@@ -69,6 +69,12 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 17:06 (GO: the hunt, on foot, pocket 1 in the real game)
+- **GO,** in order, one push each, live as each passes ("keep the pipeline full and moving. Testing smartly but thoroughly"): **v0.389** the hunt (thrown wrecks, more wrecks that block shots, two firing at once on Hard, fairer matching, every neighbor in ramming range); **v0.390** on foot (Steady aim / Clip on button A and red Cancel in every on-foot fight, the Keepers' reactor step, doubles that attack by themselves); **v0.391** pocket 1 in the real game (Ready Room, cutaways, rewards, injuries, four lights, mission card, story lines). Then **STOP** for him to test. Pockets 2, 3 and 4 in one series after that.
+- **Thrown wrecks as scoped at 16:30:** aimed at a spot and shown a turn ahead; a thrown wreck always breaks up; one bump at most; a shove only into a free spot, otherwise nobody moves and both are hurt; the long wreck can't be thrown or hurt by it; about 12 wrecks at most, a few more drift in; a throw every other turn at most; on Hard one system is out for a turn.
+- **Pocket 1's story is locked** (17:03 and Claude's answer): the long wreck is an Ark fleet ship, CAM only notices the mark the Poignant paint on their ships; the Passenger is kin to what grew on the Keepers and is never explained; the log's last entry points further in.
+- **Poignance is the ship, the Poignant are the people.** Roadmap: clean up places that blur the two (such as "Poignance descendants").
+
 ### Jan 1, 2027, 17:03 (pocket 1's story; HOLDING, no GO yet)
 - **The long wreck is one of the First Ark's fleet ships** (the easiest of the two he weighed). Later: redraw it so it looks like an Ark ship and not one of our standard hulls (roadmap).
 - **The Keepers are the Ark's machines.** He likes that.
