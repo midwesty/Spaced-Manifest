@@ -14,7 +14,7 @@ Updated: Jan 1, 2027 (v0.388).
    - Keepers: a straight run to the log wins about 3 rounds in, 75 to 95% of the time (computer team that never shoots).
    - Fold: doubles never shoot if we never do; a straight run wins in about 4 rounds on every level.
    - "Move ate my action": a move never costs the action; the cream-outlined squares are a sprint, which does. No gravity halves the blue squares, so they come up far more.
-   - Threshold: the ending stops moving after about 3 seconds, and nothing says the thing behind the door is the station. No team picker yet; he asks if keen listeners belong.
+   - Threshold: the ending stops moving after about 3 seconds, and nothing says the thing behind the door is the station. **Polish pass (Mat, Jan 1 16:39): swap it for the approved Hollow Station, the spiral with the First Ark stuck in it, when the real station model is built; keep it moving, drift toward it.** No team picker yet; he asks if keen listeners belong.
    - All away fights: steady aim used after shooting is wasted (cleared at the end of the round) though it says "next shot". Offer steady aim beside the shot, clip on beside blowing a room. Cancel needs its own color. The breach blast should come before we place people. Reaching the objective is too quick in general.
    - Shared: the red and yellow "back to the fight" wipe is too fast to read.
    - Real version: the usual away-team picker and Ready Room instead of the basic menus. No multiplayer in any of the four yet.

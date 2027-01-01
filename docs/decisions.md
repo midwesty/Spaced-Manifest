@@ -69,6 +69,12 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 16:39 (small moves beside an action, the Threshold, coming back to the Rift; HOLDING, no GO yet)
+- **Steady aim and clip on: one on/off button, his idea.** Shown once after picking the action, never two buttons per target; always there while the small move is unused. It must not make the smaller action panel big again. *Replaces* Claude's two buttons per target and the 90% rule. He wants a mockup approved first because it goes into every on-foot fight: `archive/mockups/endgame/small_move_*.jpg` sent (A in the panel, Claude's pick; B in the yellow bar). Waiting for his choice.
+- **The Threshold's ending (wrong station):** he'd put it on the roadmap for a polish pass, not now. Must not be forgotten.
+- **Listening at the Threshold:** he leans toward leaving special listeners out. *Claude's proposal:* anyone can listen for one clue each; keen ears stay special to the Choir only.
+- **Players must understand there are more pockets** and that going back in leads somewhere new, without a lot of text. *Claude's proposal:* four lights in the Rift, one behind another: cleared ones glow, the next one stirs, the rest are dark; the way out shows the next one waking; the mission card gets the same four, like the three relics.
+
 ### Jan 1, 2027, 16:30 (his notes on the four prototypes; HOLDING, no GO yet)
 - **"If I didn't comment, assume I agree":** wrecks should really block shots; the reactor restarted before the ship's heart opens; doubles attack by themselves if their original hasn't; no captures in the Fold; numbers tuned later; gameplay fixes before the pockets go into the real game. Small items stay on the roadmap.
 - **"Move used my action": hold off.** He doesn't think he hit Sprint. He'll test more; don't chase it yet.
