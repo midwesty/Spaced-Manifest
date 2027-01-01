@@ -103,6 +103,12 @@ How to keep it:
 - *Claude's answers, waiting for his yes:* Keepers look after the ship first, so damage to it draws them (bait); they never panic, hold on without gravity and don't shoot; the grown arm reaches 3 squares, over cover. Mender: repairs, and stands a beaten Keeper back up unless it's cuffed or taken apart. Hauler: grabs somebody and carries them to the reactor for parts, slowly. Tender: grows cover and roots that slow people. Shock stops them for a round, fire burns the grown parts. Threshold: one team, normal turns; anyone beside an emitter can move its note one step as their action, listening for a clue is a small move, each round says how many are right, an arm that lands on an emitter knocks its note. Darker wreck: only our lamps and the amber veins, Keepers show as eyes until someone is within 3 squares; a brightness setting and the lists keep it fair.
 - *Proposed order:* the Fold, the Threshold, the hunt, the wreck with the Keepers; one push each with its own full test; then STOP.
 
+### Jan 1, 2027, 08:32 (GO: the four pocket prototypes, then stop)
+- **GO:** 1 the Fold; 2 the Threshold; 3 the Graveyard hunt; 4 the wreck with the Keepers. One push each, live as each passes, keep the pipeline full, stop for anything that needs him. Then **STOP** for him and his partner to test. Prototypes only: saves and Rift progress untouched; the Choir stays as it is.
+- **Testing for this batch** (he left it to Claude, who'd do it this way anyway): the full test on the first and last pushes; a focused check on the middle two (the new prototype, real boarding, ship battles, two-player fights, starting and loading a save, phone and computer). The full test any time a push touches saves or the main game, or a focused check finds something odd. When the pockets go into the real game: the full test every time. *Loosens* "full test before anything goes live" for pushes that stay in one corner of the game.
+- **The wreck looks like its mockup, with a switch in the prototype's menu: Lights, normal or darker** (darker: Keepers are only eyes until someone is close). Darker could become part of Hard later.
+- Yes to the 08:17 answers: how the Keepers fight, how the Threshold's turns work, the build order.
+
 ### Dec 31, 2026, 21:38 (GO: the four pushes, then stop for him and his partner to test)
 - v0.381 friends, clearer; v0.382 rescues and rewards; v0.383 TV and names; v0.384 screen space (tray A). Nothing in them changes what the games send each other, or the hub.
 
