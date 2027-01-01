@@ -69,6 +69,13 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 20:57 (the next pushes agreed in outline; still HOLDING for his GO)
+- **Anything he doesn't question is agreed:** the friend fixes, Carry on, small moves, the activity line, rescues, about three times the friend rewards with less for same-day repeats, pulling in raiders from space, names, the TV in boarding.
+- **Trip times he saw in a race:** 5.5 to 7.5 seconds each. The 10 to 15 he feels in boarding fits two trips: one up from you, one down to them.
+- **A lighter check-in for every kind of fleet match:** yes, as long as everything else is caught up before and after. The direct link is fine now or later, but must not hold up the roadmap.
+- **The tray mockup goes into the next run of pushes.**
+- *Proposed order:* 1 friends, faster and clearer (and the mockup sent); 2 lighter check-ins; 3 rescues and rewards; 4 the TV and names; 5 screen space, after he picks a tray; STOP. Then the pockets (Rift pushes 5 to 7).
+
 ### Dec 31, 2026, 20:49 (scoping the next pushes; still HOLDING)
 - **Moving and shrinking the TV:** boarding fights first; the other game modes go on the roadmap once it works there.
 - **Knocked down (7):** stays as it is. **Galactic news (14) and log replays (17):** scope later.
