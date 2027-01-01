@@ -1117,3 +1117,16 @@ ul.annum li > .linkish { justify-self: start; text-align: left; }
 /* v0.365: pool on a phone: the bar stays short (Action shots moves under More) and Shoot is never covered */
 .plcuts2 { display: none; } @media (max-width: 640px) { .plview .plbar #cdcuts { display: none; } .plcuts2 { display: inline-flex; } .plview .plctl .plpowbox { flex: 1 1 210px; } .plview .plctl .plpowbox .btn { flex: none; } }
 @media (max-width: 640px) { .plview .plcap { top: 132px; } }
+
+/* v0.383: the TV in a boarding fight: a strip to drag it by, corner and size buttons */
+.ptv .ptvmv { display: none; }
+.ptv.mv { padding-top: 36px; box-sizing: border-box; background: #0d1219; }
+.ptv.mv .ptvmv { position: absolute; left: 0; right: 0; top: 0; height: 36px; display: flex; gap: 2px; align-items: center; padding-right: 68px; }
+.ptv.mv .ptvgrip { flex: 1; min-width: 0; height: 36px; border: 0; background: none; color: #dfe8ee; font: inherit; font-size: .84rem; cursor: grab; touch-action: none; text-align: left; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+.ptv.mv.drag .ptvgrip { cursor: grabbing; } .ptv.mv.drag iframe, .ptv.mv.drag .ptvfilm { pointer-events: none; }
+.ptv.mv .ptvgrip:focus-visible { outline: 2px solid #8ecdf2; outline-offset: -2px; }
+.ptv.mv .btn { min-width: 32px; min-height: 32px; padding: 2px 4px; }
+.ptv.mv .ptvbar { top: 2px; right: 2px; opacity: 1; } .ptv.mv #ptvmode { display: none; }
+.ptv.mv #ptvyt { font-size: 0; } .ptv.mv #ptvyt::before { content: '↗'; font-size: 1rem; }
+.ptv.mv .ptvfilm { top: 36px; }
+.ptv.mv.tiny .ptvgrip { text-align: center; padding: 0; font-size: 1.1rem; } .ptv.mv.tiny .ptvgrip span + span { display: none; } .ptv.mv .ptvmv, .ptv.mv .ptvbar { gap: 1px; }

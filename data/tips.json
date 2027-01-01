@@ -1309,7 +1309,7 @@
    "id": "panel:awayreal",
    "cat": "missions",
    "title": "The team is there",
-   "text": "Boarding a disabled ship, hitting a raider base, following raiders, breaking someone out and storming the camp where our people are held all end in a fight on foot. Time waits when the team gets there. Lead it, or let the team handle it. Only the people you sent can fight, so pick them well: better odds when you plan mean fewer raiders waiting. If it goes badly, anyone left behind is held by raiders and you can go after them. Blowing out rooms over there means less to bring home. The Ready Room says what winning, each prisoner and each bonus is worth. If you can finish with raiders still standing, the game says what you'd go without first."
+   "text": "Boarding a disabled ship, hitting a raider base, following raiders, breaking someone out and storming the camp where our people are held all end in a fight on foot. Time waits when the team gets there. Lead it, or let the team handle it. Only the people you sent can fight, so pick them well: better odds when you plan mean fewer raiders waiting. If it goes badly, anyone left behind is held by raiders and you can go after them. Blowing out rooms over there means less to bring home. The Ready Room says what winning, each prisoner and each bonus is worth. If you can finish with raiders still standing, the game says what you'd go without first. Raiders you catch keep their name and face in the brig."
   },
   {
    "id": "panel:awayback",
@@ -1600,7 +1600,7 @@
    "id": "panel:tv",
    "cat": "crew",
    "title": "The TV",
-   "text": "Paste a YouTube link, a video or a whole playlist, and it plays on the TV on the wall for the room. Louder the closer you stand. Just for you: pop it out into a bigger player (with YouTube's own controls), hide it, mute it or turn it down. Captions are on if you have Captions turned on in Settings.",
+   "text": "Paste a YouTube link, a video or a whole playlist, and it plays on the TV on the wall for the room. Louder the closer you stand. Just for you: pop it out into a bigger player (with YouTube's own controls), hide it, mute it or turn it down. Captions are on if you have Captions turned on in Settings. In a boarding fight you can drag it by its top strip, send it to a corner, or make it smaller or bigger, and it stays where you left it.",
    "_placeholder": true
   },
   {

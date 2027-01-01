@@ -2,6 +2,16 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.383.0",
+   "date": "Dec 31, 2026",
+   "title": "The TV in boarding fights, and who raiders are",
+   "items": [
+    "Move the TV in a boarding fight. Drag it by the strip on top, send it to a corner, or make it smaller or bigger. It stays where you left it. (Boarding fights only for now. \"Sound only\" is still in the TV panel.)",
+    "166 raider names. It used to be 14. No two alike in one fight, and never the same as someone on your team.",
+    "Prisoners are who you caught. They keep the name and face they had in the fight, and the last page says who's in the brig. With friends, each of you gets different ones. Anyone already in your brig stays as they are."
+   ]
+  },
+  {
    "v": "v0.382.0",
    "date": "Dec 31, 2026",
    "title": "Rescues and rewards",

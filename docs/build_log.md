@@ -1,5 +1,10 @@
 # Build log
 
+## v0.383.0 — The TV in boarding fights, and who raiders are (Dec 31, 2026)
+- **Move the TV in a boarding fight.** Drag it by the strip on top, send it to a corner, or make it smaller or bigger. It stays where you left it. (Boarding fights only for now. "Sound only" is still in the TV panel.)
+- **166 raider names.** It used to be 14. No two alike in one fight, and never the same as someone on your team.
+- **Prisoners are who you caught.** They keep the name and face they had in the fight, and the last page says who's in the brig. With friends, each of you gets different ones. Anyone already in your brig stays as they are.
+
 ## v0.382.0 — Rescues and rewards (Dec 31, 2026)
 - **Rescues look like rescues.** The people you came for are really in the room, tied up, with their own faces. The button says **Free (name)**. They're cut loose at the end, join the cheer, and show on the last page. The room they're in can't be blown out.
 - **What wins it, in words.** The goal box says "Reach them, or beat every raider."
