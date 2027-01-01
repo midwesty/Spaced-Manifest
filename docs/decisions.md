@@ -85,6 +85,12 @@ How to keep it:
 - **The Fold:** rearranged rooms won't land, because everybody's ship is the same rooms rearranged. His idea: lights, power and gravity all gone at once, and the people you pick fight wrong versions of themselves (mutations, or part machine).
 - *Claude's answers, waiting for his yes:* the thing in the Graveyard shows where it's going a turn ahead, is only hurt inside a hull, and ends up in the hull we need to board (which we mustn't destroy). The Ark's machines followed their last order, keep the ship running, and mended it and themselves with the living thing it hit; that's how it survived. They see us as damage or spare parts. First met in the Graveyard, understood at the station, able to join later. No fight in the Choir: its creatures are already in the prototype. The Fold: our real layout, mirrored, dark, no gravity; each double does next what its original just did, and has one mutation. No machines in the Fold.
 
+### Jan 1, 2027, 07:48 (pockets: the machines liked, the Threshold explained; scoping, HOLDING)
+- **Prototype menus stay basic and minimal;** a little rework when the pockets go into the real game is fine (Mat).
+- **He likes the Ark's machines** and how they lead to better AutoMachs later, and "the rest of your ideas here" (the 07:41 answers).
+- **The Fold's doubles copying their originals is fine, but it must always come to an end:** no stalemate of heal for heal, nothing drawn out.
+- *Claude's answers, waiting for his yes:* the Fold is won by taking back power, gravity and lights and then the Bridge, not by beating every double; each system won back weakens the doubles; they never copy healing; tested with hundreds of computer-played fights, aiming for 8 to 10 rounds. The Threshold is a fight on foot, outside on our own hull in suits: our anchor holds the last door open, the creature's arms come down on marked squares to tear it loose, some of the team fight them off while others set four emitters to the right notes (the Choir's rule, smaller). It can't be killed; the right notes calm it and the door opens. Lost if the anchor breaks. Mockups before building.
+
 ### Dec 31, 2026, 21:38 (GO: the four pushes, then stop for him and his partner to test)
 - v0.381 friends, clearer; v0.382 rescues and rewards; v0.383 TV and names; v0.384 screen space (tray A). Nothing in them changes what the games send each other, or the hub.
 
