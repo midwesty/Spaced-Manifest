@@ -704,7 +704,7 @@
    "cat": "attack"
   },
   "pin": {
-   "kind": "act",
+   "short": "Pin down", "kind": "act",
    "name": "Pin them down",
    "about": "Half speed, poor aim",
    "more": "Fires across a wide patch. Everyone caught in it is Pinned for a round: half speed and poor aim. It frightens them too.",
@@ -741,7 +741,7 @@
    "cat": "attack"
   },
   "drag": {
-   "kind": "act",
+   "short": "Grab, drag", "kind": "act",
    "name": "Grab and drag",
    "about": "Take a raider with you",
    "more": "Grab hold of a raider and pull them along when you move, like into a fire or out of a doorway. They struggle.",
@@ -788,7 +788,7 @@
    "cat": "heal"
   },
   "gun": {
-   "kind": "act",
+   "short": "Set up gun", "kind": "act",
    "name": "Set up a gun",
    "about": "Fires for 4 rounds",
    "more": "Sets up a small gun on a square near you. It fires at the nearest raider at the end of every round, for 4 rounds.",
@@ -822,7 +822,7 @@
    "cat": "attack"
   },
   "remote": {
-   "kind": "small",
+   "short": "Terminal", "kind": "small",
    "name": "Reach a terminal",
    "about": "Take one you can see",
    "more": "Takes over a terminal from up to 7 squares away, without walking to it.",
@@ -978,7 +978,7 @@
    "cat": "power"
   },
   "yank": {
-   "kind": "small",
+   "short": "Yank gun", "kind": "small",
    "name": "Yank their gun",
    "about": "Disarm for a round",
    "more": "Pulls the gun out of a raider’s hands from across the room. It never misses. They can’t shoot for a round.",
@@ -1039,7 +1039,7 @@
    "cat": "power"
   },
   "spit": {
-   "kind": "act",
+   "short": "Acid spray", "kind": "act",
    "name": "Acid spray",
    "about": "Makes them easier to hit",
    "more": "Eats through a raider’s armor for 3 rounds. Everyone finds them easier to hit.",
@@ -1089,7 +1089,7 @@
    "cat": "power"
   },
   "spores": {
-   "kind": "act",
+   "short": "Spores", "kind": "act",
    "name": "Calming spores",
    "about": "Takes the fight out of them",
    "more": "A cloud that calms people. Raiders in it lose their nerve quickly, and many give up.",
@@ -1113,7 +1113,7 @@
    "cat": "power"
   },
   "tentacle": {
-   "kind": "act",
+   "short": "Grab", "kind": "act",
    "name": "Tentacle grab",
    "about": "Haul them in and hold",
    "more": "Reaches up to 5 squares, drags a raider in and holds on. They’re Stuck.",
@@ -1289,7 +1289,7 @@
    "cat": "attack"
   },
   "shock": {
-   "kind": "act",
+   "short": "Shock", "kind": "act",
    "name": "Shock charge",
    "about": "They lose their action",
    "more": "Throw it up to 5 squares. Everyone on that square and beside it is hurt a little and Shorted: no action on their next turn, only movement.",
@@ -1369,7 +1369,7 @@
    "cat": "heal"
   },
   "hack": {
-   "kind": "act",
+   "short": "Take terminal", "kind": "act",
    "name": "Take the terminal",
    "about": "Take it for our side",
    "more": "Whoever holds it can use the small moves for this part of the ship: doors, lights, air, gravity and the ceiling gun.",
@@ -1378,7 +1378,7 @@
    "cat": "tool"
   },
   "charge": {
-   "kind": "act",
+   "short": "Blow room", "kind": "act",
    "name": "Blow the room out",
    "about": "Goes off next round",
    "more": "Sets the team’s one heavy charge in the room you’re standing in. At the end of next round the whole room blows out into space, with everyone in it who isn’t clipped on. It needs a room against the hull, not a hall.",
@@ -1465,7 +1465,7 @@
    "cat": "guard"
   },
   "wall": {
-   "kind": "small",
+   "short": "Shove crate", "kind": "small",
    "name": "Shove a crate",
    "about": "Cover on one side",
    "more": "Shoves a crate into place on one side of them. Half cover from that side.",
@@ -1476,7 +1476,7 @@
    "cat": "guard"
   },
   "trap": {
-   "kind": "small",
+   "short": "Set trap", "kind": "small",
    "name": "Set a trap",
    "about": "Floors the first one",
    "more": "Set it on a square beside them. The first raider to step on it is hurt and knocked down.",

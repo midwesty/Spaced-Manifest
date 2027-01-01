@@ -1,5 +1,11 @@
 # Build log
 
+## v0.384.0 — More of the board: a two-row tray, boxes that fold, effects on impact (Dec 31, 2026)
+- **A much smaller tray.** Two rows: actions on top, small moves and End turn below. It used to take almost half the screen; now it's about a fifth. Each button is a picture, a short name and how many are left. Shoot shows your best chance.
+- **What does it do?** Point at a move, press and hold it on a phone, or open "What do these do?". Moves you can't use right now go last, greyed out. On phones they're under "Not ready".
+- **Fold the side boxes.** The team list folds to faces and health, and the goal box to one line. It remembers how you left them. On phones they start that way, and a tap on the goal line opens it.
+- **Fire, foam, ice and smoke appear when they land.** The floor stays clean through the throw, and the effect arrives with the sound.
+
 ## v0.383.0 — The TV in boarding fights, and who raiders are (Dec 31, 2026)
 - **Move the TV in a boarding fight.** Drag it by the strip on top, send it to a corner, or make it smaller or bigger. It stays where you left it. (Boarding fights only for now. "Sound only" is still in the TV panel.)
 - **166 raider names.** It used to be 14. No two alike in one fight, and never the same as someone on your team.

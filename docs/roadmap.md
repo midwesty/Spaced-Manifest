@@ -5,9 +5,10 @@ Older scope notes for many of these items are in `archive/roadmap_to_v0.290.md`;
 
 How to keep it short: when something is built, **delete it here** (the build log has it). When something is scoped or held, add one line.
 
-Updated: Dec 31, 2026 (v0.380).
+Updated: Dec 31, 2026 (v0.384).
 
 ## Next
+000. **STOP here: Mat and his partner test v0.381 to v0.384** (friends clearer, rescues and rewards, TV and names, the two-row tray). Then his Rift notes and fixes, Rift pockets 1–2, then 3–4, the fleet sheet speed series, pockets with friends, the Hollow Station. A "Wait for me" for guests goes in with the speed series (it needs a new message between games).
 00. **Mat tests v0.369 to v0.374** (seed ships, move colors, boarding both ways, Flash Doses, friends) **and v0.375 to v0.378** (the Rift wakes, the Drive, the Shallows, the Choir), then a tuning pass. Rift pushes 5 to 7 need his boarding notes first, settlement raids after the Rift. Later ideas: a broken-up seed ship becomes an advanced settlement; up to six players in an away team; planning ahead with friends, only if waiting drags.
 0. Mat tests v0.300 to v0.305 (herds, splicing, who lives aboard, homes, children), then a tuning pass on his notes: rent and fees, how fast guardians step up, splice odds.
 1. Mat tests the Dec 26 run (v0.296 to v0.299: Pit fixes and Take off, two arenas, the runner builder, fleet multiplayer). Then a tuning pass on his notes, and scoping circuits together: a season across both games, how it fits the real game, and progression.
