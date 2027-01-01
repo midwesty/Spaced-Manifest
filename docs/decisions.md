@@ -69,6 +69,12 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Dec 31, 2026, 20:40 (Mat's multiplayer notes, by way of the scoping chat; HOLDING, nothing approved but the two roadmap items)
+- **Overall: a lot of fun, works well, don't risk what works.** About 15 seconds slower a turn than Baldur's Gate.
+- **On the roadmap by his yes:** the heads-up before finishing early, and the payoffs at the start. What killing costs: scope later.
+- **His 17 notes:** 1 tray too big (mockup first), 2 collapse the team list and the objective, 3 replays wait for Show me now, 4 no sign a small move was sent, 5 waiting and your turn look alike, 6 his partner waited between her own people's turns, 7 does knocking someone down matter, 8 pull in raiders from space, 9 minimise and drag the TV, 10 thin rewards, 11 sticky and fire show before they land, 12 the host keeps pressing Carry on, 13 names repeat, 14 galactic news, 15 a faster sheet, 16 show what the other player is choosing, 17 replays in the log.
+- **Read in the code, not yet reproduced:** (3) a room blowing out keeps the camera until something other than drifting happens, so if it ends the turn nothing lets go: a bug. (6) raiders' turns are always written by the host, so each one between two of her turns costs a trip through the sheet. (7) being down already gives +15 to be hit and costs 3 of about 6 squares to stand, and lets Security cuff them. (10) friend fights pay a flat 8 to 16 parts and 20 to 45 metals, whatever the place or difficulty. (13) raiders in fights share 14 names, and a prisoner gets a new name in the brig. (15) games already check in about 0.7 seconds apart while waiting, so polling more often isn't the win the other chat thought.
+
 ### Dec 31, 2026, 15:20 (GO: boarding push with the new icon, then the Choir push)
 - App icon: **number 4, the Virgin Gale** in front of the ringed planet, "for now". (He was shown a station, the First Ark and a helmet too.)
 - GO for both pushes, pipeline full, then stop for his multiplayer notes.

@@ -5,7 +5,7 @@ Older scope notes for many of these items are in `archive/roadmap_to_v0.290.md`;
 
 How to keep it short: when something is built, **delete it here** (the build log has it). When something is scoped or held, add one line.
 
-Updated: Dec 31, 2026 (v0.378).
+Updated: Dec 31, 2026 (v0.380).
 
 ## Next
 00. **Mat tests v0.369 to v0.374** (seed ships, move colors, boarding both ways, Flash Doses, friends) **and v0.375 to v0.378** (the Rift wakes, the Drive, the Shallows, the Choir), then a tuning pass. Rift pushes 5 to 7 need his boarding notes first, settlement raids after the Rift. Later ideas: a broken-up seed ship becomes an advanced settlement; up to six players in an away team; planning ahead with friends, only if waiting drags.
@@ -13,6 +13,13 @@ Updated: Dec 31, 2026 (v0.378).
 1. Mat tests the Dec 26 run (v0.296 to v0.299: Pit fixes and Take off, two arenas, the runner builder, fleet multiplayer). Then a tuning pass on his notes, and scoping circuits together: a season across both games, how it fits the real game, and progression.
 2. File splitting: the first seven are out (v0.291). From here, split a screen only when we're about to work on it. Good next ones: settings, photos and saved games; staffing and room cards; voice notes and fleet music. Leave colonies, stations and seed ships, and `js/sim.js` (stations and seed ships run their own copy of it).
 3. Mat's test notes on v0.282–v0.290.
+
+## Boarding, from Mat's notes of Dec 31 (on the roadmap; no GO yet)
+- **Before you finish early:** pressing Take it or Free them with raiders still standing says how many are left and what you'd go without (prisoners, the clean sweep bonus), with a way to stay. (Mat: yes, 20:40.)
+- **The payoffs at the start:** what the win, the prisoners and each bonus are worth, shown in the Ready Room. (Mat: yes, 20:40.)
+- **Freeing people:** a button that says "Free (name)", the captives in the room with their own faces, and an ending where they're cut loose and join the cheer. (He agreed 17:52; goes in with the rest of his notes.)
+- **Later scope:** what killing costs. Today nothing beyond the prisoners you don't get.
+- His 17 multiplayer notes are in `decisions.md`, Dec 31 20:40, with what the code really does today.
 
 ## Animals and labs, round two (built Dec 27 as v0.306–v0.310; what's left)
 1. **Training films** (Mat, Dec 27: roadmap only for now), a second set beside the joke films: exposures, then herds and breeds, then the gestation tank. Teach the idea, link to the chart.
