@@ -1,5 +1,12 @@
 # Build log
 
+## v0.390.0 — On foot, clearer (Jan 1, 2027)
+- **One button for the small move.** When you pick Shoot, "Steady aim +15" sits beside it as an on/off button, and every chance on screen goes up the moment it's on. Nothing is spent until you take the shot. Blow the room out has "Clip on first" the same way. It's in every fight on foot, boarding included.
+- **Cancel is red** everywhere on foot.
+- **Steady aim can't be wasted.** Once someone has no shot left this round, it's greyed out.
+- **The Keepers: the reactor comes first.** The ship's heart has no power until someone restarts the reactor, and then it takes two more rounds to get there. Keepers close by will hear it.
+- **The Fold: your doubles don't wait for you.** If yours didn't attack, its double attacks on its own. Helping someone still makes it waste its turn.
+
 ## v0.389.0 — The hunt fights back (Jan 1, 2027)
 - **The Passenger throws wrecks.** One starts to shake, with a red line to the spot you're in. It lands a turn later. Move and it misses. Break it first and that hurts the Passenger. Or stand where another wreck takes the hit, even the one it's inside.
 - **No pool balls.** A thrown wreck always comes apart. If it hits you, you're knocked back one spot, and if something is behind you, you both feel it. That's the end of it.

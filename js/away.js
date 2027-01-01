@@ -162,7 +162,7 @@ function hitCells(B, u, m, i) { return m.shape === 'cone' ? cone(B, u, i) : m.ra
 /* the ones with rules of their own; everything else is a "cast" described entirely by data */
 const OWN = {
   step: { cells: (B, u) => { const L = steps(B, u, u.at).filter(q => !who(B, q[0]) && DIR.some(d => B.M.nb(u.at, d) === q[0])).map(q => q[0]); return L; }, run: (B, u, o) => { walk(B, u, [u.at, o.cell], 'step'); } },
-  aim: { why: (B, u) => (u.steady ? 'Already steady.' : ''), run: (B, u) => { u.steady = true; say(B, u.name + ' steadies their aim.', 'info', { t: 'aim', who: u.id }); } },
+  aim: { why: (B, u) => (u.steady ? 'Already steady.' : B.phase !== 'place' && !u.watching && (u.done || u.turn && u.turn.act < 1) ? 'No shot left this round.' : ''), run: (B, u) => { u.steady = true; say(B, u.name + ' steadies their aim.', 'info', { t: 'aim', who: u.id }); } },
   smoke: { cells: (B, u, m) => near(B, u.at, m.range || 4).filter(i => clear1(B, u.at, i)), run: (B, u, o) => { for (const i of near(B, o.cell, 1)) B.smoke[i] = B.R.smoke; say(B, u.name + ' throws smoke.', 'info', { t: 'smoke', who: u.id, at: o.cell }); } },
   clip: { why: (B, u) => (u.clip ? 'Already clipped on.' : ''), run: (B, u) => { u.clip = true; say(B, u.name + ' clips on. Nothing can pull them out into space.', 'info', { t: 'clip', who: u.id }); } },
   trap: { cells: (B, u) => near(B, u.at, 1).filter(i => !who(B, i) && !B.traps[i]), run: (B, u, o) => { B.traps[o.cell] = u.id; say(B, u.name + ' sets a trap.', 'info', { t: 'trapset', who: u.id, at: o.cell }); } },

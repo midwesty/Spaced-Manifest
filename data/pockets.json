@@ -154,7 +154,7 @@
     "name": "The Keepers",
     "icon": "⚙",
     "short": "On foot inside a wreck older than any ship of ours, with the machines that still look after it.",
-    "about": "The ship the Passenger couldn’t let go of. No lights, no gravity, holes in the floor, and half of it has grown over. The Keepers are still at work.",
+    "about": "The ship the Passenger couldn’t let go of. No lights, no gravity, holes in the floor, and half of it has grown over. Restart the reactor, then reach the ship’s heart. The Keepers are still at work.",
     "ours": false,
     "soft": null,
     "switches": [
@@ -372,6 +372,16 @@
         "icon": "charge",
         "team": 3,
         "cat": "guard"
+      },
+      "restart": {
+        "short": "Restart it",
+        "kind": "act",
+        "name": "Restart the reactor",
+        "about": "Gives the ship’s heart power",
+        "more": "Gets the old reactor turning. Two more rounds have to pass before the ship’s heart has power, and nobody can take the log before that. Any Keeper close by will hear it.",
+        "icon": "hack",
+        "when": "can",
+        "cat": "tool"
       }
     },
     "noMoves": [
@@ -433,12 +443,16 @@
     "text": {
       "say": "Get the ship’s log",
       "btn": "Take the log",
-      "how": "Reach the ship’s heart and take the log, or stop every Keeper. They leave you alone until you come close or hurt one, and the ship comes first: break something, and the nearest go to fix it.",
+      "how": "Restart the reactor, then take the log from the ship’s heart. Or stop every Keeper. They leave you alone until you come close or hurt one, and the ship comes first: break something, and the nearest go to fix it.",
       "fell": "goes still.",
       "won": "We have the log",
       "late": "Too many of them",
       "lost": "They put us away",
-      "withdrew": "We pulled out"
+      "withdrew": "We pulled out",
+      "how2": "Get someone to the ship’s heart and take the log as soon as it has power.",
+      "did": "gets the reactor turning over. Two more rounds, and the heart has power.",
+      "open": "Lights come up in the ship’s heart. Somebody kept it ready.",
+      "warming": "The power’s on its way. Give the reactor a little longer."
     },
     "few": 0.8,
     "extra": {
@@ -449,7 +463,16 @@
         "hauler",
         "tender"
       ]
-    }
+    },
+    "lock": "No power in here. Someone has to restart the reactor first.",
+    "hears": 8,
+    "sys": {
+      "reactor": {
+        "label": "Reactor",
+        "icon": "⚡"
+      }
+    },
+    "warm": 3
   },
   "fold": {
     "name": "The Fold",
@@ -560,7 +583,7 @@
       "won": "The Fold comes right",
       "late": "It closed up again",
       "lost": "They took our places",
-      "card": "Does whatever {who} did last. It can’t copy someone helping: treat a friend, or put something back on, and it wastes its turn.",
+      "card": "Does whatever {who} did last. If that wasn’t an attack, it attacks on its own. It can’t copy someone helping: treat a friend, or put something back on, and it wastes its turn.",
       "back": " pulls itself together again.",
       "withdrew": "We pulled out"
     },

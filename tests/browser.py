@@ -598,10 +598,22 @@ def threshold_check(pg, name):   # v0.386: the Threshold: move, shoot, listen, t
         if pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])") != before: errors.append(f'{name}: the Threshold changed the save')
     except Exception as e: errors.append(f'{name}: the Threshold: {str(e)[:300]}')
 
+def pair_check(pg, name):   # v0.390: Steady aim as an on/off button beside Shoot: the chances rise, nothing is spent until the shot, and then both are
+    ok = pg.evaluate("(() => { const L = AWAYVIEW.now, B = L.B, W = AWAY, u = B.units.find(x => x.side === 'us' && W.isUp(x) && !x.done && !x.turn && !x.grip && !x.carry && !W.openWhy(B, x)); if (!u) return 'nobody free'; const f = B.units.find(v => v.side === 'them' && !v.out), n = W.near(B, u.at, 5).filter(i => !W.who(B, i) && W.line(B, u.at, i) && W.dist(B, u.at, i) > 2); if (!n.length) return 'no room'; f.at = n[0]; u.small = 1; u.steady = false; if (L.V) L.V.settle(true); L.st.pick = null; L.st.sel = u.id; L.draw(); window.PAIR = { u: u.id, f: f.id }; return ''; })()")
+    if ok: print('   pair:', name, ok); return
+    pg.evaluate("document.querySelector('#awpanels [data-aw=shoot]').click()"); pg.wait_for_selector('button[data-awsm]', timeout=5000); num = "(() => +/(\\d+)%/.exec(document.querySelector('[data-pu=\"' + PAIR.f + '\"]').textContent)[1])()"; a = pg.evaluate(num); h0 = pg.evaluate("document.querySelector('#awpanels').offsetHeight"); pg.screenshot(path=f'{SHOTS}/{name}_95_pair_off.png'); pg.click('button[data-awsm]'); pg.wait_for_timeout(200); b = pg.evaluate(num); pg.screenshot(path=f'{SHOTS}/{name}_95_pair_on.png')
+    if b <= a and a < 95: errors.append(f'{name}: Steady aim does not raise the chance shown: {a} to {b}')
+    if pg.evaluate("document.querySelector('#awpanels').offsetHeight") > h0 + 4: errors.append(f'{name}: the panel grows when Steady aim is on')
+    if pg.evaluate("AWAYVIEW.now.B.units.find(x => x.id === PAIR.u).small") != 1: errors.append(f'{name}: the small move was spent before the shot')
+    if not pg.evaluate("[...document.querySelectorAll('[data-awx]')].filter(n => n.offsetParent).every(n => n.classList.contains('awcancel'))"): errors.append(f'{name}: a Cancel is not red')
+    pg.evaluate("document.querySelector('[data-pu=\"' + PAIR.f + '\"]').click()"); pg.wait_for_function("!AWAYVIEW.now.st.busy", timeout=30000); q = pg.evaluate("(() => { const B = AWAYVIEW.now.B, c = B.cmds.slice(-2).map(x => x[0]), u = B.units.find(x => x.id === PAIR.u); return { c, small: u.small, over: !!B.over }; })()")
+    if q['c'] != ['aim', 'shoot'] or q['small'] != 0: errors.append(f'{name}: Steady aim and the shot did not go in together: {q}')
 def wreck_check(pg, name):   # v0.388: aboard the wreck: Keepers on the board, a panel broken, somebody close, the cards, the darker lights, and the ending
     try:
         before = pg.evaluate("JSON.stringify([SIM.S.t, SIM.S.res])"); pocket_away(pg, name, 'wreck', ['level:standard', 'level:cozy', 'dark:on', 'dark:off'], 5)
         q = pg.evaluate("(() => { const B = AWAYVIEW.now.B; return { k: B.units.filter(u => u.keeper).length, imgs: document.querySelectorAll('#awrow img, #awrow svg').length, t: document.querySelector('#awgoal').textContent }; })()")
+        if 'eactor' not in q['t']: errors.append(f'{name}: the wreck does not say the reactor comes first')
+        pair_check(pg, name)
         if q['k'] < 3 or 'log' not in q['t'].lower() and 'heart' not in q['t'].lower(): errors.append(f'{name}: the wreck is set up wrong: {q}')
         pg.evaluate("(() => { const L = AWAYVIEW.now, B = L.B, d = B.units.find(u => u.keeper === 'hauler'); L.st.card = d.id; L.draw(); if (L.V) L.V.seat(d.at, 13); })()"); pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_95_wreck_keeper.png'); pocket_end(pg, name, 'wreck')
         pocket_open(pg, name, 'wreck', ['dark:on']); pg.wait_for_selector('#away .awstage canvas', timeout=15000); pg.wait_for_timeout(1500); pg.evaluate("(() => { const L = AWAYVIEW.now, d = L.B.units.find(u => u.keeper); if (L.V) L.V.seat(d.at, 15); })()"); pg.wait_for_timeout(1500); pg.screenshot(path=f'{SHOTS}/{name}_95_wreck_dark.png')
