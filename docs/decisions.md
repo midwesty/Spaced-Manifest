@@ -69,6 +69,15 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 22:29 (the casino, more scoping; HOLDING, no GO)
+- **Agreed:** the game swaps (Void Draw's rules still to settle), Cold Storage, Ship Trivia, chips only as a look for now, the balcony with a lift (stairs too if it's sensible), high rollers every few days, tickets only won and never bought, the prize counter (plushes and silly outfits especially), jackpot ship-only first and fleet-wide later, a number for every table if that's the right way.
+- **Critter Derby has to be great:** it's based on his favorite real arcade machine. It's coin-operated; betting on it from the Book is not wanted unless there's a good case.
+- **Sports betting:** build the room with its wall of TVs, "coming soon", then scope the races, fights and betting on their own. Betting on yourself in circuits is an idea he likes.
+- **High rollers must be part of the world's population,** and people from all over should come to gamble, not only our crew.
+- **Cheats:** likes it, leaning to version two. Wants to know how often, and what happens to them. A lying card game of our own is another idea.
+- *Found in the code:* the first Spaced's Void Draw is closest to 30 with five cards, one swap and one bet; about 32 in 100 hands are dealt already over 30. Pit fights and hull races can already play themselves (`plan 'auto'`), so computer-only events to bet on are possible. Visitors exist but are made fresh each day, and no faction or company has a named person. Decor bought on the room card doesn't show in the first-person Quarters (only fish, bugs, pets and trophies do).
+- *Claude's proposals, waiting for his yes:* Void Draw rebuilt as a best-of-three duel; Derby bets made at the machine itself; about a dozen saved high rollers tied to real factions, companies and peoples; prizes shown on real spots in the Quarters; cheats in version two, about one visit in twenty.
+
 ### Jan 1, 2027, 22:09 (the casino, scoping; HOLDING, no GO, no mockups until his questions are settled)
 - **Agreed:** the casino is its own room and the bars stay untouched; new cabinets can go into the bars later if he likes them. Creatures he's found in tanks overhead: yes. The Back Room: yes, behind a secret entrance. He likes the offshoot rooms. Skipping the chips step is fine if it still looks cool. Fleet sheet changes are OK if they're explained first.
 - **He wants better variety** in place of Baccarat, Pai Gow, Sic Bo and Keno, and the Race and Fight Book and the fleet jackpot planned for now and filled in later.
