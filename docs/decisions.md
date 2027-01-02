@@ -73,6 +73,7 @@ How to keep it:
 - **Mockups approved to make:** a couple of the casino itself, bowling, the arcade, the Back Room, and the rest.
 - **The secret door** opens in real time with no loading (he asked; *Claude:* the "out of order" machine swings out on a hinge, and others nearby see it).
 - **Same 3D room system and HUD as the bars,** brought over and improved (Curiosities, which floor, whose turn). Improvements he likes go on the roadmap for the bars.
+- **Mockups drawn and sent (13 pictures, `docs/archive/mockups/casino/`, sources beside them). Waiting for his notes; not approved yet.** Names and details that are Claude's stand-ins until he says otherwise: Last Call (downstairs bar), The Perch (VIP bar), Gutter Orbit (bowling), THE LONG WAY (the band), drink names, CUMULUS (vape), high roller Varrick Ashfall, the floor plan's room order, arcade cabinet names other than Poojectile and Hull Runner.
 
 ### Jan 1, 2027, 22:49 (the casino, more scoping; HOLDING on the mockups for one more answer)
 - **"Yes, all you said above"** (Claude's 22:42 answers): hallways and no loading, stairs and lift, sports screens running from day one with betting later, high rollers who age and get replaced, one "Call it" button in version two, prizes that find their own spots plus a trunk, and Critter Derby as proposed (six racers, top two or a winner, two mutation capsules after bets close, a race about every minute).
