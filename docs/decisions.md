@@ -69,6 +69,19 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 23:39 (casino mockup notes; build still on hold)
+- **Look: nearly all locked in** ("almost everything here looks like it could be locked in visually"). Keep: carpets, aquariums, chandeliers, Overload, green sports room, aliens in crowd and band, the machine's swing, the Back Room through the bathroom.
+- **Critter Derby:** racers face the way they run, and must physically fit their lanes. Second mockup drawn (deeper table, smaller infield, six wider lanes, racers measured to fit). A spin happens up on the racer's post, above the others (Claude's proposal). Awaiting his OK.
+- **Arcade:** one cabinet is Poojectile. Keep the SEATED Hull Runner cars and make a real driving game for them (version two is fine). Keep air hockey; add skee ball (wasn't in the scope before) and a punching machine with high scores. Prizes: cool, unique and mixed, not mostly plushes.
+- **Bowling, darts, punching machine** all need proper animations; bowling needs great physics and lots of options.
+- **Music:** lounge has the band; room music fades into the next as you walk, never two at once. Menu music can stand in on the main floor.
+- **Band on screens:** 3 to 6 extra TVs around the casino (one in the Back Room) show the live band through a camera in the lounge, can be tuned in to, and can go to the pocket TV like now.
+- **Sports room:** more mess and personality. Screens must show real races and fights (the mockup's are drawn stand-ins).
+- **Graffiti:** on the INSIDE of the left stall door: open it, read, add your own in random scribbly handwriting, about 15 pieces; when full, pick one to erase. Shared with the fleet through the fleet sheet (needs a `hub/Code.gs` change: tell him first).
+- **Clues:** keep "out of order" in the bathroom. Start with about 40 little interactions, add more later.
+- Claude's other mockup notes agreed: bigger signs, bigger tank creatures, richer side-room ceilings.
+- **Open:** his message broke off at "There should definitely be" (about aliens in the crew and band); what the band plays; when the graffiti script change goes in; who may erase what.
+
 ### Jan 1, 2027, 23:07 (GO for the casino mockups, pictures only; the build itself is still on hold)
 - **Mockups approved to make:** a couple of the casino itself, bowling, the arcade, the Back Room, and the rest.
 - **The secret door** opens in real time with no loading (he asked; *Claude:* the "out of order" machine swings out on a hinge, and others nearby see it).
