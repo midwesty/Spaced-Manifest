@@ -69,6 +69,15 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 22:42 (the casino, more scoping; HOLDING; mockups next once his questions are answered)
+- **Sports room:** several screens (two to four) with races or fights always on, a scoreboard or ticker, and winnings paid to your credits by themselves. Betting scoped later.
+- **High rollers** must age, retire, die, change companies and be replaced. Claude's judgment on the details. Liked, and version two as well.
+- **Prizes** appear around the Captain's Quarters by themselves for now, each with a few possible spots and a fallback so it always finds a place. Rearranging the room comes much later.
+- **Critter Derby:** a homage to the real machine (Sigma Derby), not a copy. Mechanical things moving under real glass. Creatures from our universe as the racers, and after bets close a couple of random mutations land on random racers. Races on a regular beat, loosened as needed for friends.
+- **Layout:** an open floor plan you wander. Hallways and connected rooms, no loading, some of it upstairs: arcade, bowling, bathroom, the secret room.
+- **Bowling and darts: come and go.** Hang out, get a beer, see when it's your turn, walk up and play. Cards and pool keep working as they do.
+- *Found in the code:* friends in a room are matched by ship and room, so table numbers only count inside one room; several bars are not a problem. Tells exist only in Hold'em, as a line of text, about one turn in five for an average person, and they show how good a hand is, not cheating.
+
 ### Jan 1, 2027, 22:29 (the casino, more scoping; HOLDING, no GO)
 - **Agreed:** the game swaps (Void Draw's rules still to settle), Cold Storage, Ship Trivia, chips only as a look for now, the balcony with a lift (stairs too if it's sensible), high rollers every few days, tickets only won and never bought, the prize counter (plushes and silly outfits especially), jackpot ship-only first and fleet-wide later, a number for every table if that's the right way.
 - **Critter Derby has to be great:** it's based on his favorite real arcade machine. It's coin-operated; betting on it from the Book is not wanted unless there's a good case.
