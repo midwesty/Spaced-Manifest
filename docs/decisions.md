@@ -69,6 +69,13 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 22:09 (the casino, scoping; HOLDING, no GO, no mockups until his questions are settled)
+- **Agreed:** the casino is its own room and the bars stay untouched; new cabinets can go into the bars later if he likes them. Creatures he's found in tanks overhead: yes. The Back Room: yes, behind a secret entrance. He likes the offshoot rooms. Skipping the chips step is fine if it still looks cool. Fleet sheet changes are OK if they're explained first.
+- **He wants better variety** in place of Baccarat, Pai Gow, Sic Bo and Keno, and the Race and Fight Book and the fleet jackpot planned for now and filled in later.
+- **He'd like** a top floor that looks down on the live floor from a balcony.
+- *Found in the code:* one game at a time at a room's card table, whoever starts it (`tableRunner`); others can only join or watch. The room check-in is free-form, so giving each table its own id needs no fleet sheet change. The walker's floor is flat (`floorAt`), so a balcony in the same room needs floor heights, and paths between floors.
+- *Claude's proposals, waiting for his yes:* a real balcony in one live room with an elevator and no loading; side rooms drawn only when you're near; Liar's Dice, a card duel (Void Draw), a blind crate auction, ship trivia and a drop wall in place of the four; Overload's blow-up point fixed at the start of each round so lag can't matter; cheats worked into the tables, never friends; tickets won at the arcade, never bought.
+
 ### Jan 1, 2027, 22:01 (phones settled; order confirmed; the casino scope arrives; HOLDING, no GO yet)
 - **Phones, decided ("we can go with your defaults"):** still build with phones in mind, but check them once at the end of each series, not on every push. Note anything off as we go; fix what stops you playing at the end of the series, and keep the cosmetic ones on the roadmap. One proper phone push on a real iPhone before the public plays. *Replaces:* a phone pass in every full test.
 - **Order confirmed:** pockets 2 to 4, fleet sheet speed, pockets with friends, the Hollow Station, the Eye. Speed stays before friends so nothing is reworked.
