@@ -69,6 +69,10 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 21:50 (pockets 2 to 4, and phones; HOLDING, no GO yet)
+- **Pockets 2, 3 and 4:** he'll try to test pocket 1 first. If he can't, they go ahead as proposed at 20:30 **once he says go**: two rounds to put back each system in the Fold, no fight in the Choir, 4 Shearglass each, the stand-in story lines, and the last door opening on a view of the Hollow Station that can't be reached yet.
+- **Phones, only wondering, not decided:** would it save time to stop checking phones on every push, note what's off, and fix it all later? Nobody plays on a phone right now. He doesn't want to abandon it. *Claude's proposal:* one phone check at the end of each series instead of every push, and a proper phone push before the public plays.
+
 ### Jan 1, 2027, evening (my calls while building the GO; Mat can change any of them)
 - **Blocking:** wrecks block what they look like they block, measured the way the picture is drawn, about one line of fire in eight. They used to sit so far apart that nothing was ever in the way.
 - **The reactor takes two more rounds** after it's restarted. Without the wait, rushing it was as quick as before.
