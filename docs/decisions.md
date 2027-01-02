@@ -69,6 +69,13 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 22:49 (the casino, more scoping; HOLDING on the mockups for one more answer)
+- **"Yes, all you said above"** (Claude's 22:42 answers): hallways and no loading, stairs and lift, sports screens running from day one with betting later, high rollers who age and get replaced, one "Call it" button in version two, prizes that find their own spots plus a trunk, and Critter Derby as proposed (six racers, top two or a winner, two mutation capsules after bets close, a race about every minute).
+- **The Derby machine should look mechanical,** a real physical thing, not a digital screen.
+- **Every game is played right there in the room,** with the crowd and the casino around it, never in a void somewhere else. Same lessons as the bar.
+- **Pack it with little discoverables:** look behind a potted plant and find a credit, read the graffiti, flush a toilet. The casino is the test bed; what works goes into the other 3D rooms later.
+- **More bars:** one downstairs, a smaller VIP bar upstairs, and maybe a shady one in the Back Room.
+
 ### Jan 1, 2027, 22:42 (the casino, more scoping; HOLDING; mockups next once his questions are answered)
 - **Sports room:** several screens (two to four) with races or fights always on, a scoreboard or ticker, and winnings paid to your credits by themselves. Betting scoped later.
 - **High rollers** must age, retire, die, change companies and be replaced. Claude's judgment on the details. Liked, and version two as well.
