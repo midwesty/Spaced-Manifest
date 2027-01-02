@@ -69,6 +69,11 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 22:01 (phones settled; order confirmed; the casino scope arrives; HOLDING, no GO yet)
+- **Phones, decided ("we can go with your defaults"):** still build with phones in mind, but check them once at the end of each series, not on every push. Note anything off as we go; fix what stops you playing at the end of the series, and keep the cosmetic ones on the roadmap. One proper phone push on a real iPhone before the public plays. *Replaces:* a phone pass in every full test.
+- **Order confirmed:** pockets 2 to 4, fleet sheet speed, pockets with friends, the Hollow Station, the Eye. Speed stays before friends so nothing is reworked.
+- **The casino:** his scope from the scoping chat is saved in `docs/scopes/casino.md`. He wants it as an overnight series, at least as good as the bar and better, without breaking or repeating what works. He hasn't read all of it, so Claude is the last filter.
+
 ### Jan 1, 2027, 21:50 (pockets 2 to 4, and phones; HOLDING, no GO yet)
 - **Pockets 2, 3 and 4:** he'll try to test pocket 1 first. If he can't, they go ahead as proposed at 20:30 **once he says go**: two rounds to put back each system in the Fold, no fight in the Choir, 4 Shearglass each, the stand-in story lines, and the last door opening on a view of the Hollow Station that can't be reached yet.
 - **Phones, only wondering, not decided:** would it save time to stop checking phones on every push, note what's off, and fix it all later? Nobody plays on a phone right now. He doesn't want to abandon it. *Claude's proposal:* one phone check at the end of each series instead of every push, and a proper phone push before the public plays.
