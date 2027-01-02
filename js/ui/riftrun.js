@@ -16,14 +16,14 @@ function riftPockets(at) {
 function runMark() { const R = Q(), w = R ? R.markUp() : 'Not now.'; if (w) { AUDIO.play('error'); return toast(w); } AUDIO.play('confirm'); renderAll(); focusSel('#riftcard'); }
 /* ---------- the films. Each has its words; with no 3D the words come alone ---------- */
 function film(mode, n, then) {
-  const key = mode === 'enter' && Q() && Q().peek().step === 'keepers' ? 'again' : mode, lines = D.rift.go.scenes[key] || [], back = () => { UI.inBattle = false; if (then) then(); else renderAll(); }; closeSheet(true); UI.inBattle = true; if (mode === 'enter') tip('panel:riftpockets');
+  const key = mode === 'enter' && Q() && Q().peek().step === 'keepers' ? 'again' : mode, lines = D.rift.go.scenes[key === 'out' && !n ? 'out1' : key] || [], back = () => { UI.inBattle = false; if (then) then(); else renderAll(); }; closeSheet(true); UI.inBattle = true;
   if (window.RIFTJUMP && window.RIFTLIGHTS && V3D && V3D.ok && !UI.settings.flat) { AUDIO.play(mode === 'dock' ? 'rumble' : 'rift_jump'); try { return void window.RIFTJUMP.play({ mode: key, n, S, D, calm: UI.settings.calm, lines, done: back }); } catch (e) { console.warn('rift film:', e); } }
   UI.inBattle = false; openSheet(`<h2>🌀 The Rift</h2>${lines.map(l => `<p>${esc(l)}</p>`).join('')}<button class="btn primary" id="rlok">Go on</button>`, sh => { sh.querySelector('#rlok').onclick = () => { closeSheet(); back(); }; }); }
 /* ---------- going in ---------- */
 function runGo() { const R = Q(), w = R ? R.enter() : 'Not now.'; if (w) { AUDIO.play('error'); return toast(w); } save().catch(() => {}); const n = R.peek().clear; film('enter', n, () => (R.peek().step === 'keepers' ? aboard() : hunt())); }
 function hunt() {
-  const R = Q(); let B; try { B = BATTLE.start(R.huntSetup(), D); } catch (e) { console.warn(e); renderAll(); return toast('That couldn’t start: ' + (e.message || e)); } UI.inBattle = true; tip('panel:hunt'); AUDIO.play('klaxon');
-  UI.huntNow = BVIEW.open({ B, D, S: HOME.S, settings: UI.settings, sound: id => AUDIO.play(id), music: id => AUDIO.music(id), announce, toast, done: r => { const out = R.hunted(r); save().catch(() => {}); return { rift: out }; }, closed: q => { UI.inBattle = false; UI.huntNow = null; AUDIO.music('ship'); if (q && q.hunt === 'on' && R.peek().step === 'keepers') return aboard(); renderAll(); setTimeout(riftWatch, 200); } }); }
+  const R = Q(); let B; try { B = BATTLE.start(R.huntSetup(), D); } catch (e) { console.warn(e); renderAll(); return toast('That couldn’t start: ' + (e.message || e)); } UI.inBattle = true; AUDIO.play('klaxon');
+  UI.huntNow = BVIEW.open({ B, D, S: HOME.S, settings: UI.settings, sound: id => AUDIO.play(id), music: id => AUDIO.music(id), announce, toast, done: r => { const out = R.hunted(r); save().catch(() => {}); return { rift: out }; }, closed: q => { UI.inBattle = false; UI.huntNow = null; AUDIO.music('ship'); if (q && q.hunt === 'on' && R.peek().step === 'keepers') return aboard(); renderAll(); setTimeout(riftWatch, 200); } }); tip('panel:hunt'); }
 function aboard() { const R = Q(); film('dock', 0, () => { const w = R.keepers(); renderAll(); if (w) return toast(w); save().catch(() => {}); UI.brdLater = null; boardWatch(); }); }
 /* ---------- anything still to show: coming home, or being put back, then what we brought out to read ---------- */
 function riftWatch() {

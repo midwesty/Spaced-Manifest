@@ -1,5 +1,11 @@
 # Build log
 
+## v0.392.0 — Where the Gale Is (Jan 2, 2027)
+- **The star map shows the Gale only in the galaxy she's really in.** Her ship, gold ring and sensor circle are gone from every other galaxy. The right tab says "Gale here", and when you're looking elsewhere a line says where she is, with Show me.
+- The map follows her when a trip begins, even when a mission takes her along. Follow the Gale and System always open her galaxy. Crossing between galaxies, she flies to Landfall on one map and away from it on the other.
+- **CAM's tips wait for films.** Cutscenes, battle openings and away-team moves play first; tips come up when you have the controls.
+- **A bigger film for leaving the long wreck:** the Keepers put out their lamps, she breaks in two, and we run.
+
 ## v0.391.0 — Into the Graveyard (Jan 1, 2027)
 - **The first place inside the Rift is real.** With the Rift awake and the Drive working, fly to it at Landfall and go in. It replaces the look inside. It costs 8 fuel, and no time passes at home.
 - **Two parts.** First your own ship, as it is now, against the thing in the wrecks. Then a team you pick in the Ready Room, aboard the long wreck. The first part stays won if you go home in between, for as long as you like.

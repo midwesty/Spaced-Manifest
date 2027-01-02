@@ -2,6 +2,17 @@
  "_about": "Generated from docs/build_log.md by tools/changes.py. Newest first. Do not edit by hand.",
  "versions": [
   {
+   "v": "v0.392.0",
+   "date": "Jan 2, 2027",
+   "title": "Where the Gale Is",
+   "items": [
+    "The star map shows the Gale only in the galaxy she's really in. Her ship, gold ring and sensor circle are gone from every other galaxy. The right tab says \"Gale here\", and when you're looking elsewhere a line says where she is, with Show me.",
+    "The map follows her when a trip begins, even when a mission takes her along. Follow the Gale and System always open her galaxy. Crossing between galaxies, she flies to Landfall on one map and away from it on the other.",
+    "CAM's tips wait for films. Cutscenes, battle openings and away-team moves play first; tips come up when you have the controls.",
+    "A bigger film for leaving the long wreck: the Keepers put out their lamps, she breaks in two, and we run."
+   ]
+  },
+  {
    "v": "v0.391.0",
    "date": "Jan 1, 2027",
    "title": "Into the Graveyard",

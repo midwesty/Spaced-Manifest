@@ -1032,3 +1032,9 @@ A pocket is an ordinary away fight (`js/away.js`) with rules on top. The setup c
 - **`why(B, move)`** says what's allowed and is the only gate, so buttons, tests and friends' moves later all follow the same rules. `act` returns events; the screen turns those into words, sounds and walking.
 - **Tuning:** `bot(B, { plain: true })` plays like a careful person who works from the clues alone. It wins about 85% on Gentle, 80% on Standard, and 40 to 75% on Hard, for 2 to 5 people. The test keeps it in that range.
 - **Sounds:** `AUDIO.note(id, n)` plays a pillar's file (`choir_*` in data/audio.json) at the right pitch, or hums it.
+
+## The Gale on the star map, and CAM's tips during films (v0.392)
+- `SIM.galeLeg()` / `SIM.galeOn(code)` / `SIM.galeWhere()` (js/sim.js): which galaxy's map the ship belongs on, the leg she's flying there, and where she is in words. A crossing is drawn to Landfall on one map and away from it on the other. Looks only; `tripPoint()` and travel are untouched.
+- The map follows her when a new trip begins, however it began (`mapBranch`, `UI.mapTrip`). System and Follow always show the galaxy she's in.
+- `filmOn()` in js/ui.js: any element with id riftjump or bintro or class `film`, or an away-team move playing, holds tips back until the player has control. New films should carry the `film` class.
+- The film after the Keepers has a first half now (`leave` in js/riftlights.js): lamps out, she breaks in two, we run. Words: `go.scenes.out1`.

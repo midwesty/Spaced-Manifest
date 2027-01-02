@@ -2137,6 +2137,16 @@ def seg_fleet(pg, name):
         if 'Greenhope' not in t or 'Wandering Lark' not in t: errors.append(f'{name}: the friend’s ship and colony are not shown: ' + t[:200])
         if 'portal' not in t.lower() and 'days' not in t: errors.append(f'{name}: no trip shown into the friend’s galaxy')
         pg.screenshot(path=f'{SHOTS}/{name}_14_friendgalaxy.png', full_page=True); no_overflow(pg, name, 'friend galaxy')
+        # v0.392: the Gale is drawn only in the galaxy she's in, and the map says so anywhere else
+        pg.evaluate("() => { const M = SIM.S.map; window.__mh = [M.here, M.at, M.trip]; }")
+        pg.evaluate("c => { const M = SIM.S.map; M.trip = null; M.here = c + '_sys3'; M.at = null; }", code); pg.locator('[data-mapbr=""]').first.click(); pg.wait_for_timeout(300)
+        t = pg.inner_text('#main')
+        if 'isn’t in this galaxy' not in t or 'Gale here' not in pg.locator(f'[data-mapbr="{code}"]').first.inner_text(): errors.append(f'{name}: the map does not say the Gale is in another galaxy')
+        if pg.locator('#starmap circle[stroke="#f0a63a"]').count(): errors.append(f'{name}: the Gale’s ring is drawn in the wrong galaxy')
+        pg.screenshot(path=f'{SHOTS}/{name}_14_galeaway.png', full_page=True); no_overflow(pg, name, 'gale in another galaxy')
+        pg.click('[data-galeshow]'); pg.wait_for_timeout(300)
+        if pg.locator('#galeaway').count() or pg.locator(f'[data-mapbr="{code}"]').first.get_attribute('aria-pressed') != 'true': errors.append(f'{name}: Show me did not open the galaxy she is in')
+        pg.evaluate("() => { const M = SIM.S.map; [M.here, M.at, M.trip] = window.__mh; }")
         pg.locator('[data-mapbr=""]').first.click(); pg.wait_for_timeout(200)
     # v0.68: view and walk the pretend friend's ship, and see it in the system view
     pg.click('[data-tab="missions"]'); pg.click('[data-msub="comms"]'); pg.wait_for_timeout(300)

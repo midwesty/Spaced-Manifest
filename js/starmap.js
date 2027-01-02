@@ -42,7 +42,7 @@ function systemView(container, SIM, opts) {
   { const gx = SP.galaxy(); clGroup.add(gx); clGroup.userData.gx = gx; }
   const signs = (S, D) => !!(root.RIFTMAP && D && D.rift && (((S.cfg || {}).switches || {}).riftSigns !== false)); let rim = null;   // v0.347
   function buildCluster(S, D) {
-    const M = S.map, W = D.cluster.size[0], H = D.cluster.size[1], BR = opts.branch ? opts.branch() : '', SHOW = x => (!SIM.inBranch || SIM.inBranch(x, BR)) && (!x.outer || SIM.chartLevel(x) > 0), k = BR + all(M).map(x => SIM.chartLevel(x)).join('') + M.here + (M.trip ? M.trip.to + (M.trip.via ? 'v' : '') : '') + SIM.sensorRange() + '|' + (SIM.knownVillages ? SIM.knownVillages().length : 0) + '|' + Object.keys(SIM.relayPoints ? SIM.relayPoints() : {}).join() + (signs(S, D) ? 'e' : ''); if (k === clKey) return; clKey = k;
+    const M = S.map, W = D.cluster.size[0], H = D.cluster.size[1], BR = opts.branch ? opts.branch() : '', G = SIM.galeOn ? SIM.galeOn(BR) : null, SHOW = x => (!SIM.inBranch || SIM.inBranch(x, BR)) && (!x.outer || SIM.chartLevel(x) > 0), k = BR + (G ? (G.a ? 'g' + G.a.x + G.b.x : 'h') : 'away') + all(M).map(x => SIM.chartLevel(x)).join('') + M.here + (M.trip ? M.trip.to + (M.trip.via ? 'v' : '') : '') + SIM.sensorRange() + '|' + (SIM.knownVillages ? SIM.knownVillages().length : 0) + '|' + Object.keys(SIM.relayPoints ? SIM.relayPoints() : {}).join() + (signs(S, D) ? 'e' : ''); if (k === clKey) return; clKey = k;
     for (const o of [...clGroup.children]) if (o.userData.cl) { clGroup.remove(o); if (o.userData.dispose) o.userData.dispose(); } clStars = {}; rim = null;
     const at = (x, y) => new T.Vector3((x - W / 2) * 1.6, 0, (y - H / 2) * 1.6);
     for (const sy of all(M)) { if (!SHOW(sy)) continue; const lv = SIM.chartLevel(sy), st = D.cluster.starTypes.find(t => t.id === sy.star), p = at(sy.x, sy.y), m = new T.Group(); m.position.copy(p); m.userData.cl = true; clGroup.add(m);
@@ -53,10 +53,10 @@ function systemView(container, SIM, opts) {
       const hit = add(m, new T.SphereGeometry(3.2, 10, 8), new T.MeshBasicMaterial({ visible: false })); hit.userData.sys = sy.id; clStars[sy.id] = hit; }
     const mk = (r1, r2, c, op) => { const g = new T.Mesh(new T.RingGeometry(r1, r2, 64), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide, transparent: true, opacity: op, toneMapped: false })); g.rotation.x = -Math.PI / 2; g.userData.cl = true; clGroup.add(g); return g; };
     const hs = find(M, M.here); rangeRing = mk(SIM.sensorRange() * 1.6 - 0.25, SIM.sensorRange() * 1.6, 0x4fc2b2, 0.6); rangeRing.position.copy(at(hs.x, hs.y));
-    { const fl = new T.Mesh(new T.CircleGeometry(SIM.sensorRange() * 1.6, 72), new T.MeshBasicMaterial({ color: 0x4fc2b2, transparent: true, opacity: 0.07, depthWrite: false, side: T.DoubleSide, toneMapped: false })); fl.rotation.x = -Math.PI / 2; fl.position.copy(at(hs.x, hs.y)); fl.userData.cl = true; clGroup.add(fl); sweep = mk(0.985, 1, 0x4fc2b2, 0.5); sweep.position.copy(fl.position); }
-    if (signs(S, D)) { rim = root.RIFTMAP.barrier({ pts: M.systems.filter(SHOW).map(q => at(q.x, q.y)), seed: [...BR].reduce((a, c) => a + c.charCodeAt(0), 1), here: at(hs.x, hs.y), range: SIM.sensorRange() * 1.6, cfg: D.rift.barrier }); rim.userData.cl = true; clGroup.add(rim); }
+    { const fl = new T.Mesh(new T.CircleGeometry(SIM.sensorRange() * 1.6, 72), new T.MeshBasicMaterial({ color: 0x4fc2b2, transparent: true, opacity: 0.07, depthWrite: false, side: T.DoubleSide, toneMapped: false })); fl.rotation.x = -Math.PI / 2; fl.position.copy(at(hs.x, hs.y)); fl.userData.cl = true; clGroup.add(fl); sweep = mk(0.985, 1, 0x4fc2b2, 0.5); sweep.position.copy(fl.position); if (!G) { fl.visible = rangeRing.visible = false; sweep.scale.setScalar(0.01); } }
+    if (signs(S, D)) { rim = root.RIFTMAP.barrier({ pts: M.systems.filter(SHOW).map(q => at(q.x, q.y)), seed: [...BR].reduce((a, c) => a + c.charCodeAt(0), 1), here: at(hs.x, hs.y), range: G ? SIM.sensorRange() * 1.6 : -400, cfg: D.rift.barrier }); rim.userData.cl = true; clGroup.add(rim); }
     hereRing = mk(3.8, 4.4, 0xf0a63a, 1); hereRing.position.copy(at(hs.x, hs.y)); selRing = mk(4.8, 5.2, 0xf1e6d0, 0.8);
-    if (M.trip) { const a = M.trip.via || find(M, M.trip.from), b = find(M, M.trip.to); tripLine = new T.Line(new T.BufferGeometry().setFromPoints([at(a.x, a.y), at(b.x, b.y)]), new T.LineDashedMaterial({ color: 0xf0a63a, dashSize: 1.5, gapSize: 1 })); tripLine.computeLineDistances(); tripLine.userData.cl = true; clGroup.add(tripLine); }
+    if (G && G.a) { const a = G.a, b = G.b; tripLine = new T.Line(new T.BufferGeometry().setFromPoints([at(a.x, a.y), at(b.x, b.y)]), new T.LineDashedMaterial({ color: 0xf0a63a, dashSize: 1.5, gapSize: 1 })); tripLine.computeLineDistances(); tripLine.userData.cl = true; clGroup.add(tripLine); }
     if (!shipC) { shipC = makeShip(); shipC.scale.setScalar(1.9); } dressShip(shipC, S, D); shipC.userData.cl = true; clGroup.add(shipC); clGroup.userData.at = at;
     const VK = D.villages && D.villages.kinds, RP = SIM.relayPoints ? SIM.relayPoints() : {};
     for (const sy of all(M)) { if (!SHOW(sy) || !SIM.chartLevel(sy)) continue; const c = at(sy.x, sy.y);
@@ -159,14 +159,14 @@ function systemView(container, SIM, opts) {
     const S = opts.state(), t = (performance.now() - t0) / 1000; if (!S.map) { r.render(scene, cam); return; }
     const md = mode(), inCl = md === 'cluster'; clGroup.visible = inCl; SUNL.visible = !inCl; KEY.intensity = inCl ? 1.6 : 0.3; FILL.intensity = inCl ? 0.6 : 0.3; for (const o of scene.children) if (o.userData.sys) o.visible = !inCl; if (ship) ship.visible = !inCl && !!sys;
     if (inCl && rim) rim.userData.tick(t, calm());
-    if (inCl && clGroup.userData.at) { const M = S.map, at = clGroup.userData.at, hs = find(M, M.here), sel = find(M, (opts.selected ? opts.selected() : M.here)) || hs;
-      if (!calm()) { clGroup.userData.gx.rotation.y = t * 0.002; const k = (t * 0.22) % 1; if (sweep) { sweep.scale.setScalar(Math.max(0.01, SIM.sensorRange() * 1.6 * k)); sweep.material.opacity = 0.5 * (1 - k); } } else if (sweep) sweep.visible = false;
-      let sp; if (M.trip) { const a = M.trip.via || find(M, M.trip.from), b = find(M, M.trip.to), k = Math.min(1, Math.max(0, (S.t - M.trip.start) / Math.max(1, M.trip.end - M.trip.start))); sp = at(a.x, a.y).lerp(at(b.x, b.y), k); shipC.lookAt(at(b.x, b.y)); shipC.rotateY(-Math.PI / 2); hereRing.visible = false; }
+    if (inCl && clGroup.userData.at) { const M = S.map, at = clGroup.userData.at, hs = find(M, M.here), sel = find(M, (opts.selected ? opts.selected() : M.here)) || hs, BR = opts.branch ? opts.branch() : '', G = SIM.galeOn ? SIM.galeOn(BR) : null;
+      if (!calm()) { clGroup.userData.gx.rotation.y = t * 0.002; const k = (t * 0.22) % 1; if (sweep) sweep.visible = !!G; if (sweep && G) { sweep.scale.setScalar(Math.max(0.01, SIM.sensorRange() * 1.6 * k)); sweep.material.opacity = 0.5 * (1 - k); } } else if (sweep) sweep.visible = false;
+      let sp; shipC.visible = !!G; if (!G) { sp = at(0, 0); hereRing.visible = false; } else if (G.a) { const a = G.a, b = G.b, k = G.k; sp = at(a.x, a.y).lerp(at(b.x, b.y), k); shipC.lookAt(at(b.x, b.y)); shipC.rotateY(-Math.PI / 2); hereRing.visible = false; }
       else { const c = at(hs.x, hs.y), a = calm() ? 0.5 : t * 0.3; sp = c.clone().add(new T.Vector3(Math.cos(a) * 5.2, 1, Math.sin(a) * 5.2)); shipC.rotation.set(0, FACE(a), 0); hereRing.visible = true; }
       shipC.position.copy(sp); if (shipC.userData.spark) SL.tick(shipC.userData.spark, t, calm());
-      selRing.position.copy(at(sel.x, sel.y)); selRing.visible = sel !== hs;
+      selRing.position.copy(at(sel.x, sel.y)); selRing.visible = (sel !== hs || !G) && (!SIM.inBranch || SIM.inBranch(sel, BR));
       clusterTraffic(S, at, t);
-      focus.lerp(hs.outer ? pan.clone().addScaledVector(at(hs.x, hs.y), 0.6) : pan.clone(), calm() ? 1 : 0.2); const R = dist * 2.6, P = Math.max(pitch, 0.9);
+      focus.lerp(G && hs.outer ? pan.clone().addScaledVector(at(hs.x, hs.y), 0.6) : pan.clone(), calm() ? 1 : 0.2); const R = dist * 2.6, P = Math.max(pitch, 0.9);
       cam.position.set(focus.x + Math.sin(yaw) * Math.cos(P) * R, focus.y + Math.sin(P) * R, focus.z + Math.cos(yaw) * Math.cos(P) * R); cam.lookAt(focus); paint(); return; }
     if (!sys) { r.render(scene, cam); return; }
     for (const id in worlds) { const m = worlds[id]; m.position.copy(posOf(m.userData.i, t)); if (!calm()) { if (m.userData.tick) m.userData.tick(t); else SP.turn(m, t); } const ob = orbits[id], q = m.position; if (ob) ob.rotation.y = -Math.atan2(q.z, q.x); }

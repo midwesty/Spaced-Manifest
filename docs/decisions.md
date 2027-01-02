@@ -69,6 +69,9 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 2, 2027, 01:12 (GO)
+- **GO for everything, in this order, without stopping between:** the small push (v0.392), pockets 2, 3 and 4 (one push and full test each, phones once at the end, one test list), then casino night one at the costs proposed below (now approved), about 7 pushes, then one test list. Push each live as it passes its tests. "Keep the pipeline full and moving."
+
 ### Jan 2, 2027, 01:10 (map fix approved; casino cost proposed; holding for the GO)
 - **Map fix APPROVED, goes in the small push:** the Gale, her gold ring and sensor circle show only in the galaxy she's really in; that galaxy's tab gets a ship icon and "Gale here"; when looking elsewhere, one line says where she is with Show me; Follow the Gale switches the tab; a mission that takes the Gale resets the map to her galaxy; crossings draw to Landfall on one map and from Landfall on the other. 3D map, flat map and lists. Looks only.
 - **Casino, getting in (confirmed back to him):** build it like any room, then walk in from the room's card, "Bars and game rooms", or Go to. Same list as the bars.
