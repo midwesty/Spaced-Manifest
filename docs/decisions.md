@@ -69,6 +69,11 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 1, 2027, 23:07 (GO for the casino mockups, pictures only; the build itself is still on hold)
+- **Mockups approved to make:** a couple of the casino itself, bowling, the arcade, the Back Room, and the rest.
+- **The secret door** opens in real time with no loading (he asked; *Claude:* the "out of order" machine swings out on a hinge, and others nearby see it).
+- **Same 3D room system and HUD as the bars,** brought over and improved (Curiosities, which floor, whose turn). Improvements he likes go on the roadmap for the bars.
+
 ### Jan 1, 2027, 22:49 (the casino, more scoping; HOLDING on the mockups for one more answer)
 - **"Yes, all you said above"** (Claude's 22:42 answers): hallways and no loading, stairs and lift, sports screens running from day one with betting later, high rollers who age and get replaced, one "Call it" button in version two, prizes that find their own spots plus a trunk, and Critter Derby as proposed (six racers, top two or a winner, two mutation capsules after bets close, a race about every minute).
 - **The Derby machine should look mechanical,** a real physical thing, not a digital screen.
