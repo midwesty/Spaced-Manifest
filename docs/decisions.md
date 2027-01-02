@@ -69,6 +69,11 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 2, 2027, 01:10 (map fix approved; casino cost proposed; holding for the GO)
+- **Map fix APPROVED, goes in the small push:** the Gale, her gold ring and sensor circle show only in the galaxy she's really in; that galaxy's tab gets a ship icon and "Gale here"; when looking elsewhere, one line says where she is with Show me; Follow the Gale switches the tab; a mission that takes the Gale resets the map to her galaxy; crossings draw to Landfall on one map and from Landfall on the other. 3D map, flat map and lists. Looks only.
+- **Casino, getting in (confirmed back to him):** build it like any room, then walk in from the room's card, "Bars and game rooms", or Go to. Same list as the bars.
+- **Casino cost (Claude's proposal, NOT yet approved):** 4x3 squares; 200 metals, 100 parts, 10 crystals; ship or captain owns it; the owner puts in the house bank, 2,000 credits minimum, 5,000 suggested, and can take it back out. House Rules Enterprises takes a share of winnings instead of wages. Bets are capped by what the bank can pay. Admin: build it free and finished, plus Unlimited house bank.
+
 ### Jan 2, 2027, 01:02 (Pellix solved; holding for one confirmation)
 - **Why the Gale was at Pellix:** his log shows it. He sent whoever was ready on a mission and the ship went along without him noticing. Not the Rift. Making that clearer before sending goes on the roadmap for later; the right solution isn't decided.
 - **Order agreed:** one small push (tips wait for films, the map's empty-space drawing, the exit film after the Keepers), then pockets 2, 3 and 4, then straight through all of casino night one. He gives the GO after one confirmation about what "the map fix" means.
