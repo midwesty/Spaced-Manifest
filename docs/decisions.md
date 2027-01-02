@@ -69,6 +69,10 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 2, 2027, 01:02 (Pellix solved; holding for one confirmation)
+- **Why the Gale was at Pellix:** his log shows it. He sent whoever was ready on a mission and the ship went along without him noticing. Not the Rift. Making that clearer before sending goes on the roadmap for later; the right solution isn't decided.
+- **Order agreed:** one small push (tips wait for films, the map's empty-space drawing, the exit film after the Keepers), then pockets 2, 3 and 4, then straight through all of casino night one. He gives the GO after one confirmation about what "the map fix" means.
+
 ### Jan 2, 2027, 00:55 (casino locked in; pocket 1 tested; still holding)
 - **Casino: scope and look LOCKED IN** ("I'll lock this all in", "Derby looks good as well"). Green light on the scope; the build still waits for his go on order.
 - **Night two games:** their furniture (skee ball, air hockey, punching machine, bowling lanes, dart boards, Hull Runner cars) is built into the 3D room in night one, with moving parts as separate pieces, so the games drop in later with no rebuild.
