@@ -69,6 +69,17 @@ How to keep it:
 
 ## Decisions, newest first
 
+### Jan 2, 2027, 00:55 (casino locked in; pocket 1 tested; still holding)
+- **Casino: scope and look LOCKED IN** ("I'll lock this all in", "Derby looks good as well"). Green light on the scope; the build still waits for his go on order.
+- **Night two games:** their furniture (skee ball, air hockey, punching machine, bowling lanes, dart boards, Hull Runner cars) is built into the 3D room in night one, with moving parts as separate pieces, so the games drop in later with no rebuild.
+- **Aliens in the band:** keep (this was the cut-off sentence).
+- **Band music:** two or three stand-in tracks alternating for now; he adds his own MP3s later. The band moves with the music, both for our tracks and for his MP3s.
+- **Graffiti:** starts on your own ship, shared with the fleet when the fleet sheet speed series changes the script (one paste). Anyone may erase anyone's, except what was written the same day.
+- **Pocket 1 tested by Mat:** all three relics, the Drive, the hunt and the long wreck, start to finish. Nothing blocked him. The story flow made sense.
+- **His notes:** CAM's tips cover the films: play the film first, show tips when the player takes control. The film leaving after the Keepers needs more excitement. Some film timings are a bit quick: check in the later visual pass.
+- **The Gale "out in nowhere":** checked. Nothing in the Rift or the Drive moves the ship (relics are never in a friend's galaxy; a test with the Drive finishing at Landfall and in a friend's galaxy left the ship where it was). His photos show the Gale really at Pellix, in the Gaius Gale's galaxy, drawn on OUR galaxy's map where there is no star. The drawing is the fault to fix: say which galaxy she's in, don't draw her in empty space. How she got to Pellix is not known; the ship's log would say.
+- He won't have much more time to test; proceed if Claude judges it safe.
+
 ### Jan 1, 2027, 23:39 (casino mockup notes; build still on hold)
 - **Look: nearly all locked in** ("almost everything here looks like it could be locked in visually"). Keep: carpets, aquariums, chandeliers, Overload, green sports room, aliens in crowd and band, the machine's swing, the Back Room through the bathroom.
 - **Critter Derby:** racers face the way they run, and must physically fit their lanes. Second mockup drawn (deeper table, smaller infield, six wider lanes, racers measured to fit). A spin happens up on the racer's post, above the others (Claude's proposal). Awaiting his OK.
